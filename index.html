@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14306c">
+<meta name="description" content="Interaktywna oś czasu biblijna 4026 p.n.e. – 98 n.e.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>TimeLine</title>
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --text:#1d1d1b; --muted:#6b6a65; --line:#c4c2ba; --grid:#e7e5de;
+  --accent:#2f5d8a; --shadow:0 1px 3px rgba(0,0,0,.12);
+  --c1:#2f6db5; --c2:#c0392b; --c3:#2e8b57; --c4:#8e44ad; --c5:#c77c0e; --c6:#16808a; --c7:#b0306b; --c8:#7a8a1f; --c9:#5b6b7a; --c10:#4f8a2c; --c11:#a38b1c; --c12:#8a5230;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+    --accent:#7fb0e6; --shadow:0 1px 3px rgba(0,0,0,.5);
+    --c1:#6ea8ea; --c2:#e8796d; --c3:#5cc08a; --c4:#b88ad8; --c5:#f0ac45; --c6:#4fc0c9; --c7:#e66fa3; --c8:#b5c84f; --c9:#9fb0c0; --c10:#86cc5c; --c11:#dcc447; --c12:#d29a6c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+  --accent:#7fb0e6; --shadow:0 1px 3px rgba(0,0,0,.5);
+  --c1:#6ea8ea; --c2:#e8796d; --c3:#5cc08a; --c4:#b88ad8; --c5:#f0ac45; --c6:#4fc0c9; --c7:#e66fa3; --c8:#b5c84f; --c9:#9fb0c0; --c10:#86cc5c; --c11:#dcc447; --c12:#d29a6c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0;font-weight:700}
+#legend{display:flex;flex-wrap:wrap;gap:6px}
+#legend button{display:flex;align-items:center;gap:6px;font:12px var(--font);color:var(--text);background:transparent;border:1px solid var(--line);border-radius:99px;padding:3px 10px;cursor:pointer}
+#legend button i{width:10px;height:10px;border-radius:50%;background:var(--col)}
+#legend button.off{opacity:.4;text-decoration:line-through}
+.spacer{flex:1}
+.btns{display:flex;gap:4px}
+#search{position:relative}
+#q{font:13px var(--font);height:32px;width:210px;padding:0 10px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:6px}
+#q:focus{outline:none;border-color:var(--accent)}
+#qres{position:absolute;right:0;top:38px;z-index:20;width:380px;max-width:92vw;max-height:60vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:4px}
+#qres[hidden]{display:none}
+.qr{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:5px;cursor:pointer}
+.qr.act,.qr:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.qr i{width:8px;height:8px;border-radius:50%;background:var(--col);flex:none;align-self:center}
+.qr b{font-size:13px;font-weight:600}
+.qr small{font-size:11px;color:var(--muted)}
+.qr span{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap;padding-left:10px}
+.qno{padding:8px 10px;font-size:12px;color:var(--muted)}
+.btns button{font:600 14px var(--font);min-width:34px;height:32px;padding:0 10px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.btns button:hover,#legend button:hover{border-color:var(--accent)}
+
+#stage{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage.dragging{cursor:grabbing}
+.tick{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.tick.major{background:var(--line);opacity:.6}
+.tlab{position:absolute;font-size:11px;color:var(--muted);transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.tlab.major{color:var(--text);font-weight:600}
+#axis{position:absolute;left:0;right:0;height:2px;background:var(--line);margin-top:-1px}
+
+.ev{position:absolute;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+.ev.on{opacity:1;visibility:visible;transition:opacity .25s ease}
+.stem{width:1px;background:var(--col);margin-left:-.5px}
+.stem.on{opacity:.55}
+.dot{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--col);border:2px solid var(--bg);cursor:pointer}
+.card{height:42px;max-width:240px;padding:5px 9px 0 8px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--col);border-radius:6px;box-shadow:var(--shadow);cursor:pointer;white-space:nowrap;overflow:hidden}
+.card b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.card span{display:block;font-size:11px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis}
+.card:hover{border-color:var(--col)}
+.bar{height:var(--bh,22px);border-radius:4px;background:color-mix(in srgb,var(--col) 24%,var(--surface));border:1px solid var(--col);cursor:pointer;overflow:hidden}
+.bar .lab{position:absolute;top:0;line-height:var(--lh,calc(var(--bh,22px) - 2px));font-size:var(--lfs,12px);font-weight:600;white-space:nowrap;pointer-events:none}
+.blab{line-height:var(--bh,22px);font-size:var(--lfs,12px);font-weight:600;white-space:nowrap;cursor:pointer;color:var(--text)}
+.blab::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--col);margin-right:5px;vertical-align:1px}
+.card.sel{outline:2px solid var(--col);outline-offset:1px}
+.chip{background:color-mix(in srgb,var(--col) 14%,var(--surface))}
+.chip b{white-space:nowrap}
+.cpop{position:absolute;z-index:6;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:6px;max-height:70%;overflow:auto;min-width:190px;cursor:default}
+.cpop[hidden]{display:none}
+.crow{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:5px 9px;margin:2px 0;border-left:3px solid var(--col);border-radius:4px;cursor:pointer;white-space:nowrap}
+.crow:hover{background:color-mix(in srgb,var(--col) 14%,transparent)}
+.crow b{font-size:13px;font-weight:600}
+.crow span{font-size:11px;color:var(--muted)}
+.bar.sel{box-shadow:0 0 0 2px var(--col)}
+.bar:hover,.bar.sel{z-index:3}
+.bar[data-stub="l"],.bar[data-stub="r"]{border-style:dashed}
+.bar[data-stub="l"] .lab::before{content:'◂ '}
+.bar[data-stub="r"] .lab::after{content:' ▸'}
+.bar.approx{background:none;border-color:transparent;overflow:visible}
+.bar.approx.sel{box-shadow:none}
+.bar .fill{position:absolute;inset:-1px;border-radius:4px;background:color-mix(in srgb,var(--col) 24%,var(--surface));border:1px solid var(--col);pointer-events:none}
+.bar.approx.sel .fill{background:color-mix(in srgb,var(--col) 45%,var(--surface))}
+
+#minimap{position:relative;height:40px;margin:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer;touch-action:none;overflow:hidden}
+#minimap canvas{position:absolute;inset:0;width:100%;height:100%}
+#minimap .win{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 14%,transparent);border:1.5px solid var(--accent);border-radius:4px;min-width:3px}
+#hint{font-size:12px;color:var(--muted);padding:6px 16px 10px}
+
+#panel{position:absolute;right:16px;top:16px;width:330px;max-width:calc(100% - 32px);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:14px 16px;z-index:5;cursor:auto}
+#panel[hidden]{display:none}
+#panel .pcat{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+#panel .pcat i{width:10px;height:10px;border-radius:50%;background:var(--col)}
+#panel h2{font-size:17px;margin:6px 0 2px}
+#panel .pdate{font-size:13px;color:var(--muted)}
+#panel p{font-size:14px;line-height:1.45;margin:10px 0 12px}
+#panel p:empty,#panel dl:empty{display:none}
+#panel dl{margin:10px 0 12px;font-size:13px}
+#panel dt{font-size:12px;color:var(--muted);margin-top:6px}
+#panel dd{margin:0;line-height:1.4}
+#panel .pbtns{display:flex;gap:6px}
+#panel button{font:600 13px var(--font);padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
+#panel button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+@media (max-width:640px){
+  #panel{top:auto;bottom:12px;right:16px;left:16px;width:auto}
+  #hint{display:none}
+  .spacer{display:none}
+  header{gap:8px}
+  .btns{order:1;flex:none}
+  #search{order:2;flex:1 1 0;min-width:0}
+  #q{width:100%}
+  #qres{left:auto;right:0}
+  #minimap{margin-bottom:10px}
+}
+
+/* ---- logowanie i ustawienia ---- */
+#app{display:contents}#app[hidden]{display:none}
+#auth{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg);z-index:50;overflow:auto}
+#auth[hidden]{display:none}
+.acard{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:22px}
+.acard h1{margin:0 0 4px;font-size:22px}.acard .sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+.acard label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+.acard input{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+.acard .primary{width:100%;margin-top:16px;padding:11px;font:inherit;font-weight:600;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+.acard .primary:disabled{opacity:.6;cursor:default}
+.acard .link{display:block;margin-top:12px;font-size:14px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.msg{margin-top:12px;font-size:14px;min-height:1em}.msg.err{color:#c0392b}.msg.ok{color:#2e8b57}
+.rules{font-size:12px;color:var(--muted);margin-top:6px}
+#settings{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}
+#settings[hidden]{display:none}
+#settings .acard{max-width:520px;max-height:90vh;overflow:auto}
+.tabs{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
+.tabs button{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--grid);font-size:14px}
+.row .em{word-break:break-all}.row small{color:var(--muted);display:block}
+.row button{padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;font:inherit;font-size:13px}
+.row button.yes{background:#2e8b57;color:#fff;border-color:#2e8b57}.row button.no{color:#c0392b}
+.closebtn{margin-top:14px;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app" hidden>
+<header>
+  <h1 id="title"></h1>
+  <div id="legend"></div>
+  <div class="spacer"></div>
+  <div id="search">
+    <input id="q" type="search" placeholder="Szukaj…  ( / )" autocomplete="off" spellcheck="false">
+    <div id="qres" hidden></div>
+  </div>
+  <div class="btns">
+    <button id="zout" title="Oddal (−)">−</button>
+    <button id="zin" title="Przybliż (+)">+</button>
+    <button id="zfit" title="Pokaż całość (0)">Całość</button>
+    <button id="theme" title="Jasny / ciemny motyw">◐</button>
+    <button id="settingsBtn" title="Ustawienia" aria-label="Ustawienia">⚙</button>
+  </div>
+</header>
+<div id="stage">
+  <div id="grid"></div>
+  <div id="axis"></div>
+  <div id="items"></div>
+  <aside id="panel" hidden>
+    <div class="pcat"><i></i><span></span></div>
+    <h2></h2>
+    <div class="pdate"></div>
+    <p></p>
+    <dl class="pmeta"></dl>
+    <div class="pbtns"><button class="primary" id="pzoom">Przybliż</button><button id="pclose">Zamknij</button></div>
+  </aside>
+</div>
+<div id="minimap"><canvas></canvas><div class="win"></div></div>
+<div id="hint">Kółko myszy / szczypanie – przybliżanie i oddalanie · przeciąganie – przesuwanie · kliknięcie – szczegóły · dwuklik – przybliż w tym miejscu · klawisze: + − 0 ← →</div>
+</div>
+
+<div id="auth">
+  <form class="acard" id="f-login" autocomplete="on">
+    <h1>TimeLine</h1><p class="sub">Zaloguj się, aby zobaczyć oś czasu.</p>
+    <label for="l-email">Adres e-mail</label><input id="l-email" type="email" autocomplete="username" required>
+    <label for="l-pass">Hasło</label><input id="l-pass" type="password" autocomplete="current-password" required>
+    <div class="rules">Przy pierwszym logowaniu wpisz w polu hasła 6-cyfrowy kod z maila.</div>
+    <button class="primary" type="submit">Zaloguj</button>
+    <button class="link" type="button" data-go="request">Nie mam dostępu – poproś o dostęp</button>
+    <div class="msg" role="status"></div>
+  </form>
+  <form class="acard" id="f-request" hidden>
+    <h1>Prośba o dostęp</h1><p class="sub">Wpisz swój adres e-mail. Po zatwierdzeniu przez administratora dostaniesz wiadomość z kodem do pierwszego logowania.</p>
+    <label for="r-email">Adres e-mail</label><input id="r-email" type="email" autocomplete="email" required>
+    <button class="primary" type="submit">Wyślij prośbę</button>
+    <button class="link" type="button" data-go="login">Wróć do logowania</button>
+    <div class="msg" role="status"></div>
+  </form>
+  <form class="acard" id="f-setpw" hidden>
+    <h1>Ustaw hasło</h1><p class="sub">To pierwsze logowanie. Ustaw własne hasło, którego będziesz używać następnym razem.</p>
+    <label for="s-p1">Nowe hasło</label><input id="s-p1" type="password" autocomplete="new-password" required>
+    <label for="s-p2">Powtórz hasło</label><input id="s-p2" type="password" autocomplete="new-password" required>
+    <div class="rules">Min. 8 znaków, w tym wielka litera, mała litera i cyfra.</div>
+    <button class="primary" type="submit">Zapisz hasło i wejdź</button>
+    <div class="msg" role="status"></div>
+  </form>
+  <div class="acard" id="f-loading" hidden><h1>TimeLine</h1><p class="sub">Ładowanie…</p></div>
+</div>
+<div id="settings" hidden>
+  <div class="acard">
+    <h1>Ustawienia</h1><p class="sub" id="st-who"></p>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="pass" aria-selected="true">Hasło</button>
+      <button role="tab" data-tab="req" data-admin hidden>Prośby o dostęp</button>
+      <button role="tab" data-tab="users" data-admin hidden>Użytkownicy</button>
+    </div>
+    <form id="t-pass" class="tab" autocomplete="off">
+      <label for="c-old">Aktualne hasło</label><input id="c-old" type="password" autocomplete="current-password" required>
+      <label for="c-p1">Nowe hasło</label><input id="c-p1" type="password" autocomplete="new-password" required>
+      <label for="c-p2">Powtórz nowe hasło</label><input id="c-p2" type="password" autocomplete="new-password" required>
+      <div class="rules">Min. 8 znaków, w tym wielka litera, mała litera i cyfra.</div>
+      <button class="primary" type="submit">Zmień hasło</button><div class="msg" role="status"></div>
+    </form>
+    <div id="t-req" class="tab" hidden></div>
+    <div id="t-users" class="tab" hidden></div>
+    <button class="closebtn" id="st-logout" type="button">Wyloguj</button>
+    <button class="closebtn" id="st-close" type="button">Zamknij</button>
+  </div>
+</div>
+<script type="module" src="auth.js"></script>
+</body>
+</html>
