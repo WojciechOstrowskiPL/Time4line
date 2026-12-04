@@ -131,6 +131,8 @@ h1{font-size:18px;margin:0;font-weight:700}
   #q{width:100%}
   #qres{left:auto;right:0}
   #minimap{margin-bottom:10px}
+  header .brand{gap:0 6px}
+  header .by{font-size:11px}
 }
 
 /* ---- logowanie i ustawienia ---- */
@@ -158,6 +160,8 @@ h1{font-size:18px;margin:0;font-weight:700}
 .row button.yes{background:#2e8b57;color:#fff;border-color:#2e8b57}.row button.no{color:#c0392b}
 .closebtn{margin-top:14px;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
 /* przełącznik języka */
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;min-width:0}
+.by{font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1 1 100%;min-width:0}
 .lang{display:inline-flex;gap:4px;align-items:center}
 .lang button{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:600 12px var(--font);cursor:pointer;min-height:30px}
@@ -192,7 +196,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 <body>
 <div id="app" hidden>
 <header>
-  <div class="top"><h1 id="title"></h1><div class="lang" id="lang-app"></div></div>
+  <div class="top"><div class="brand"><h1 id="title"></h1><span class="by">by Wojciech Ostrowski</span></div><div class="lang" id="lang-app"></div></div>
   <div id="legend"></div>
   <div class="spacer"></div>
   <div id="search">
