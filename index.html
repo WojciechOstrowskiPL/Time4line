@@ -157,6 +157,27 @@ h1{font-size:18px;margin:0;font-weight:700}
 .row button{padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;font:inherit;font-size:13px}
 .row button.yes{background:#2e8b57;color:#fff;border-color:#2e8b57}.row button.no{color:#c0392b}
 .closebtn{margin-top:14px;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+/* zgłoszenie błędu / uwagi */
+#report{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70}
+#report[hidden]{display:none}
+#report .acard{max-width:460px;max-height:92vh;overflow:auto}
+.dd{position:relative}
+.dd-btn{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 12px;font:inherit;font-size:16px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer}
+.dd-btn .ph{color:var(--muted)}
+.dd-btn::after{content:"▾";margin-left:auto;color:var(--muted)}
+.dd-list{margin:4px 0 0;max-height:min(300px,40vh);overflow:auto;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.dd-list[hidden]{display:none}
+.dd-opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-size:15px;cursor:pointer}
+.dd-opt:hover,.dd-opt.act{background:var(--grid)}
+.dd-opt[aria-selected=true]{font-weight:600}
+.dd-sep{height:1px;background:var(--line);margin:4px 2px;padding:0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--muted)}
+.acard textarea{width:100%;box-sizing:border-box;min-height:130px;resize:vertical;padding:10px 12px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+.cnt{font-size:12px;color:var(--muted);text-align:right;margin-top:2px}
+.btnrow{display:flex;gap:10px;margin-top:16px}
+.btnrow button{flex:1;padding:11px;font:inherit;font-weight:600;border-radius:8px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.btnrow .send{background:var(--accent);border-color:var(--accent);color:#fff}
+.btnrow button:disabled{opacity:.6;cursor:default}
 </style>
 </head>
 <body>
@@ -238,9 +259,26 @@ h1{font-size:18px;margin:0;font-weight:700}
     </form>
     <div id="t-req" class="tab" hidden></div>
     <div id="t-users" class="tab" hidden></div>
+    <button class="closebtn" id="st-report" type="button">Zgłoś błąd lub uwagę</button>
     <button class="closebtn" id="st-logout" type="button">Wyloguj</button>
     <button class="closebtn" id="st-close" type="button">Zamknij</button>
   </div>
+</div>
+<div id="report" hidden>
+  <form class="acard" id="f-report" role="dialog" aria-modal="true" aria-labelledby="rp-h" autocomplete="off">
+    <h1 id="rp-h">Zgłoś błąd lub uwagę</h1>
+    <p class="sub">Wybierz kategorię, której dotyczy zgłoszenie, i opisz problem.</p>
+    <label id="rp-l">Kategoria</label>
+    <div class="dd" id="rp-dd">
+      <button type="button" class="dd-btn" id="rp-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="rp-l rp-btn"></button>
+      <ul class="dd-list" id="rp-list" role="listbox" aria-labelledby="rp-l" tabindex="-1" hidden></ul>
+    </div>
+    <label for="rp-text">Komentarz</label>
+    <textarea id="rp-text" maxlength="2000" placeholder="Co jest nie tak? Podaj np. nazwę wydarzenia, datę lub fragment tekstu."></textarea>
+    <div class="cnt"><span id="rp-n">0</span> / 2000</div>
+    <div class="btnrow"><button type="button" id="rp-cancel">Anuluj</button><button type="submit" class="send" id="rp-send">Wyślij</button></div>
+    <div class="msg" role="status"></div>
+  </form>
 </div>
 <script type="module" src="auth.js"></script>
 </body>

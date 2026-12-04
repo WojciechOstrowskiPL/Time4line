@@ -169,3 +169,78 @@ async function loadUsers() {
     });
   } catch (e) { box.textContent = fnError(e); }
 }
+
+/* zgłoszenie błędu / uwagi */
+const rpModal = $('report'), rpForm = $('f-report'), rpBtn = $('rp-btn'), rpList = $('rp-list'), rpText = $('rp-text');
+const GENERAL = 'general';
+let rpCat = '', rpOpts = [], rpAct = -1;
+
+function dotEl(color) { const d = document.createElement('i'); d.className = 'dot'; if (color) d.style.background = color; return d; }
+function rpOptions() {
+  const cats = (window.__TIMELINE__ && window.__TIMELINE__.CATEGORIES) || {};
+  return [...Object.entries(cats).map(([key, c]) => ({ key, label: c.label, color: c.color })),
+          { key: GENERAL, label: 'Uwaga ogólna do aplikacji', color: 'var(--muted)', sep: true }];
+}
+function rpRender() {
+  rpOpts = rpOptions(); rpList.textContent = '';
+  rpOpts.forEach((o, i) => {
+    if (o.sep) { const s = document.createElement('li'); s.className = 'dd-sep'; s.setAttribute('role', 'separator'); rpList.append(s); }
+    const li = document.createElement('li'); li.className = 'dd-opt'; li.id = 'rp-o' + i; li.setAttribute('role', 'option');
+    li.setAttribute('aria-selected', o.key === rpCat); li.dataset.i = i;
+    const t = document.createElement('span'); t.textContent = o.label; li.append(dotEl(o.color), t);
+    li.addEventListener('mousedown', e => e.preventDefault());
+    li.addEventListener('click', () => { rpPick(i); });
+    rpList.append(li);
+  });
+}
+function rpShowBtn() {
+  rpBtn.textContent = '';
+  const o = rpOpts.find(x => x.key === rpCat);
+  if (o) { const t = document.createElement('span'); t.textContent = o.label; rpBtn.append(dotEl(o.color), t); }
+  else { const t = document.createElement('span'); t.className = 'ph'; t.textContent = 'Wybierz kategorię…'; rpBtn.append(t); }
+}
+function rpSetAct(i) {
+  rpAct = i;
+  rpList.querySelectorAll('.dd-opt').forEach(el => el.classList.toggle('act', +el.dataset.i === i));
+  const el = i >= 0 && $('rp-o' + i); if (el) { rpList.setAttribute('aria-activedescendant', el.id); el.scrollIntoView({ block: 'nearest' }); }
+}
+function rpOpen(on) {
+  rpList.hidden = !on; rpBtn.setAttribute('aria-expanded', on);
+  if (on) { rpSetAct(Math.max(0, rpOpts.findIndex(o => o.key === rpCat))); rpList.focus(); } else rpList.removeAttribute('aria-activedescendant');
+}
+function rpPick(i) {
+  rpCat = rpOpts[i].key; rpRender(); rpShowBtn(); rpOpen(false); rpBtn.focus(); say(rpForm, '');
+}
+rpBtn.addEventListener('click', () => rpOpen(rpList.hidden));
+rpBtn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); rpOpen(true); } });
+rpList.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); rpSetAct(Math.min(rpOpts.length - 1, rpAct + 1)); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); rpSetAct(Math.max(0, rpAct - 1)); }
+  else if (e.key === 'Home') { e.preventDefault(); rpSetAct(0); }
+  else if (e.key === 'End') { e.preventDefault(); rpSetAct(rpOpts.length - 1); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (rpAct >= 0) rpPick(rpAct); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); rpOpen(false); rpBtn.focus(); }
+  else if (e.key === 'Tab') rpOpen(false);
+});
+rpList.addEventListener('blur', () => setTimeout(() => { if (!rpList.hidden && document.activeElement !== rpBtn) rpOpen(false); }, 0));
+document.addEventListener('click', e => { if (!rpList.hidden && !$('rp-dd').contains(e.target)) rpOpen(false); });
+
+function rpClose() { rpModal.hidden = true; }
+function rpReset() { rpCat = ''; rpText.value = ''; $('rp-n').textContent = '0'; say(rpForm, ''); busy(rpForm, false); rpRender(); rpShowBtn(); rpOpen(false); }
+$('st-report').addEventListener('click', () => { rpReset(); rpModal.hidden = false; rpBtn.focus(); });
+$('rp-cancel').addEventListener('click', rpClose);
+rpModal.addEventListener('click', e => { if (e.target === rpModal) rpClose(); });
+rpModal.addEventListener('keydown', e => { if (e.key === 'Escape' && rpList.hidden) { e.stopPropagation(); rpClose(); } });
+rpText.addEventListener('input', () => { $('rp-n').textContent = rpText.value.length; if (!rpForm.querySelector('.msg.ok')) say(rpForm, ''); });
+rpForm.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const comment = rpText.value.trim();
+  if (!rpCat) return say(rpForm, 'Wybierz kategorię.', 'err');
+  if (comment.length < 3) return say(rpForm, 'Napisz komentarz.', 'err');
+  say(rpForm, ''); busy(rpForm, true);
+  try {
+    await callFn('submitReport', { category: rpCat, comment });
+    say(rpForm, 'Dziękujemy! Zgłoszenie zostało wysłane.', 'ok');
+    setTimeout(rpClose, 1400);
+  } catch (e) { say(rpForm, fnError(e), 'err'); busy(rpForm, false); }
+});
