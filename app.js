@@ -654,5 +654,5 @@ I18N.on(() => {
 
 // ---- start ----
 document.title = CONFIG.title;
-$('title').textContent = '4millennia';
+$('title').textContent = CONFIG.title;
 new ResizeObserver(() => { W = stage.clientWidth || 1; H = stage.clientHeight || 1; drawMinimap(); render(); }).observe(stage);
