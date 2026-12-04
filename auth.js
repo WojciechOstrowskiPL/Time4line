@@ -8,32 +8,33 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const functions = getFunctions(app, REGION);
 const $ = id => document.getElementById(id);
+const t = (k, v) => window.I18N.t(k, v);
 const forms = ['f-login', 'f-request', 'f-setpw', 'f-loading'];
-let appStarted = false, isAdmin = false;
+let appStarted = false, isAdmin = false, curTab = 'pass';
 
 const show = id => forms.forEach(f => { $(f).hidden = f !== id; });
 const say = (form, text, kind) => { const m = form.querySelector('.msg'); m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); };
 const busy = (form, on) => form.querySelectorAll('button').forEach(b => { b.disabled = on; });
 
 function policyProblem(p) {
-  if (p.length < 8) return 'Hasło musi mieć co najmniej 8 znaków.';
-  if (!/[A-Z]/.test(p)) return 'Hasło musi zawierać wielką literę.';
-  if (!/[a-z]/.test(p)) return 'Hasło musi zawierać małą literę.';
-  if (!/[0-9]/.test(p)) return 'Hasło musi zawierać cyfrę.';
+  if (p.length < 8) return t('pw_min');
+  if (!/[A-Z]/.test(p)) return t('pw_upper');
+  if (!/[a-z]/.test(p)) return t('pw_lower');
+  if (!/[0-9]/.test(p)) return t('pw_digit');
   return '';
 }
 function authError(e) {
   const c = e && e.code || '';
-  if (c === 'auth/too-many-requests') return 'Zbyt wiele prób. Spróbuj za kilka minut.';
-  if (c === 'auth/user-disabled') return 'To konto jest nieaktywne.';
-  if (c === 'auth/network-request-failed') return 'Brak połączenia z serwerem.';
-  if (c.startsWith('auth/')) return 'Nieprawidłowy adres e-mail lub hasło.';
+  if (c === 'auth/too-many-requests') return t('e_attempts');
+  if (c === 'auth/user-disabled') return t('e_disabled');
+  if (c === 'auth/network-request-failed') return t('e_network');
+  if (c.startsWith('auth/')) return t('e_creds');
   return fnError(e);
 }
 function fnError(e) {
   const m = e && e.message ? String(e.message) : '';
-  if (e && e.code && String(e.code).startsWith('functions/') && m && m !== 'internal' && !/^[a-z-]+$/.test(m)) return m;
-  return 'Coś poszło nie tak. Spróbuj ponownie.';
+  if (e && e.code && String(e.code).startsWith('functions/') && m && m !== 'internal' && !/^[a-z-]+$/.test(m)) return window.I18N.srv(m);
+  return t('e_generic');
 }
 const callFn = async (name, data) => (await httpsCallable(functions, name)(data || {})).data;
 
@@ -53,7 +54,7 @@ $('f-login').addEventListener('submit', async (ev) => {
 $('f-request').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const f = ev.currentTarget; say(f, ''); busy(f, true);
-  try { await callFn('requestAccess', { email: $('r-email').value.trim() }); say(f, 'Prośba została wysłana. Po zatwierdzeniu dostaniesz wiadomość e-mail z kodem.', 'ok'); }
+  try { await callFn('requestAccess', { email: $('r-email').value.trim() }); say(f, t('req_sent'), 'ok'); }
   catch (e) { say(f, fnError(e), 'err'); }
   busy(f, false);
 });
@@ -62,7 +63,7 @@ $('f-request').addEventListener('submit', async (ev) => {
 $('f-setpw').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const f = ev.currentTarget, p1 = $('s-p1').value, p2 = $('s-p2').value;
-  const bad = policyProblem(p1) || (p1 !== p2 ? 'Hasła nie są takie same.' : '');
+  const bad = policyProblem(p1) || (p1 !== p2 ? t('pw_mismatch') : '');
   if (bad) return say(f, bad, 'err');
   say(f, ''); busy(f, true);
   try {
@@ -76,6 +77,8 @@ $('f-setpw').addEventListener('submit', async (ev) => {
 });
 
 /* po zalogowaniu: ustawienie hasła albo wejście do aplikacji */
+let whoEmail = '';
+const showWho = () => { $('st-who').textContent = whoEmail ? t('signed_in', { email: whoEmail }) : ''; };
 async function route() {
   const user = auth.currentUser;
   if (!user) return show('f-login');
@@ -90,9 +93,9 @@ async function route() {
   }
   isAdmin = tok.claims.admin === true;
   $('auth').hidden = true; $('app').hidden = false;
-  $('st-who').textContent = 'Zalogowany: ' + user.email;
+  whoEmail = user.email; showWho();
   document.querySelectorAll('[data-admin]').forEach(b => { b.hidden = !isAdmin; });
-  if (!appStarted) { appStarted = true; const s = document.createElement('script'); s.src = 'app.js?v=1'; document.body.appendChild(s); }
+  if (!appStarted) { appStarted = true; const s = document.createElement('script'); s.src = 'app.js?v=2'; document.body.appendChild(s); }
 }
 onAuthStateChanged(auth, () => {}); // utrzymanie sesji
 auth.authStateReady().then(route);
@@ -106,8 +109,9 @@ $('st-logout').addEventListener('click', async () => { await signOut(auth); loca
 modal.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
 
 function openTab(name) {
+  curTab = name;
   modal.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
-  modal.querySelectorAll('.tab').forEach(t => { t.hidden = t.id !== 't-' + name; });
+  modal.querySelectorAll('.tab').forEach(x => { x.hidden = x.id !== 't-' + name; });
   if (name === 'req') loadRequests();
   if (name === 'users') loadUsers();
 }
@@ -115,7 +119,7 @@ function openTab(name) {
 $('t-pass').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const f = ev.currentTarget, old = $('c-old').value, p1 = $('c-p1').value, p2 = $('c-p2').value;
-  const bad = policyProblem(p1) || (p1 !== p2 ? 'Nowe hasła nie są takie same.' : '');
+  const bad = policyProblem(p1) || (p1 !== p2 ? t('pw_mismatch_new') : '');
   if (bad) return say(f, bad, 'err');
   say(f, ''); busy(f, true);
   try {
@@ -125,13 +129,14 @@ $('t-pass').addEventListener('submit', async (ev) => {
     await callFn('changePassword', { newPassword: p1 });
     await signOut(auth);
     await signInWithEmailAndPassword(auth, user.email, p1);
-    f.reset(); say(f, 'Hasło zostało zmienione.', 'ok');
-  } catch (e) { say(f, e && e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' ? 'Aktualne hasło jest nieprawidłowe.' : authError(e), 'err'); }
+    f.reset(); say(f, t('pw_changed'), 'ok');
+  } catch (e) { say(f, e && (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password') ? t('pw_wrong_cur') : authError(e), 'err'); }
   busy(f, false);
 });
 
 /* panel administratora */
-const fmt = ms => ms ? new Date(ms).toLocaleString('pl-PL') : '';
+const locale = () => (window.I18N.lang === 'pl' ? 'pl-PL' : 'en-GB');
+const fmt = ms => ms ? new Date(ms).toLocaleString(locale()) : '';
 function rowEl(main, sub, buttons) {
   const r = document.createElement('div'); r.className = 'row';
   const d = document.createElement('div'); const em = document.createElement('span'); em.className = 'em'; em.textContent = main; d.append(em);
@@ -140,31 +145,30 @@ function rowEl(main, sub, buttons) {
   r.append(d, b); return r;
 }
 function btn(label, cls, fn) { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.addEventListener('click', async () => { b.disabled = true; try { await fn(); } catch (e) { alert(fnError(e)); } b.disabled = false; }); return b; }
-const STATUS = { pending: 'oczekuje', approved: 'zatwierdzona', rejected: 'odrzucona' };
 
 async function loadRequests() {
-  const box = $('t-req'); box.textContent = 'Ładowanie…';
+  const box = $('t-req'); box.textContent = t('loading');
   try {
     const { requests } = await callFn('listRequests');
     box.textContent = '';
-    if (!requests.length) box.textContent = 'Brak próśb.';
+    if (!requests.length) box.textContent = t('no_requests');
     requests.forEach(q => {
       const btns = q.status === 'pending'
-        ? [btn('Zatwierdź', 'yes', async () => { await callFn('decideRequest', { email: q.email, approve: true }); loadRequests(); }),
-           btn('Odrzuć', 'no', async () => { await callFn('decideRequest', { email: q.email, approve: false }); loadRequests(); })]
+        ? [btn(t('approve'), 'yes', async () => { await callFn('decideRequest', { email: q.email, approve: true }); loadRequests(); }),
+           btn(t('reject'), 'no', async () => { await callFn('decideRequest', { email: q.email, approve: false }); loadRequests(); })]
         : [];
-      box.append(rowEl(q.email, (STATUS[q.status] || q.status) + ' · ' + fmt(q.requestedAt), btns));
+      box.append(rowEl(q.email, t('st_' + q.status) + ' · ' + fmt(q.requestedAt), btns));
     });
   } catch (e) { box.textContent = fnError(e); }
 }
 async function loadUsers() {
-  const box = $('t-users'); box.textContent = 'Ładowanie…';
+  const box = $('t-users'); box.textContent = t('loading');
   try {
     const { users } = await callFn('listUsers');
     box.textContent = '';
     users.forEach(u => {
-      const sub = (u.isAdmin ? 'administrator · ' : '') + (u.disabled ? 'dostęp cofnięty' : u.firstLoginPending ? 'czeka na pierwsze logowanie' : 'aktywny') + (u.lastSignIn ? ' · ostatnio: ' + new Date(u.lastSignIn).toLocaleString('pl-PL') : '');
-      const btns = u.isAdmin || u.disabled ? [] : [btn('Cofnij dostęp', 'no', async () => { if (confirm('Cofnąć dostęp: ' + u.email + '?')) { await callFn('revokeUser', { email: u.email }); loadUsers(); } })];
+      const sub = (u.isAdmin ? t('u_admin') + ' · ' : '') + (u.disabled ? t('u_revoked') : u.firstLoginPending ? t('u_pending') : t('u_active')) + (u.lastSignIn ? ' · ' + t('u_last') + new Date(u.lastSignIn).toLocaleString(locale()) : '');
+      const btns = u.isAdmin || u.disabled ? [] : [btn(t('revoke'), 'no', async () => { if (confirm(t('revoke_q', { email: u.email }))) { await callFn('revokeUser', { email: u.email }); loadUsers(); } })];
       box.append(rowEl(u.email, sub, btns));
     });
   } catch (e) { box.textContent = fnError(e); }
@@ -177,9 +181,9 @@ let rpCat = '', rpOpts = [], rpAct = -1;
 
 function dotEl(color) { const d = document.createElement('i'); d.className = 'dot'; if (color) d.style.background = color; return d; }
 function rpOptions() {
-  const cats = (window.__TIMELINE__ && window.__TIMELINE__.CATEGORIES) || {};
+  const cats = (window.__TIMELINE__ && window.__TIMELINE__.CATEGORIES) || {};   // nazwy kategorii zawsze po polsku
   return [...Object.entries(cats).map(([key, c]) => ({ key, label: c.label, color: c.color })),
-          { key: GENERAL, label: 'Uwaga ogólna do aplikacji', color: 'var(--muted)', sep: true }];
+          { key: GENERAL, label: t('rp_general'), color: 'var(--muted)', sep: true }];
 }
 function rpRender() {
   rpOpts = rpOptions(); rpList.textContent = '';
@@ -187,7 +191,7 @@ function rpRender() {
     if (o.sep) { const s = document.createElement('li'); s.className = 'dd-sep'; s.setAttribute('role', 'separator'); rpList.append(s); }
     const li = document.createElement('li'); li.className = 'dd-opt'; li.id = 'rp-o' + i; li.setAttribute('role', 'option');
     li.setAttribute('aria-selected', o.key === rpCat); li.dataset.i = i;
-    const t = document.createElement('span'); t.textContent = o.label; li.append(dotEl(o.color), t);
+    const x = document.createElement('span'); x.textContent = o.label; li.append(dotEl(o.color), x);
     li.addEventListener('mousedown', e => e.preventDefault());
     li.addEventListener('click', () => { rpPick(i); });
     rpList.append(li);
@@ -196,8 +200,8 @@ function rpRender() {
 function rpShowBtn() {
   rpBtn.textContent = '';
   const o = rpOpts.find(x => x.key === rpCat);
-  if (o) { const t = document.createElement('span'); t.textContent = o.label; rpBtn.append(dotEl(o.color), t); }
-  else { const t = document.createElement('span'); t.className = 'ph'; t.textContent = 'Wybierz kategorię…'; rpBtn.append(t); }
+  if (o) { const x = document.createElement('span'); x.textContent = o.label; rpBtn.append(dotEl(o.color), x); }
+  else { const x = document.createElement('span'); x.className = 'ph'; x.textContent = t('rp_pick'); rpBtn.append(x); }
 }
 function rpSetAct(i) {
   rpAct = i;
@@ -235,12 +239,20 @@ rpText.addEventListener('input', () => { $('rp-n').textContent = rpText.value.le
 rpForm.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const comment = rpText.value.trim();
-  if (!rpCat) return say(rpForm, 'Wybierz kategorię.', 'err');
-  if (comment.length < 3) return say(rpForm, 'Napisz komentarz.', 'err');
+  if (!rpCat) return say(rpForm, t('rp_need_cat'), 'err');
+  if (comment.length < 3) return say(rpForm, t('rp_need_text'), 'err');
   say(rpForm, ''); busy(rpForm, true);
   try {
     await callFn('submitReport', { category: rpCat, comment });
-    say(rpForm, 'Dziękujemy! Zgłoszenie zostało wysłane.', 'ok');
+    say(rpForm, t('rp_thanks'), 'ok');
     setTimeout(rpClose, 1400);
   } catch (e) { say(rpForm, fnError(e), 'err'); busy(rpForm, false); }
+});
+
+/* zmiana języka: odświeżenie tekstów budowanych w skrypcie */
+window.I18N.on(() => {
+  document.querySelectorAll('.acard .msg, #f-report .msg').forEach(m => { m.textContent = ''; m.className = 'msg'; });
+  showWho();
+  rpRender(); rpShowBtn();
+  if (!modal.hidden && (curTab === 'req' || curTab === 'users')) openTab(curTab);
 });

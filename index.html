@@ -157,6 +157,13 @@ h1{font-size:18px;margin:0;font-weight:700}
 .row button{padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;font:inherit;font-size:13px}
 .row button.yes{background:#2e8b57;color:#fff;border-color:#2e8b57}.row button.no{color:#c0392b}
 .closebtn{margin-top:14px;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+/* przełącznik języka */
+.lang{display:inline-flex;gap:4px;align-items:center}
+.lang button{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:600 12px var(--font);cursor:pointer;min-height:30px}
+.lang button svg{width:20px;height:13px;border-radius:2px;outline:1px solid rgba(0,0,0,.18);outline-offset:-1px;flex:none}
+.lang button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.lang button[aria-pressed=false]{opacity:.7}
+#lang-auth{position:absolute;top:14px;right:14px}
 /* zgłoszenie błędu / uwagi */
 #report{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70}
 #report[hidden]{display:none}
@@ -179,6 +186,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 .btnrow .send{background:var(--accent);border-color:var(--accent);color:#fff}
 .btnrow button:disabled{opacity:.6;cursor:default}
 </style>
+<script src="i18n.js"></script>
 </head>
 <body>
 <div id="app" hidden>
@@ -187,15 +195,16 @@ h1{font-size:18px;margin:0;font-weight:700}
   <div id="legend"></div>
   <div class="spacer"></div>
   <div id="search">
-    <input id="q" type="search" placeholder="Szukaj…  ( / )" autocomplete="off" spellcheck="false">
+    <input id="q" type="search" data-i18n-ph="search_ph" placeholder="Szukaj…  ( / )" autocomplete="off" spellcheck="false">
     <div id="qres" hidden></div>
   </div>
   <div class="btns">
-    <button id="zout" title="Oddal (−)">−</button>
-    <button id="zin" title="Przybliż (+)">+</button>
-    <button id="zfit" title="Pokaż całość (0)">Całość</button>
-    <button id="theme" title="Jasny / ciemny motyw">◐</button>
-    <button id="settingsBtn" title="Ustawienia" aria-label="Ustawienia">⚙</button>
+    <button id="zout" data-i18n-title="zout_t" title="Oddal (−)">−</button>
+    <button id="zin" data-i18n-title="zin_t" title="Przybliż (+)">+</button>
+    <button id="zfit" data-i18n-title="zfit_t" data-i18n="zfit" title="Pokaż całość (0)">Całość</button>
+    <div class="lang" id="lang-app"></div>
+    <button id="theme" data-i18n-title="theme_t" title="Jasny / ciemny motyw">◐</button>
+    <button id="settingsBtn" data-i18n-title="settings_t" data-i18n-aria="settings_t" title="Ustawienia" aria-label="Ustawienia">⚙</button>
   </div>
 </header>
 <div id="stage">
@@ -208,75 +217,76 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="pdate"></div>
     <p></p>
     <dl class="pmeta"></dl>
-    <div class="pbtns"><button class="primary" id="pzoom">Przybliż</button><button id="pclose">Zamknij</button></div>
+    <div class="pbtns"><button class="primary" id="pzoom" data-i18n="pzoom">Przybliż</button><button id="pclose" data-i18n="pclose">Zamknij</button></div>
   </aside>
 </div>
 <div id="minimap"><canvas></canvas><div class="win"></div></div>
-<div id="hint">Kółko myszy / szczypanie – przybliżanie i oddalanie · przeciąganie – przesuwanie · kliknięcie – szczegóły · dwuklik – przybliż w tym miejscu · klawisze: + − 0 ← →</div>
+<div id="hint" data-i18n="hint">Kółko myszy / szczypanie – przybliżanie i oddalanie · przeciąganie – przesuwanie · kliknięcie – szczegóły · dwuklik – przybliż w tym miejscu · klawisze: + − 0 ← →</div>
 </div>
 
 <div id="auth">
+  <div class="lang" id="lang-auth"></div>
   <form class="acard" id="f-login" autocomplete="on">
-    <h1>TimeLine</h1><p class="sub">Zaloguj się, aby zobaczyć oś czasu.</p>
-    <label for="l-email">Adres e-mail</label><input id="l-email" type="email" autocomplete="username" required>
-    <label for="l-pass">Hasło</label><input id="l-pass" type="password" autocomplete="current-password" required>
-    <div class="rules">Przy pierwszym logowaniu wpisz w polu hasła 6-cyfrowy kod z maila.</div>
-    <button class="primary" type="submit">Zaloguj</button>
-    <button class="link" type="button" data-go="request">Nie mam dostępu – poproś o dostęp</button>
+    <h1>TimeLine</h1><p class="sub" data-i18n="login_sub">Zaloguj się, aby zobaczyć oś czasu.</p>
+    <label for="l-email" data-i18n="email">Adres e-mail</label><input id="l-email" type="email" autocomplete="username" required>
+    <label for="l-pass" data-i18n="pass">Hasło</label><input id="l-pass" type="password" autocomplete="current-password" required>
+    <div class="rules" data-i18n="first_rule">Przy pierwszym logowaniu wpisz w polu hasła 6-cyfrowy kod z maila.</div>
+    <button class="primary" type="submit" data-i18n="signin">Zaloguj</button>
+    <button class="link" type="button" data-go="request" data-i18n="go_request">Nie mam dostępu – poproś o dostęp</button>
     <div class="msg" role="status"></div>
   </form>
   <form class="acard" id="f-request" hidden>
-    <h1>Prośba o dostęp</h1><p class="sub">Wpisz swój adres e-mail. Po zatwierdzeniu przez administratora dostaniesz wiadomość z kodem do pierwszego logowania.</p>
-    <label for="r-email">Adres e-mail</label><input id="r-email" type="email" autocomplete="email" required>
-    <button class="primary" type="submit">Wyślij prośbę</button>
-    <button class="link" type="button" data-go="login">Wróć do logowania</button>
+    <h1 data-i18n="req_h">Prośba o dostęp</h1><p class="sub" data-i18n="req_sub">Wpisz swój adres e-mail. Po zatwierdzeniu przez administratora dostaniesz wiadomość z kodem do pierwszego logowania.</p>
+    <label for="r-email" data-i18n="email">Adres e-mail</label><input id="r-email" type="email" autocomplete="email" required>
+    <button class="primary" type="submit" data-i18n="req_send">Wyślij prośbę</button>
+    <button class="link" type="button" data-go="login" data-i18n="back_login">Wróć do logowania</button>
     <div class="msg" role="status"></div>
   </form>
   <form class="acard" id="f-setpw" hidden>
-    <h1>Ustaw hasło</h1><p class="sub">To pierwsze logowanie. Ustaw własne hasło, którego będziesz używać następnym razem.</p>
-    <label for="s-p1">Nowe hasło</label><input id="s-p1" type="password" autocomplete="new-password" required>
-    <label for="s-p2">Powtórz hasło</label><input id="s-p2" type="password" autocomplete="new-password" required>
-    <div class="rules">Min. 8 znaków, w tym wielka litera, mała litera i cyfra.</div>
-    <button class="primary" type="submit">Zapisz hasło i wejdź</button>
+    <h1 data-i18n="setpw_h">Ustaw hasło</h1><p class="sub" data-i18n="setpw_sub">To pierwsze logowanie. Ustaw własne hasło, którego będziesz używać następnym razem.</p>
+    <label for="s-p1" data-i18n="new_pw">Nowe hasło</label><input id="s-p1" type="password" autocomplete="new-password" required>
+    <label for="s-p2" data-i18n="repeat_pw">Powtórz hasło</label><input id="s-p2" type="password" autocomplete="new-password" required>
+    <div class="rules" data-i18n="pw_rules">Min. 8 znaków, w tym wielka litera, mała litera i cyfra.</div>
+    <button class="primary" type="submit" data-i18n="setpw_btn">Zapisz hasło i wejdź</button>
     <div class="msg" role="status"></div>
   </form>
-  <div class="acard" id="f-loading" hidden><h1>TimeLine</h1><p class="sub">Ładowanie…</p></div>
+  <div class="acard" id="f-loading" hidden><h1>TimeLine</h1><p class="sub" data-i18n="loading">Ładowanie…</p></div>
 </div>
 <div id="settings" hidden>
   <div class="acard">
-    <h1>Ustawienia</h1><p class="sub" id="st-who"></p>
+    <h1 data-i18n="st_h">Ustawienia</h1><p class="sub" id="st-who"></p>
     <div class="tabs" role="tablist">
-      <button role="tab" data-tab="pass" aria-selected="true">Hasło</button>
-      <button role="tab" data-tab="req" data-admin hidden>Prośby o dostęp</button>
-      <button role="tab" data-tab="users" data-admin hidden>Użytkownicy</button>
+      <button role="tab" data-tab="pass" aria-selected="true" data-i18n="tab_pass">Hasło</button>
+      <button role="tab" data-tab="req" data-admin hidden data-i18n="tab_req">Prośby o dostęp</button>
+      <button role="tab" data-tab="users" data-admin hidden data-i18n="tab_users">Użytkownicy</button>
     </div>
     <form id="t-pass" class="tab" autocomplete="off">
-      <label for="c-old">Aktualne hasło</label><input id="c-old" type="password" autocomplete="current-password" required>
-      <label for="c-p1">Nowe hasło</label><input id="c-p1" type="password" autocomplete="new-password" required>
-      <label for="c-p2">Powtórz nowe hasło</label><input id="c-p2" type="password" autocomplete="new-password" required>
-      <div class="rules">Min. 8 znaków, w tym wielka litera, mała litera i cyfra.</div>
-      <button class="primary" type="submit">Zmień hasło</button><div class="msg" role="status"></div>
+      <label for="c-old" data-i18n="cur_pw">Aktualne hasło</label><input id="c-old" type="password" autocomplete="current-password" required>
+      <label for="c-p1" data-i18n="new_pw">Nowe hasło</label><input id="c-p1" type="password" autocomplete="new-password" required>
+      <label for="c-p2" data-i18n="repeat_new">Powtórz nowe hasło</label><input id="c-p2" type="password" autocomplete="new-password" required>
+      <div class="rules" data-i18n="pw_rules">Min. 8 znaków, w tym wielka litera, mała litera i cyfra.</div>
+      <button class="primary" type="submit" data-i18n="change_pw">Zmień hasło</button><div class="msg" role="status"></div>
     </form>
     <div id="t-req" class="tab" hidden></div>
     <div id="t-users" class="tab" hidden></div>
-    <button class="closebtn" id="st-report" type="button">Zgłoś błąd lub uwagę</button>
-    <button class="closebtn" id="st-logout" type="button">Wyloguj</button>
-    <button class="closebtn" id="st-close" type="button">Zamknij</button>
+    <button class="closebtn" id="st-report" type="button" data-i18n="report_btn">Zgłoś błąd lub sugestię</button>
+    <button class="closebtn" id="st-logout" type="button" data-i18n="logout">Wyloguj</button>
+    <button class="closebtn" id="st-close" type="button" data-i18n="close">Zamknij</button>
   </div>
 </div>
 <div id="report" hidden>
   <form class="acard" id="f-report" role="dialog" aria-modal="true" aria-labelledby="rp-h" autocomplete="off">
-    <h1 id="rp-h">Zgłoś błąd lub uwagę</h1>
-    <p class="sub">Wybierz kategorię, której dotyczy zgłoszenie, i opisz problem.</p>
-    <label id="rp-l">Kategoria</label>
+    <h1 id="rp-h" data-i18n="rp_h">Zgłoś błąd lub uwagę</h1>
+    <p class="sub" data-i18n="rp_sub">Wybierz kategorię, której dotyczy zgłoszenie, i opisz problem.</p>
+    <label id="rp-l" data-i18n="rp_cat">Kategoria</label>
     <div class="dd" id="rp-dd">
       <button type="button" class="dd-btn" id="rp-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="rp-l rp-btn"></button>
       <ul class="dd-list" id="rp-list" role="listbox" aria-labelledby="rp-l" tabindex="-1" hidden></ul>
     </div>
-    <label for="rp-text">Komentarz</label>
-    <textarea id="rp-text" maxlength="2000" placeholder="Co jest nie tak? Podaj np. nazwę wydarzenia, datę lub fragment tekstu."></textarea>
+    <label for="rp-text" data-i18n="rp_comment">Komentarz</label>
+    <textarea id="rp-text" maxlength="2000" data-i18n-ph="rp_ph" placeholder="Co jest nie tak? Podaj np. nazwę wydarzenia, datę lub fragment tekstu."></textarea>
     <div class="cnt"><span id="rp-n">0</span> / 2000</div>
-    <div class="btnrow"><button type="button" id="rp-cancel">Anuluj</button><button type="submit" class="send" id="rp-send">Wyślij</button></div>
+    <div class="btnrow"><button type="button" id="rp-cancel" data-i18n="cancel">Anuluj</button><button type="submit" class="send" id="rp-send" data-i18n="send">Wyślij</button></div>
     <div class="msg" role="status"></div>
   </form>
 </div>

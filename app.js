@@ -17,6 +17,8 @@ const { CONFIG, CATEGORIES, EVENTS } = window.__TIMELINE__;
    ===================================================================== */
 const DAY = 864e5, YEAR = 365.2425 * DAY, MONTH = YEAR / 12;
 const MON_SHORT = ['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+const MON_SHORT_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monShort = m => (I18N.lang === 'pl' ? MON_SHORT : MON_SHORT_EN)[m];
 const MON_GEN = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
 const MON_NOM = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 
@@ -34,8 +36,10 @@ function parseDate(s) {
   const y = hy < 0 ? hy + 1 : hy, m = r[2] ? +r[2] - 1 : 0, d = r[3] ? +r[3] : 1;  // wewnętrznie rok astronomiczny (1 p.n.e. = 0)
   return { t: makeDate(y, m, d), y, m, d, p: r[3] ? 'd' : r[2] ? 'm' : 'y' };
 }
-const fmtYear = y => y <= 0 ? (1 - y) + ' p.n.e.' : y + ' n.e.';  // y = rok astronomiczny
-const fmtDate = o => o.p === 'd' ? `${o.d} ${MON_GEN[o.m]} ${fmtYear(o.y)}` : o.p === 'm' ? `${MON_NOM[o.m]} ${fmtYear(o.y)}` : fmtYear(o.y);
+const ERA = { pl: ['p.n.e.', 'n.e.'], en: ['BCE', 'CE'] };
+const fmtYear = (y, lg = I18N.lang) => y <= 0 ? (1 - y) + ' ' + ERA[lg][0] : y + ' ' + ERA[lg][1];  // y = rok astronomiczny
+// zapis dat dla elementów powstaje po polsku, a I18N.date() zamienia go na angielski, gdy wybrano EN
+const fmtDate = o => o.p === 'd' ? `${o.d} ${MON_GEN[o.m]} ${fmtYear(o.y, 'pl')}` : o.p === 'm' ? `${MON_NOM[o.m]} ${fmtYear(o.y, 'pl')}` : fmtYear(o.y, 'pl');
 
 // ---- przygotowanie elementów ----
 const $ = id => document.getElementById(id);
@@ -50,7 +54,7 @@ const items = EVENTS.map((ev, i) => {
   const cat = CATEGORIES[ev.cat] || { label: ev.cat || '', color: 'var(--muted)' };
   const it = { ...ev, i, level: ev.level || 1, catInfo: cat, color: ev.color || cat.color };
   if (ev.date) {
-    it.isBar = false; it.d0 = parseDate(ev.date); it.t = it.d0.t; it.dateText = ev.dateLabel || ((ev.datePrefix || '') + fmtDate(it.d0));
+    it.isBar = false; it.d0 = parseDate(ev.date); it.t = it.d0.t; it.dateTextPl = ev.dateLabel || ((ev.datePrefix || '') + fmtDate(it.d0));
   } else {
     it.isBar = true;
     const rs = String(ev.start).split('/'), re = String(ev.end).split('/');   // 'a/b' = daty orientacyjne: gradient od a do b
@@ -59,8 +63,9 @@ const items = EVENTS.map((ev, i) => {
     it.apS = rs.length > 1 || !!(ev.approx || ev.approxStart); it.apE = re.length > 1 || !!(ev.approx || ev.approxEnd);
     it.fadeS = rs.length > 1 ? Math.max(parseDate(rs[1]).t - it.d0.t, 0) : CONFIG.fadeYears * YEAR;
     it.fadeE = re.length > 1 ? Math.max(it.d1.t - parseDate(re[0]).t, 0) : CONFIG.fadeYears * YEAR;
-    it.dateText = ev.dateLabel || ((it.apS ? 'ok. ' : '') + fmtDate(it.d0) + ' – ' + (it.apE ? 'ok. ' : '') + fmtDate(it.d1));
+    it.dateTextPl = ev.dateLabel || ((it.apS ? 'ok. ' : '') + fmtDate(it.d0) + ' – ' + (it.apE ? 'ok. ' : '') + fmtDate(it.d1));
   }
+  it.dateText = I18N.date(it.dateTextPl);
   return it;
 });
 // numerowanie w kategoriach numbered:true (kolejność wg początku)
@@ -80,7 +85,7 @@ const maxDataLevel = Math.max(1, ...items.map(i => i.level));
 
 for (const it of points) {
   it.stem = mk('ev stem', itemsEl); it.dot = mk('ev dot', itemsEl); it.card = mk('ev card', itemsEl);
-  const b = mk('', it.card, 'b'), s = mk('', it.card, 'span'); b.textContent = it.title; s.textContent = it.dateText;
+  const b = mk('', it.card, 'b'), s = mk('', it.card, 'span'); b.textContent = it.title; s.textContent = it.dateText; it.dateEl = s;
   for (const e of [it.stem, it.dot, it.card]) { e.style.setProperty('--col', it.color); e.dataset.i = it.i; }
   it.w = Math.min(240, Math.max(textW(it.title, `600 13px ${FONT}`), textW(it.dateText, `11px ${FONT}`)) + 22);
   it.selEl = it.card;
@@ -90,7 +95,7 @@ let EVEN = true;
 const CLUSTER_W = 118, chips = [];
 function makeChip() {
   const stem = mk('ev stem', itemsEl), el = mk('ev card chip', itemsEl);
-  mk('', el, 'b'); mk('', el, 'span').textContent = 'rozwiń ▾';
+  mk('', el, 'b'); mk('', el, 'span').textContent = I18N.t('expand') + ' ▾';
   return { el, stem, g: null, key: '' };
 }
 const pop = mk('cpop', stage); pop.hidden = true; let popKey = null;
@@ -187,7 +192,7 @@ function genTicks([u, n]) {
   } else if (u === 'm') {
     for (let m = Math.floor((y0 * 12 + d0.getUTCMonth()) / n) * n; out.length < 400; m += n) {
       const y = Math.floor(m / 12), mm = m - y * 12, t = makeDate(y, mm, 1); if (t > view.end) break;
-      out.push({ t, label: mm === 0 ? fmtYear(y) : MON_SHORT[mm], major: mm === 0 });
+      out.push({ t, label: mm === 0 ? fmtYear(y) : monShort(mm), major: mm === 0 });
     }
   } else {
     for (let m = y0 * 12 + d0.getUTCMonth(); out.length < 400; m++) {
@@ -196,7 +201,7 @@ function genTicks([u, n]) {
       const dim = new Date(makeDate(y, mm + 1, 1) - DAY).getUTCDate();
       for (let d = 1; d <= dim; d += n) {
         if (d !== 1 && dim - d < n * 0.5) continue;
-        out.push({ t: makeDate(y, mm, d), label: d === 1 ? `1 ${MON_SHORT[mm]}${mm === 0 ? ' ' + fmtYear(y) : ''}` : String(d), major: d === 1 });
+        out.push({ t: makeDate(y, mm, d), label: d === 1 ? `1 ${monShort(mm)}${mm === 0 ? ' ' + fmtYear(y) : ''}` : String(d), major: d === 1 });
       }
     }
   }
@@ -220,8 +225,8 @@ function drawTicks(k, axisY) {
 function fmtView(step) {
   const a = new Date(view.start), b = new Date(view.end);
   const f = d => step[0] === 'y' ? fmtYear(d.getUTCFullYear())
-    : step[0] === 'm' ? `${MON_SHORT[d.getUTCMonth()]} ${fmtYear(d.getUTCFullYear())}`
-    : `${d.getUTCDate()} ${MON_SHORT[d.getUTCMonth()]} ${fmtYear(d.getUTCFullYear())}`;
+    : step[0] === 'm' ? `${monShort(d.getUTCMonth())} ${fmtYear(d.getUTCFullYear())}`
+    : `${d.getUTCDate()} ${monShort(d.getUTCMonth())} ${fmtYear(d.getUTCFullYear())}`;
   return f(a) + ' – ' + f(b);
 }
 
@@ -526,7 +531,7 @@ document.addEventListener('keydown', e => {
 const legendBtns = {};
 for (const [key, c] of Object.entries(CATEGORIES)) {
   const b = mk('', $('legend'), 'button'); legendBtns[key] = b; b.style.setProperty('--col', c.color);
-  mk('', b, 'i'); b.append(c.label); b.title = 'Pokaż / ukryj';
+  mk('', b, 'i'); b.append(c.label); b.title = I18N.t('legend_t');
   b.onclick = () => { hiddenCats.has(key) ? hiddenCats.delete(key) : hiddenCats.add(key); b.classList.toggle('off', hiddenCats.has(key)); drawMinimap(); schedule(); };
 }
 
@@ -587,12 +592,13 @@ function linkifyVerses(text, parent) {
   }
   parent.append(text.slice(last));
 }
-for (const it of items) it.hay = norm([it.title, it.desc, it.writer, it.place, it.covers, it.catInfo.label, it.dateText].filter(Boolean).join(' '));
+const hayOf = it => norm([it.title, it.desc, it.writer, it.place, it.covers, it.catInfo.label, it.dateText].filter(Boolean).join(' '));
+for (const it of items) it.hay = hayOf(it);
 const qEl = $('q'), qRes = $('qres'); let qList = [], qAct = 0;
 function hideRes() { qRes.hidden = true; }
 function renderRes() {
   qRes.textContent = '';
-  if (!qList.length) { mk('qno', qRes).textContent = 'Brak wyników'; qRes.hidden = false; return; }
+  if (!qList.length) { mk('qno', qRes).textContent = I18N.t('no_results'); qRes.hidden = false; return; }
   qList.forEach((it, k) => {
     const r = mk('qr' + (k === qAct ? ' act' : ''), qRes); r.dataset.k = k; r.style.setProperty('--col', it.color);
     mk('', r, 'i'); mk('', r, 'b').textContent = it.title; mk('', r, 'small').textContent = it.catInfo.label; mk('', r, 'span').textContent = it.dateText;
@@ -630,6 +636,21 @@ qEl.addEventListener('keydown', e => {
 });
 qRes.addEventListener('click', e => { const r = e.target.closest('.qr'); if (r) goTo(qList[+r.dataset.k]); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#search')) hideRes(); });
+
+// ---- zmiana języka (tylko elementy aplikacji; dane i nazwy kategorii zostają po polsku) ----
+I18N.on(() => {
+  for (const it of items) {
+    it.dateText = I18N.date(it.dateTextPl); it.hay = hayOf(it);
+    if (it.dateEl) { it.dateEl.textContent = it.dateText; it.w = Math.min(240, Math.max(textW(it.title, `600 13px ${FONT}`), textW(it.dateText, `11px ${FONT}`)) + 22); }
+    if (it.bar) it.bar.title = it.title + (it.dateText ? ' (' + it.dateText + ')' : '');
+  }
+  chips.forEach(c => { c.el.lastChild.textContent = I18N.t('expand') + ' ▾'; });
+  for (const b of Object.values(legendBtns)) b.title = I18N.t('legend_t');
+  closePop();
+  if (selected) openPanel(selected);
+  if (!qRes.hidden) runSearch();
+  render();
+});
 
 // ---- start ----
 document.title = CONFIG.title;

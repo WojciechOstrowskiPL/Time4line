@@ -1,0 +1,133 @@
+/* TimeLine – wersje językowe PL / EN.
+   Tłumaczone są wyłącznie elementy aplikacji (przyciski, podpowiedzi, formularze, komunikaty, zapis dat).
+   Dane na osi (tytuły, opisy) i nazwy kategorii zawsze zostają po polsku. */
+(function () {
+  const D = {
+    pl: {
+      search_ph: 'Szukaj…  ( / )', zout_t: 'Oddal (−)', zin_t: 'Przybliż (+)', zfit_t: 'Pokaż całość (0)', zfit: 'Całość',
+      theme_t: 'Jasny / ciemny motyw', settings_t: 'Ustawienia', lang_t: 'Język',
+      hint: 'Kółko myszy / szczypanie – przybliżanie i oddalanie · przeciąganie – przesuwanie · kliknięcie – szczegóły · dwuklik – przybliż w tym miejscu · klawisze: + − 0 ← →',
+      pzoom: 'Przybliż', pclose: 'Zamknij', expand: 'rozwiń', legend_t: 'Pokaż / ukryj', no_results: 'Brak wyników',
+      bce: 'p.n.e.', ce: 'n.e.',
+      login_sub: 'Zaloguj się, aby zobaczyć oś czasu.', email: 'Adres e-mail', pass: 'Hasło',
+      first_rule: 'Przy pierwszym logowaniu wpisz w polu hasła 6-cyfrowy kod z maila.',
+      signin: 'Zaloguj', go_request: 'Nie mam dostępu – poproś o dostęp',
+      req_h: 'Prośba o dostęp', req_sub: 'Wpisz swój adres e-mail. Po zatwierdzeniu przez administratora dostaniesz wiadomość z kodem do pierwszego logowania.',
+      req_send: 'Wyślij prośbę', back_login: 'Wróć do logowania', req_sent: 'Prośba została wysłana. Po zatwierdzeniu dostaniesz wiadomość e-mail z kodem.',
+      setpw_h: 'Ustaw hasło', setpw_sub: 'To pierwsze logowanie. Ustaw własne hasło, którego będziesz używać następnym razem.',
+      new_pw: 'Nowe hasło', repeat_pw: 'Powtórz hasło', pw_rules: 'Min. 8 znaków, w tym wielka litera, mała litera i cyfra.', setpw_btn: 'Zapisz hasło i wejdź',
+      loading: 'Ładowanie…',
+      st_h: 'Ustawienia', signed_in: 'Zalogowany: {email}', tab_pass: 'Hasło', tab_req: 'Prośby o dostęp', tab_users: 'Użytkownicy',
+      cur_pw: 'Aktualne hasło', repeat_new: 'Powtórz nowe hasło', change_pw: 'Zmień hasło', report_btn: 'Zgłoś błąd lub sugestię', logout: 'Wyloguj', close: 'Zamknij',
+      rp_h: 'Zgłoś błąd lub uwagę', rp_sub: 'Wybierz kategorię, której dotyczy zgłoszenie, i opisz problem.', rp_cat: 'Kategoria', rp_pick: 'Wybierz kategorię…',
+      rp_comment: 'Komentarz', rp_ph: 'Co jest nie tak? Podaj np. nazwę wydarzenia, datę lub fragment tekstu.', cancel: 'Anuluj', send: 'Wyślij',
+      rp_general: 'Uwaga ogólna do aplikacji', rp_need_cat: 'Wybierz kategorię.', rp_need_text: 'Napisz komentarz.', rp_thanks: 'Dziękujemy! Zgłoszenie zostało wysłane.',
+      approve: 'Zatwierdź', reject: 'Odrzuć', no_requests: 'Brak próśb.', st_pending: 'oczekuje', st_approved: 'zatwierdzona', st_rejected: 'odrzucona',
+      u_admin: 'administrator', u_revoked: 'dostęp cofnięty', u_pending: 'czeka na pierwsze logowanie', u_active: 'aktywny', u_last: 'ostatnio: ',
+      revoke: 'Cofnij dostęp', revoke_q: 'Cofnąć dostęp: {email}?',
+      pw_changed: 'Hasło zostało zmienione.', pw_wrong_cur: 'Aktualne hasło jest nieprawidłowe.', pw_mismatch: 'Hasła nie są takie same.', pw_mismatch_new: 'Nowe hasła nie są takie same.',
+      pw_min: 'Hasło musi mieć co najmniej 8 znaków.', pw_upper: 'Hasło musi zawierać wielką literę.', pw_lower: 'Hasło musi zawierać małą literę.', pw_digit: 'Hasło musi zawierać cyfrę.',
+      e_attempts: 'Zbyt wiele prób. Spróbuj za kilka minut.', e_disabled: 'To konto jest nieaktywne.', e_network: 'Brak połączenia z serwerem.',
+      e_creds: 'Nieprawidłowy adres e-mail lub hasło.', e_generic: 'Coś poszło nie tak. Spróbuj ponownie.'
+    },
+    en: {
+      search_ph: 'Search…  ( / )', zout_t: 'Zoom out (−)', zin_t: 'Zoom in (+)', zfit_t: 'Show everything (0)', zfit: 'Full',
+      theme_t: 'Light / dark theme', settings_t: 'Settings', lang_t: 'Language',
+      hint: 'Mouse wheel / pinch – zoom in and out · drag – pan · click – details · double-click – zoom in here · keys: + − 0 ← →',
+      pzoom: 'Zoom in', pclose: 'Close', expand: 'expand', legend_t: 'Show / hide', no_results: 'No results',
+      bce: 'BCE', ce: 'CE',
+      login_sub: 'Sign in to view the timeline.', email: 'Email address', pass: 'Password',
+      first_rule: 'On your first sign-in, enter the 6-digit code from the email in the password field.',
+      signin: 'Sign in', go_request: 'I don’t have access – request it',
+      req_h: 'Access request', req_sub: 'Enter your email address. After the administrator approves it, you will receive a message with a code for your first sign-in.',
+      req_send: 'Send request', back_login: 'Back to sign-in', req_sent: 'Request sent. After approval you will receive an email with a code.',
+      setpw_h: 'Set your password', setpw_sub: 'This is your first sign-in. Set your own password to use next time.',
+      new_pw: 'New password', repeat_pw: 'Repeat password', pw_rules: 'At least 8 characters, including an uppercase letter, a lowercase letter and a digit.', setpw_btn: 'Save password and continue',
+      loading: 'Loading…',
+      st_h: 'Settings', signed_in: 'Signed in as: {email}', tab_pass: 'Password', tab_req: 'Access requests', tab_users: 'Users',
+      cur_pw: 'Current password', repeat_new: 'Repeat new password', change_pw: 'Change password', report_btn: 'Report an error or suggestion', logout: 'Sign out', close: 'Close',
+      rp_h: 'Report an error or comment', rp_sub: 'Choose the category the report refers to and describe the problem.', rp_cat: 'Category', rp_pick: 'Choose a category…',
+      rp_comment: 'Comment', rp_ph: 'What is wrong? For example, give the name of the event, the date or a passage of text.', cancel: 'Cancel', send: 'Send',
+      rp_general: 'General comment about the app', rp_need_cat: 'Choose a category.', rp_need_text: 'Write a comment.', rp_thanks: 'Thank you! Your report has been sent.',
+      approve: 'Approve', reject: 'Reject', no_requests: 'No requests.', st_pending: 'pending', st_approved: 'approved', st_rejected: 'rejected',
+      u_admin: 'administrator', u_revoked: 'access revoked', u_pending: 'waiting for first sign-in', u_active: 'active', u_last: 'last: ',
+      revoke: 'Revoke access', revoke_q: 'Revoke access for {email}?',
+      pw_changed: 'Password changed.', pw_wrong_cur: 'The current password is incorrect.', pw_mismatch: 'The passwords do not match.', pw_mismatch_new: 'The new passwords do not match.',
+      pw_min: 'The password must be at least 8 characters long.', pw_upper: 'The password must contain an uppercase letter.', pw_lower: 'The password must contain a lowercase letter.', pw_digit: 'The password must contain a digit.',
+      e_attempts: 'Too many attempts. Try again in a few minutes.', e_disabled: 'This account is inactive.', e_network: 'No connection to the server.',
+      e_creds: 'Incorrect email address or password.', e_generic: 'Something went wrong. Please try again.'
+    }
+  };
+  /* komunikaty serwera (po polsku) -> angielski */
+  const SRV_EN = {
+    'Zaloguj się.': 'Please sign in.', 'Brak uprawnień administratora.': 'Administrator permission required.',
+    'Podaj poprawny adres e-mail.': 'Enter a valid email address.', 'Spróbuj ponownie później.': 'Please try again later.',
+    'Nie ma takiej prośby.': 'There is no such request.', 'Nie można cofnąć dostępu administratora.': 'The administrator’s access cannot be revoked.',
+    'Nie ma takiego użytkownika.': 'There is no such user.', 'Hasło zostało już ustawione.': 'The password has already been set.',
+    'Hasło musi mieć co najmniej 8 znaków.': D.en.pw_min, 'Hasło jest za długie.': 'The password is too long.',
+    'Hasło musi zawierać wielką literę.': D.en.pw_upper, 'Hasło musi zawierać małą literę.': D.en.pw_lower, 'Hasło musi zawierać cyfrę.': D.en.pw_digit,
+    'Potwierdź aktualne hasło i spróbuj ponownie.': 'Confirm your current password and try again.', 'Najpierw ustaw hasło.': 'Set your password first.',
+    'Konto jest nieaktywne.': 'The account is inactive.', 'Wybierz kategorię.': D.en.rp_need_cat, 'Napisz komentarz.': D.en.rp_need_text,
+    'Komentarz jest za długi (maks. 2000 znaków).': 'The comment is too long (max. 2000 characters).',
+    'Zbyt wiele zgłoszeń. Spróbuj za godzinę.': 'Too many reports. Try again in an hour.'
+  };
+  /* zapis dat: polskie napisy (np. „ok. 586 p.n.e.”, „15 lipca 33 n.e.”) -> angielskie */
+  const MONTHS = { stycznia: 'January', styczeń: 'January', lutego: 'February', luty: 'February', marca: 'March', marzec: 'March', kwietnia: 'April', kwiecień: 'April',
+    maja: 'May', maj: 'May', czerwca: 'June', czerwiec: 'June', lipca: 'July', lipiec: 'July', sierpnia: 'August', sierpień: 'August',
+    września: 'September', wrzesień: 'September', października: 'October', październik: 'October', listopada: 'November', listopad: 'November', grudnia: 'December', grudzień: 'December' };
+  const MON_RE = new RegExp(Object.keys(MONTHS).sort((a, b) => b.length - a.length).join('|'), 'g');
+
+  const FLAGS = {
+    pl: '<svg viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="5" fill="#fff"/><rect y="5" width="16" height="5" fill="#dc143c"/></svg>',
+    en: '<svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="CLIP"><path d="M30 15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#CLIP)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>'
+  };
+
+  let lang = 'pl';
+  try { lang = localStorage.getItem('tl-lang') || ''; } catch (e) { lang = ''; }
+  if (lang !== 'pl' && lang !== 'en') lang = /^pl\b/i.test(navigator.language || '') ? 'pl' : 'en';
+  const listeners = []; let uid = 0;
+
+  const t = (k, v) => {
+    let s = (D[lang] && D[lang][k]); if (s == null) s = D.pl[k]; if (s == null) s = k;
+    return v ? s.replace(/\{(\w+)\}/g, (_, n) => (v[n] != null ? v[n] : '')) : s;
+  };
+  /* komunikat z serwera w wybranym języku; nieznane komunikaty zastępuje ogólnym */
+  const srv = m => (lang === 'pl' ? m : (SRV_EN[m] || D.en.e_generic));
+  const date = s => {
+    s = String(s == null ? '' : s);
+    if (lang === 'pl') return s;
+    return s.replace(/p\.n\.e\./g, 'BCE').replace(/\bn\.e\./g, 'CE').replace(MON_RE, m => MONTHS[m])
+      .replace(/\bok\. /g, 'c. ').replace(/(^|– )przed /g, '$1before ').replace(/(^|– )po /g, '$1after ').replace(/\bdziś\b/g, 'today');
+  };
+
+  function apply(root) {
+    root = root || document;
+    root.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+    root.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
+    root.querySelectorAll('[data-i18n-title]').forEach(e => { e.title = t(e.dataset.i18nTitle); });
+    root.querySelectorAll('[data-i18n-aria]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.i18nAria)); });
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  }
+  function set(l) {
+    if ((l !== 'pl' && l !== 'en') || l === lang) return;
+    lang = l; try { localStorage.setItem('tl-lang', l); } catch (e) {}
+    apply(); listeners.forEach(f => { try { f(l); } catch (e) { console.error(e); } });
+  }
+  function mount() {
+    document.querySelectorAll('.lang').forEach(box => {
+      if (box.dataset.ready) return; box.dataset.ready = '1';
+      box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Język / Language');
+      ['pl', 'en'].forEach(l => {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = l;
+        b.title = l === 'pl' ? 'Polski' : 'English';
+        b.innerHTML = FLAGS[l].replace(/CLIP/g, 'gb' + (++uid)) + '<span>' + l.toUpperCase() + '</span>';
+        b.addEventListener('click', () => set(l));
+        box.appendChild(b);
+      });
+    });
+    apply();
+  }
+  window.I18N = { t, srv, date, set, apply, mount, get lang() { return lang; }, on: f => listeners.push(f) };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
