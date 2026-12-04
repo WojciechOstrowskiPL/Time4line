@@ -1,4 +1,4 @@
-/* TimeLine – wersje językowe PL / EN.
+/* 4millennia – wersje językowe PL / EN.
    Tłumaczone są wyłącznie elementy aplikacji (przyciski, podpowiedzi, formularze, komunikaty, zapis dat).
    Dane na osi (tytuły, opisy) i nazwy kategorii zawsze zostają po polsku. */
 (function () {
