@@ -1,6 +1,6 @@
 {
-  "name": "4millennia",
-  "short_name": "4millennia",
+  "name": "TimeLine",
+  "short_name": "TimeLine",
   "description": "Interaktywna oś czasu",
   "start_url": "./",
   "scope": "./",
