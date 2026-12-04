@@ -654,5 +654,5 @@ I18N.on(() => {
 
 // ---- start ----
 document.title = CONFIG.title;
-$('title').textContent = 'Time4line';
+$('title').innerHTML = 'Time<b>4</b>line';
 new ResizeObserver(() => { W = stage.clientWidth || 1; H = stage.clientHeight || 1; drawMinimap(); render(); }).observe(stage);
