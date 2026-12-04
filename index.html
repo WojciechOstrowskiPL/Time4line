@@ -158,6 +158,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 .row button.yes{background:#2e8b57;color:#fff;border-color:#2e8b57}.row button.no{color:#c0392b}
 .closebtn{margin-top:14px;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
 /* przełącznik języka */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1 1 100%;min-width:0}
 .lang{display:inline-flex;gap:4px;align-items:center}
 .lang button{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:600 12px var(--font);cursor:pointer;min-height:30px}
 .lang button svg{width:20px;height:13px;border-radius:2px;outline:1px solid rgba(0,0,0,.18);outline-offset:-1px;flex:none}
@@ -191,7 +192,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 <body>
 <div id="app" hidden>
 <header>
-  <h1 id="title"></h1>
+  <div class="top"><h1 id="title"></h1><div class="lang" id="lang-app"></div></div>
   <div id="legend"></div>
   <div class="spacer"></div>
   <div id="search">
@@ -202,7 +203,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <button id="zout" data-i18n-title="zout_t" title="Oddal (−)">−</button>
     <button id="zin" data-i18n-title="zin_t" title="Przybliż (+)">+</button>
     <button id="zfit" data-i18n-title="zfit_t" data-i18n="zfit" title="Pokaż całość (0)">Całość</button>
-    <div class="lang" id="lang-app"></div>
     <button id="theme" data-i18n-title="theme_t" title="Jasny / ciemny motyw">◐</button>
     <button id="settingsBtn" data-i18n-title="settings_t" data-i18n-aria="settings_t" title="Ustawienia" aria-label="Ustawienia">⚙</button>
   </div>
