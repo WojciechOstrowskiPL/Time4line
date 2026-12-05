@@ -571,8 +571,7 @@ function verseUrl(bi, ch, a, b) {
   const id = (v) => 'v' + String(bi + 1).padStart(2,'0') + String(ch).padStart(3,'0') + String(v).padStart(3,'0');
   return 'https://www.jw.org/pl/biblioteka/biblia/biblia-wydanie-do-studium/ksiegi/' + BIBLE_SLUGS[bi] + '/' + ch + '/#' + id(a) + (b && b !== a ? '-' + id(b) : '');
 }
-function linkifyVerses(text, parent) {
-  parent.textContent = '';
+function verseInto(text, parent) {
   let last = 0, m;
   BIBLE_RE.lastIndex = 0;
   while ((m = BIBLE_RE.exec(text))) {
@@ -597,7 +596,22 @@ function linkifyVerses(text, parent) {
   }
   parent.append(text.slice(last));
 }
-const hayOf = it => norm([it.title, it.desc, it.writer, it.place, it.covers, it.catInfo.label, it.dateText].filter(Boolean).join(' '));
+// Własny link w opisie: [[tekst|https://adres]]; reszta tekstu – linki do wersetów
+const LINK_RE = /\[\[([^\]|]+)\|(https:\/\/[^\]\s]+)\]\]/g;
+function linkifyVerses(text, parent) {
+  parent.textContent = '';
+  let last = 0, m;
+  LINK_RE.lastIndex = 0;
+  while ((m = LINK_RE.exec(text))) {
+    verseInto(text.slice(last, m.index), parent);
+    const el = document.createElement('a');
+    el.href = m[2]; el.target = '_blank'; el.rel = 'noopener'; el.textContent = m[1];
+    parent.append(el);
+    last = m.index + m[0].length;
+  }
+  verseInto(text.slice(last), parent);
+}
+const hayOf = it => norm([it.title, (it.desc || '').replace(LINK_RE, '$1'), it.writer, it.place, it.covers, it.catInfo.label, it.dateText].filter(Boolean).join(' '));
 for (const it of items) it.hay = hayOf(it);
 const qEl = $('q'), qRes = $('qres'); let qList = [], qAct = 0;
 function hideRes() { qRes.hidden = true; }
