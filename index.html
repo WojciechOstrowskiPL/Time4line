@@ -121,6 +121,10 @@ h1{font-size:18px;margin:0;font-weight:700}
 #panel dd{margin:0;line-height:1.4}
 #panel .pbtns{display:flex;gap:6px}
 #panel button{font:600 13px var(--font);padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
+#panel button.icon{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px}
+#panel button.icon svg{width:16px;height:16px;fill:currentColor}
+.ro{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:15px;border:1px solid var(--line);border-radius:8px;background:var(--grid);color:var(--text);overflow-wrap:anywhere}
+.ro .dot{flex:none;margin:0;align-self:center}
 #panel button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 @media (max-width:640px){
   #panel{top:auto;bottom:12px;right:16px;left:16px;width:auto}
@@ -174,9 +178,9 @@ h1{font-size:18px;margin:0;font-weight:700}
 .lang button[aria-pressed=false]{opacity:.7}
 #lang-auth{position:absolute;top:14px;right:14px}
 /* zgłoszenie błędu / uwagi */
-#report{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70}
-#report[hidden]{display:none}
-#report .acard{max-width:460px;max-height:92vh;overflow:auto}
+#report,#ireport{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70}
+#report[hidden],#ireport[hidden]{display:none}
+#report .acard,#ireport .acard{max-width:460px;max-height:92vh;overflow:auto}
 .dd{position:relative}
 .dd-btn{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 12px;font:inherit;font-size:16px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer}
 .dd-btn .ph{color:var(--muted)}
@@ -225,7 +229,7 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="pdate"></div>
     <p></p>
     <dl class="pmeta"></dl>
-    <div class="pbtns"><button class="primary" id="pzoom" data-i18n="pzoom">Przybliż</button><button id="pclose" data-i18n="pclose">Zamknij</button></div>
+    <div class="pbtns"><button class="primary" id="pzoom" data-i18n="pzoom">Przybliż</button><button id="pclose" data-i18n="pclose">Zamknij</button><button id="pflag" type="button" class="icon" data-i18n-title="pflag_t" data-i18n-aria="pflag_t" title="Zgłoś błąd lub sugestię" aria-label="Zgłoś błąd lub sugestię"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h2l1.2 4.2a1 1 0 0 0 .96.72h1.7a1 1 0 0 0 .96-1.27L10.6 15H11l7 4V5l-7 4H4a1 1 0 0 0-1 1zm16.5 2a3 3 0 0 0-1.5-2.6v5.2A3 3 0 0 0 19.5 12zM21 12a4.5 4.5 0 0 1-2 3.7v-1.8a2.9 2.9 0 0 0 0-3.8V8.3A4.5 4.5 0 0 1 21 12z" transform="translate(0 0)"/></svg></button></div>
   </aside>
 </div>
 <div id="minimap"><canvas></canvas><div class="win"></div></div>
@@ -295,6 +299,20 @@ h1{font-size:18px;margin:0;font-weight:700}
     <textarea id="rp-text" maxlength="2000" data-i18n-ph="rp_ph" placeholder="Co jest nie tak? Podaj np. nazwę wydarzenia, datę lub fragment tekstu."></textarea>
     <div class="cnt"><span id="rp-n">0</span> / 2000</div>
     <div class="btnrow"><button type="button" id="rp-cancel" data-i18n="cancel">Anuluj</button><button type="submit" class="send" id="rp-send" data-i18n="send">Wyślij</button></div>
+    <div class="msg" role="status"></div>
+  </form>
+</div>
+<div id="ireport" hidden>
+  <form class="acard" id="f-ireport" role="dialog" aria-modal="true" aria-labelledby="ir-h" autocomplete="off">
+    <h1 id="ir-h" data-i18n="report_btn">Zgłoś błąd lub sugestię</h1>
+    <label data-i18n="rp_cat">Kategoria</label>
+    <div class="ro" id="ir-cat"></div>
+    <label data-i18n="ir_item">Punkt / pasek</label>
+    <div class="ro" id="ir-item"></div>
+    <label for="ir-text" data-i18n="ir_comment">Opis błędu/sugestii</label>
+    <textarea id="ir-text" maxlength="2000" required data-i18n-ph="ir_ph" placeholder="Co jest nie tak lub co warto zmienić?"></textarea>
+    <div class="cnt"><span id="ir-n">0</span> / 2000</div>
+    <div class="btnrow"><button type="button" id="ir-cancel" data-i18n="cancel">Anuluj</button><button type="submit" class="send" id="ir-send" data-i18n="send">Wyślij</button></div>
     <div class="msg" role="status"></div>
   </form>
 </div>

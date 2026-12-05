@@ -515,7 +515,7 @@ $('theme').onclick = () => {
 };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawMinimap);
 document.addEventListener('keydown', e => {
-  if (e.target.closest && e.target.closest('input')) return;
+  if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === '/') { e.preventDefault(); $('q').focus(); return; }
   const span = view.end - view.start;
@@ -554,6 +554,7 @@ function openPanel(it) {
 }
 function closePanel() { if (selected) selected.selEl.classList.remove('sel'); selected = null; panel.hidden = true; }
 $('pclose').onclick = closePanel;
+$('pflag').onclick = () => { if (selected) window.dispatchEvent(new CustomEvent('t4l-report-item', { detail: { cat: selected.cat, catLabel: selected.catInfo.label, color: selected.color, title: selected.title } })); };
 $('pzoom').onclick = () => {
   const it = selected; if (!it) return;
   if (it.isBar) { const pad = (it.e - it.s) * 0.2 + MIN_SPAN; animateTo(it.s - pad, it.e + pad, 650); }

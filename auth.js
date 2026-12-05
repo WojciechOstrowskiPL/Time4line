@@ -95,7 +95,7 @@ async function route() {
   $('auth').hidden = true; $('app').hidden = false;
   whoEmail = user.email; showWho();
   document.querySelectorAll('[data-admin]').forEach(b => { b.hidden = !isAdmin; });
-  if (!appStarted) { appStarted = true; const s = document.createElement('script'); s.src = 'app.js?v=4'; document.body.appendChild(s); }
+  if (!appStarted) { appStarted = true; const s = document.createElement('script'); s.src = 'app.js?v=5'; document.body.appendChild(s); }
 }
 onAuthStateChanged(auth, () => {}); // utrzymanie sesji
 auth.authStateReady().then(route);
@@ -249,9 +249,36 @@ rpForm.addEventListener('submit', async (ev) => {
   } catch (e) { say(rpForm, fnError(e), 'err'); busy(rpForm, false); }
 });
 
+/* zgłoszenie dotyczące konkretnego punktu / paska (z okna opisu) */
+const irModal = $('ireport'), irForm = $('f-ireport'), irText = $('ir-text');
+let irCur = null;
+function irClose() { irModal.hidden = true; }
+window.addEventListener('t4l-report-item', (ev) => {
+  irCur = ev.detail;
+  const c = $('ir-cat'); c.textContent = ''; c.append(dotEl(irCur.color), irCur.catLabel);
+  $('ir-item').textContent = irCur.title;
+  irText.value = ''; $('ir-n').textContent = '0'; say(irForm, ''); busy(irForm, false);
+  irModal.hidden = false; irText.focus();
+});
+$('ir-cancel').addEventListener('click', irClose);
+irModal.addEventListener('click', e => { if (e.target === irModal) irClose(); });
+irModal.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); irClose(); } });
+irText.addEventListener('input', () => { $('ir-n').textContent = irText.value.length; if (!irForm.querySelector('.msg.ok')) say(irForm, ''); });
+irForm.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const comment = irText.value.trim();
+  if (comment.length < 3) return say(irForm, t('rp_need_text'), 'err');
+  say(irForm, ''); busy(irForm, true);
+  try {
+    await callFn('submitReport', { category: irCur.cat, item: irCur.title, comment });
+    say(irForm, t('rp_thanks'), 'ok');
+    setTimeout(irClose, 1400);
+  } catch (e) { say(irForm, fnError(e), 'err'); busy(irForm, false); }
+});
+
 /* zmiana języka: odświeżenie tekstów budowanych w skrypcie */
 window.I18N.on(() => {
-  document.querySelectorAll('.acard .msg, #f-report .msg').forEach(m => { m.textContent = ''; m.className = 'msg'; });
+  document.querySelectorAll('.acard .msg, #f-report .msg, #f-ireport .msg').forEach(m => { m.textContent = ''; m.className = 'msg'; });
   showWho();
   rpRender(); rpShowBtn();
   if (!modal.hidden && (curTab === 'req' || curTab === 'users')) openTab(curTab);
