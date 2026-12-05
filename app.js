@@ -578,14 +578,19 @@ function linkifyVerses(text, parent) {
   while ((m = BIBLE_RE.exec(text))) {
     parent.append(text.slice(last, m.index));
     const bi = BIBLE_BOOKS.indexOf(m[1]), ch = +m[2];
-    parent.append(m[1] + ' ' + ch + ':');
-    m[3].split(/(,\s*)/).forEach(seg => {
-      if (/^,/.test(seg)) { parent.append(seg); return; }
-      const [a, b] = seg.split(/[-–]/);
+    // grupy: sąsiadujące wersety (np. "1, 2" albo "3-5, 6") tworzą jeden link; oddalone – osobne linki
+    const groups = [], parts = m[3].split(/(,\s*)/);
+    for (let k = 0; k < parts.length; k += 2) {
+      const [a, b] = parts[k].split(/[-–]/), from = +a, to = b ? +b : +a, g = groups[groups.length - 1];
+      if (g && from === g.to + 1) { g.text += parts[k - 1] + parts[k]; g.to = to; }
+      else groups.push({ from, to, text: parts[k], sep: k ? parts[k - 1] : '' });
+    }
+    groups.forEach((g, k) => {
+      if (k) parent.append(g.sep);
       const el = document.createElement('a');
-      el.href = verseUrl(bi, ch, +a, b ? +b : +a);
+      el.href = verseUrl(bi, ch, g.from, g.to);
       el.target = '_blank'; el.rel = 'noopener';
-      el.textContent = seg;
+      el.textContent = (k ? '' : m[1] + ' ' + ch + ':') + g.text;
       parent.append(el);
     });
     last = m.index + m[0].length;
