@@ -167,6 +167,35 @@ h1{font-size:18px;margin:0;font-weight:700}
 .row button{padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;font:inherit;font-size:13px}
 .row button.yes{background:#2e8b57;color:#fff;border-color:#2e8b57}.row button.no{color:#c0392b}
 .closebtn{margin-top:14px;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+/* narzędzia, panel admina */
+#toast{position:absolute;top:8px;left:50%;transform:translateX(-50%);max-width:min(560px,calc(100% - 24px));background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.2);padding:8px 12px;font-size:13px;line-height:1.35;z-index:6;display:flex;gap:10px;align-items:center}
+#toast[hidden]{display:none}
+#toast button{font:600 12px var(--font);padding:4px 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;flex:none}
+.card.rl{outline:2px dashed var(--col);outline-offset:1px}.bar.rl{box-shadow:0 0 0 2px var(--col)}
+#items.relmode .ev.on:not(.rel){opacity:.18}
+#panel .prel{margin:0 0 12px;font-size:13px}
+#panel .prel .rg{margin-top:6px}#panel .prel .rg>span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+#panel .prel button{display:inline-block;margin:0 4px 4px 0;padding:3px 8px;border-radius:999px;font-size:12px;border-left:4px solid var(--col)}
+#panel .ptour{margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--grid)}
+#panel .ptour .tt{font-size:12px;color:var(--muted);margin-bottom:6px}
+#panel .ptour .tb{display:flex;align-items:center;gap:6px}#panel .ptour .tn{white-space:nowrap;flex:1;text-align:center;font-size:12px;color:var(--muted)}
+#t-tools h3,#a-data h3{margin:14px 0 4px;font-size:14px}
+#t-tools .row small{white-space:normal}
+.acard input[type=checkbox]{width:auto;margin:0;transform:scale(1.25)}
+.acard .sw{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text);margin:8px 0 0;cursor:pointer}
+#admin{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:62}
+#admin[hidden]{display:none}
+#admin .acard{max-width:720px;max-height:92vh;overflow:auto}
+.row small{white-space:pre-wrap}
+.row.done{opacity:.55}
+.fl{display:flex;gap:6px;margin:8px 0}.fl button{padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;cursor:pointer}.fl button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#a-data .hit{display:block;width:100%;text-align:left;padding:7px 8px;border:0;border-bottom:1px solid var(--grid);background:none;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+#a-data .hit small{color:var(--muted);margin-left:6px}
+#a-data .hit:hover{background:var(--grid)}
+#a-data .hits{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px}
+#a-data .hint{font-size:12px;color:var(--muted);margin-top:4px}
+#a-data .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){#a-data .two{grid-template-columns:1fr}}
 /* przełącznik języka */
 .brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;min-width:0}
 .by{font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
@@ -199,7 +228,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 .btnrow .send{background:var(--accent);border-color:var(--accent);color:#fff}
 .btnrow button:disabled{opacity:.6;cursor:default}
 </style>
-<script src="i18n.js"></script>
+<script src="i18n.js?v=7"></script>
 </head>
 <body>
 <div id="app" hidden>
@@ -223,12 +252,15 @@ h1{font-size:18px;margin:0;font-weight:700}
   <div id="grid"></div>
   <div id="axis"></div>
   <div id="items"></div>
+  <div id="toast" hidden></div>
   <aside id="panel" hidden>
     <div class="pcat"><i></i><span></span></div>
     <h2></h2>
     <div class="pdate"></div>
     <p></p>
     <dl class="pmeta"></dl>
+    <div class="prel" hidden></div>
+    <div class="ptour" hidden><div class="tt"></div><div class="tb"><button type="button" class="tprev" data-i18n="tour_prev">‹ Poprzedni</button><span class="tn"></span><button type="button" class="tnext" data-i18n="tour_next">Następny ›</button><button type="button" class="tend" data-i18n-title="tour_end" title="Zakończ trasę">✕</button></div></div>
     <div class="pbtns"><button class="primary" id="pzoom" data-i18n="pzoom">Przybliż</button><button id="pclose" data-i18n="pclose">Zamknij</button><button id="pflag" type="button" class="icon" data-i18n-title="pflag_t" data-i18n-aria="pflag_t" title="Zgłoś błąd lub sugestię" aria-label="Zgłoś błąd lub sugestię"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h2l1.2 4.2a1 1 0 0 0 .96.72h1.7a1 1 0 0 0 .96-1.27L10.6 15H11l7 4V5l-7 4H4a1 1 0 0 0-1 1zm16.5 2a3 3 0 0 0-1.5-2.6v5.2A3 3 0 0 0 19.5 12zM21 12a4.5 4.5 0 0 1-2 3.7v-1.8a2.9 2.9 0 0 0 0-3.8V8.3A4.5 4.5 0 0 1 21 12z" transform="translate(0 0)"/></svg></button></div>
   </aside>
 </div>
@@ -269,8 +301,7 @@ h1{font-size:18px;margin:0;font-weight:700}
     <h1 data-i18n="st_h">Ustawienia</h1><p class="sub" id="st-who"></p>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="pass" aria-selected="true" data-i18n="tab_pass">Hasło</button>
-      <button role="tab" data-tab="req" data-admin hidden data-i18n="tab_req">Prośby o dostęp</button>
-      <button role="tab" data-tab="users" data-admin hidden data-i18n="tab_users">Użytkownicy</button>
+      <button role="tab" data-tab="tools" data-i18n="tab_tools">Narzędzia</button>
     </div>
     <form id="t-pass" class="tab" autocomplete="off">
       <label for="c-old" data-i18n="cur_pw">Aktualne hasło</label><input id="c-old" type="password" autocomplete="current-password" required>
@@ -279,11 +310,27 @@ h1{font-size:18px;margin:0;font-weight:700}
       <div class="rules" data-i18n="pw_rules">Min. 8 znaków, w tym wielka litera, mała litera i cyfra.</div>
       <button class="primary" type="submit" data-i18n="change_pw">Zmień hasło</button><div class="msg" role="status"></div>
     </form>
-    <div id="t-req" class="tab" hidden></div>
-    <div id="t-users" class="tab" hidden></div>
+    <div id="t-tools" class="tab" hidden></div>
+    <button class="closebtn" id="st-admin" type="button" data-admin hidden data-i18n="admin_btn">Panel administratora</button>
     <button class="closebtn" id="st-report" type="button" data-i18n="report_btn">Zgłoś błąd lub sugestię</button>
     <button class="closebtn" id="st-logout" type="button" data-i18n="logout">Wyloguj</button>
     <button class="closebtn" id="st-close" type="button" data-i18n="close">Zamknij</button>
+  </div>
+</div>
+<div id="admin" hidden>
+  <div class="acard">
+    <h1 data-i18n="adm_h">Panel administratora</h1><p class="sub" data-i18n="adm_sub">Prośby o dostęp, użytkownicy, zgłoszenia i edycja danych.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-atab="req" aria-selected="true" data-i18n="tab_req">Prośby o dostęp</button>
+      <button role="tab" data-atab="users" data-i18n="tab_users">Użytkownicy</button>
+      <button role="tab" data-atab="reports" data-i18n="tab_reports">Zgłoszenia</button>
+      <button role="tab" data-atab="data" data-i18n="tab_data">Edycja danych</button>
+    </div>
+    <div id="a-req" class="atab"></div>
+    <div id="a-users" class="atab" hidden></div>
+    <div id="a-reports" class="atab" hidden></div>
+    <div id="a-data" class="atab" hidden></div>
+    <button class="closebtn" id="adm-close" type="button" data-i18n="close">Zamknij</button>
   </div>
 </div>
 <div id="report" hidden>

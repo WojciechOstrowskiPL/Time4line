@@ -95,7 +95,7 @@ async function route() {
   $('auth').hidden = true; $('app').hidden = false;
   whoEmail = user.email; showWho();
   document.querySelectorAll('[data-admin]').forEach(b => { b.hidden = !isAdmin; });
-  if (!appStarted) { appStarted = true; const s = document.createElement('script'); s.src = 'app.js?v=6'; document.body.appendChild(s); }
+  if (!appStarted) { appStarted = true; const s = document.createElement('script'); s.src = 'app.js?v=7'; document.body.appendChild(s); }
 }
 onAuthStateChanged(auth, () => {}); // utrzymanie sesji
 auth.authStateReady().then(route);
@@ -112,8 +112,6 @@ function openTab(name) {
   curTab = name;
   modal.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
   modal.querySelectorAll('.tab').forEach(x => { x.hidden = x.id !== 't-' + name; });
-  if (name === 'req') loadRequests();
-  if (name === 'users') loadUsers();
 }
 
 $('t-pass').addEventListener('submit', async (ev) => {
@@ -147,7 +145,7 @@ function rowEl(main, sub, buttons) {
 function btn(label, cls, fn) { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.addEventListener('click', async () => { b.disabled = true; try { await fn(); } catch (e) { alert(fnError(e)); } b.disabled = false; }); return b; }
 
 async function loadRequests() {
-  const box = $('t-req'); box.textContent = t('loading');
+  const box = $('a-req'); box.textContent = t('loading');
   try {
     const { requests } = await callFn('listRequests');
     box.textContent = '';
@@ -162,16 +160,124 @@ async function loadRequests() {
   } catch (e) { box.textContent = fnError(e); }
 }
 async function loadUsers() {
-  const box = $('t-users'); box.textContent = t('loading');
+  const box = $('a-users'); box.textContent = t('loading');
   try {
     const { users } = await callFn('listUsers');
     box.textContent = '';
     users.forEach(u => {
-      const sub = (u.isAdmin ? t('u_admin') + ' · ' : '') + (u.disabled ? t('u_revoked') : u.firstLoginPending ? t('u_pending') : t('u_active')) + (u.lastSignIn ? ' · ' + t('u_last') + new Date(u.lastSignIn).toLocaleString(locale()) : '');
+      const sub = (u.isAdmin ? t('u_admin') + ' · ' : '') + (u.disabled ? t('u_revoked') : u.firstLoginPending ? t('u_pending') : t('u_active')) + (u.lastSignIn ? ' · ' + t('u_last') + new Date(u.lastSignIn).toLocaleString(locale()) : '') + (u.createdAt ? ' · ' + t('u_created') + new Date(u.createdAt).toLocaleDateString(locale()) : '');
       const btns = u.isAdmin || u.disabled ? [] : [btn(t('revoke'), 'no', async () => { if (confirm(t('revoke_q', { email: u.email }))) { await callFn('revokeUser', { email: u.email }); loadUsers(); } })];
       box.append(rowEl(u.email, sub, btns));
     });
   } catch (e) { box.textContent = fnError(e); }
+}
+
+
+/* panel administratora (osobne okno otwierane z Ustawień) */
+const admModal = $('admin'); let curAdm = 'req';
+$('st-admin').addEventListener('click', () => { modal.hidden = true; admModal.hidden = false; openAdminTab(curAdm); });
+$('adm-close').addEventListener('click', () => { admModal.hidden = true; });
+admModal.addEventListener('click', e => { if (e.target === admModal) admModal.hidden = true; });
+admModal.addEventListener('keydown', e => { if (e.key === 'Escape') admModal.hidden = true; });
+admModal.querySelectorAll('[data-atab]').forEach(b => b.addEventListener('click', () => openAdminTab(b.dataset.atab)));
+function openAdminTab(name) {
+  curAdm = name;
+  admModal.querySelectorAll('[data-atab]').forEach(b => b.setAttribute('aria-selected', b.dataset.atab === name));
+  admModal.querySelectorAll('.atab').forEach(x => { x.hidden = x.id !== 'a-' + name; });
+  if (name === 'req') loadRequests();
+  if (name === 'users') loadUsers();
+  if (name === 'reports') loadReports();
+  if (name === 'data') buildData();
+}
+
+let repFilter = 'new';
+async function loadReports() {
+  const box = $('a-reports'); box.textContent = t('loading');
+  try {
+    const { reports } = await callFn('listReports');
+    box.textContent = '';
+    const fl = document.createElement('div'); fl.className = 'fl';
+    [['new', t('rep_new') + ' (' + reports.filter(r => r.status === 'new').length + ')'], ['all', t('rep_all')]].forEach(([k, label]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', repFilter === k);
+      b.onclick = () => { repFilter = k; loadReports(); }; fl.append(b);
+    });
+    box.append(fl);
+    const list = reports.filter(r => repFilter === 'all' || r.status === 'new');
+    if (!list.length) { const p = document.createElement('div'); p.textContent = t('rep_none'); box.append(p); }
+    list.forEach(r => {
+      const done = r.status === 'done';
+      const head = (r.item ? r.categoryLabel + ': ' + r.item : r.categoryLabel);
+      const row = rowEl(head, r.comment + '\n— ' + r.email + ' · ' + fmt(r.createdAt) + (done ? ' · ' + t('rep_done') : ''),
+        [btn(done ? t('rep_unmark') : t('rep_mark'), done ? '' : 'yes', async () => { await callFn('setReportStatus', { id: r.id, status: done ? 'new' : 'done' }); loadReports(); })]);
+      if (done) row.classList.add('done');
+      box.append(row);
+    });
+  } catch (e) { box.textContent = fnError(e); }
+}
+
+/* edycja danych: tytuł, opis i daty wybranego punktu/paska (zapis w bazie, nakładany na dane bazowe) */
+const norm2 = s => String(s || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '');
+function buildData() {
+  const box = $('a-data'); if (box.dataset.built && box.dataset.lang === window.I18N.lang) return;
+  box.dataset.built = '1'; box.dataset.lang = window.I18N.lang; box.textContent = '';
+  const lab = document.createElement('label'); lab.textContent = t('adm_search');
+  const q = document.createElement('input'); q.type = 'search'; q.placeholder = t('adm_search_ph'); q.autocomplete = 'off';
+  const hits = document.createElement('div'); hits.className = 'hits'; hits.hidden = true;
+  const formBox = document.createElement('div');
+  box.append(lab, q, hits, formBox);
+  const T = () => window.__TIMELINE__, evs = () => T().EVENTS || [];
+  const catLabel = c => ((T().CATEGORIES || {})[c] || {}).label || c;
+  const dateOf = ev => ev.date ? ev.date : ev.start + ' → ' + ev.end;
+  q.addEventListener('input', () => {
+    const k = norm2(q.value).trim(); hits.textContent = '';
+    if (!k) { hits.hidden = true; return; }
+    const found = evs().filter(ev => norm2(ev.title).includes(k) || norm2(catLabel(ev.cat)).includes(k)).slice(0, 40);
+    hits.hidden = false;
+    if (!found.length) { hits.textContent = ''; const d = document.createElement('div'); d.className = 'hint'; d.style.padding = '8px'; d.textContent = '—'; hits.append(d); }
+    found.forEach(ev => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'hit'; b.append(document.createTextNode(ev.title));
+      const sm = document.createElement('small'); sm.textContent = catLabel(ev.cat) + ' · ' + dateOf(ev); b.append(sm);
+      b.onclick = () => { hits.hidden = true; q.value = ev.title; edit(ev); }; hits.append(b);
+    });
+  });
+  function field(parent, label, el) { const l = document.createElement('label'); l.textContent = label; parent.append(l, el); return el; }
+  function edit(ev) {
+    formBox.textContent = '';
+    const f = document.createElement('form'); f.autocomplete = 'off';
+    const h = document.createElement('h3'); h.textContent = catLabel(ev.cat); f.append(h);
+    const inp = (v) => { const i = document.createElement('input'); i.type = 'text'; i.value = v || ''; return i; };
+    const title = field(f, t('adm_f_title'), inp(ev.title));
+    const desc = document.createElement('textarea'); desc.value = ev.desc || ''; desc.style.minHeight = '180px'; desc.maxLength = 6000; field(f, t('adm_f_desc'), desc);
+    const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = '[[Zobacz: nazwa|https://…]] – ' + 'link;  ' + t('adm_date_hint');
+    let date, start, end;
+    if (ev.date) date = field(f, t('adm_f_date'), inp(ev.date));
+    else { const two = document.createElement('div'); two.className = 'two'; f.append(two); const a = document.createElement('div'), b = document.createElement('div'); two.append(a, b); start = field(a, t('adm_f_start'), inp(ev.start)); end = field(b, t('adm_f_end'), inp(ev.end)); }
+    const dl = field(f, t('adm_f_label'), inp(ev.dateLabel));
+    f.append(hint);
+    const row = document.createElement('div'); row.className = 'btnrow';
+    const save = document.createElement('button'); save.type = 'submit'; save.className = 'send'; save.textContent = t('adm_save');
+    const reset = document.createElement('button'); reset.type = 'button'; reset.textContent = t('adm_reset');
+    row.append(reset, save); f.append(row);
+    const m = document.createElement('div'); m.className = 'msg'; m.setAttribute('role', 'status'); f.append(m);
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); say(f, ''); busy(f, true);
+      const patch = { title: title.value, desc: desc.value, dateLabel: dl.value };
+      if (date) patch.date = date.value; else { patch.start = start.value; patch.end = end.value; }
+      try {
+        await callFn('saveEdit', { key: ev.k, patch });
+        Object.assign(ev, patch); if (!patch.dateLabel) delete ev.dateLabel;
+        say(f, t('adm_saved'), 'ok');
+      } catch (er) { say(f, fnError(er), 'err'); }
+      busy(f, false);
+    });
+    reset.addEventListener('click', async () => {
+      if (!confirm(t('adm_reset_q'))) return;
+      busy(f, true);
+      try { await callFn('resetEdit', { key: ev.k }); say(f, t('adm_reset_done'), 'ok'); } catch (er) { say(f, fnError(er), 'err'); }
+      busy(f, false);
+    });
+    formBox.append(f); title.focus();
+  }
 }
 
 /* zgłoszenie błędu / uwagi */
@@ -281,5 +387,5 @@ window.I18N.on(() => {
   document.querySelectorAll('.acard .msg, #f-report .msg, #f-ireport .msg').forEach(m => { m.textContent = ''; m.className = 'msg'; });
   showWho();
   rpRender(); rpShowBtn();
-  if (!modal.hidden && (curTab === 'req' || curTab === 'users')) openTab(curTab);
+  if (!admModal.hidden) openAdminTab(curAdm);
 });

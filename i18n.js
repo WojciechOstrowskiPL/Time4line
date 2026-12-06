@@ -28,7 +28,18 @@
       pw_changed: 'Hasło zostało zmienione.', pw_wrong_cur: 'Aktualne hasło jest nieprawidłowe.', pw_mismatch: 'Hasła nie są takie same.', pw_mismatch_new: 'Nowe hasła nie są takie same.',
       pw_min: 'Hasło musi mieć co najmniej 8 znaków.', pw_upper: 'Hasło musi zawierać wielką literę.', pw_lower: 'Hasło musi zawierać małą literę.', pw_digit: 'Hasło musi zawierać cyfrę.',
       e_attempts: 'Zbyt wiele prób. Spróbuj za kilka minut.', e_disabled: 'To konto jest nieaktywne.', e_network: 'Brak połączenia z serwerem.',
-      e_creds: 'Nieprawidłowy adres e-mail lub hasło.', e_generic: 'Coś poszło nie tak. Spróbuj ponownie.'
+      e_creds: 'Nieprawidłowy adres e-mail lub hasło.', e_generic: 'Coś poszło nie tak. Spróbuj ponownie.',
+      tab_tools: 'Narzędzia', admin_btn: 'Panel administratora', adm_h: 'Panel administratora', adm_sub: 'Prośby o dostęp, użytkownicy, zgłoszenia i edycja danych.', tab_reports: 'Zgłoszenia', tab_data: 'Edycja danych',
+      tools_routes: 'Trasy tematyczne', tools_routes_d: 'Gotowe ścieżki po kolejnych punktach z przybliżeniem i opisem.', route_start: 'Start', n_steps: '{n} punktów',
+      tour_prev: '‹ Poprzedni', tour_next: 'Następny ›', tour_end: 'Zakończ trasę', tour_of: 'Trasa: {r}', tour_n: '{i} / {n}',
+      tools_ruler: 'Miarka odległości', tools_ruler_d: 'Po włączeniu kliknij dwa punkty lub paski na osi – zobaczysz, ile lat je dzieli (od daty punktu lub początku paska).', ruler_on: 'Włącz miarkę',
+      ruler_pick0: 'Miarka: kliknij pierwszy punkt lub pasek.', ruler_pick1: 'Miarka: wybrano „{a}”. Kliknij drugi element.', ruler_res: '{a} → {b}: {n}', ruler_note: 'liczone od daty punktu lub początku paska', ruler_off: 'Wyłącz', ruler_same: 'ta sama data',
+      u_year: 'rok', u_years2: 'lata', u_years5: 'lat', u_month: 'miesiąc', u_months2: 'miesiące', u_months5: 'miesięcy', u_lt_month: 'mniej niż miesiąc', u_ca: 'ok.',
+      tools_rel: 'Powiązania osób', tools_rel_d: 'Po kliknięciu osoby podświetlają się jej rodzice, dzieci i współcześni (w opisie pojawia się lista).', rel_on: 'Pokazuj powiązania',
+      rel_parent: 'Rodzic (w rodowodzie)', rel_child: 'Dziecko (w rodowodzie)', rel_twin: 'Ta sama osoba', rel_contemp: 'Współcześni',
+      adm_search: 'Szukaj elementu do edycji', adm_search_ph: 'Wpisz tytuł…', adm_f_title: 'Tytuł', adm_f_desc: 'Opis', adm_f_date: 'Data', adm_f_start: 'Początek', adm_f_end: 'Koniec', adm_f_label: 'Własny opis daty (opcjonalnie)',
+      adm_date_hint: 'Format: RRRR, RRRR-MM lub RRRR-MM-DD; rok p.n.e. z minusem (np. -2370); daty orientacyjne: a/b (np. -1905/-1895).', adm_save: 'Zapisz', adm_reset: 'Przywróć oryginał', adm_saved: 'Zapisano. Odśwież stronę (Ctrl+F5), aby zobaczyć zmianę.', adm_reset_done: 'Przywrócono. Odśwież stronę (Ctrl+F5).', adm_reset_q: 'Przywrócić oryginalne dane tego elementu?',
+      rep_new: 'Nowe', rep_all: 'Wszystkie', rep_done: 'Załatwione', rep_mark: 'Oznacz jako załatwione', rep_unmark: 'Przywróć jako nowe', rep_none: 'Brak zgłoszeń.', u_created: 'dodany: '
     },
     en: {
       search_ph: 'Search…  ( / )', zout_t: 'Zoom out (−)', zin_t: 'Zoom in (+)', zfit_t: 'Show everything (0)', zfit: 'Full',
@@ -55,7 +66,18 @@
       pw_changed: 'Password changed.', pw_wrong_cur: 'The current password is incorrect.', pw_mismatch: 'The passwords do not match.', pw_mismatch_new: 'The new passwords do not match.',
       pw_min: 'The password must be at least 8 characters long.', pw_upper: 'The password must contain an uppercase letter.', pw_lower: 'The password must contain a lowercase letter.', pw_digit: 'The password must contain a digit.',
       e_attempts: 'Too many attempts. Try again in a few minutes.', e_disabled: 'This account is inactive.', e_network: 'No connection to the server.',
-      e_creds: 'Incorrect email address or password.', e_generic: 'Something went wrong. Please try again.'
+      e_creds: 'Incorrect email address or password.', e_generic: 'Something went wrong. Please try again.',
+      tab_tools: 'Tools', admin_btn: 'Administrator panel', adm_h: 'Administrator panel', adm_sub: 'Access requests, users, reports and data editing.', tab_reports: 'Reports', tab_data: 'Edit data',
+      tools_routes: 'Themed routes', tools_routes_d: 'Ready-made paths through consecutive points, with zoom and description.', route_start: 'Start', n_steps: '{n} points',
+      tour_prev: '‹ Previous', tour_next: 'Next ›', tour_end: 'End route', tour_of: 'Route: {r}', tour_n: '{i} / {n}',
+      tools_ruler: 'Distance ruler', tools_ruler_d: 'When on, click two points or bars on the timeline to see how many years separate them (from the point’s date or the bar’s start).', ruler_on: 'Turn the ruler on',
+      ruler_pick0: 'Ruler: click the first point or bar.', ruler_pick1: 'Ruler: “{a}” selected. Click a second item.', ruler_res: '{a} → {b}: {n}', ruler_note: 'measured from the date of a point or the start of a bar', ruler_off: 'Turn off', ruler_same: 'the same date',
+      u_year: 'year', u_years2: 'years', u_years5: 'years', u_month: 'month', u_months2: 'months', u_months5: 'months', u_lt_month: 'less than a month', u_ca: 'c.',
+      tools_rel: 'Relations between people', tools_rel_d: 'When you click a person, their parents, children and contemporaries are highlighted (a list appears in the description).', rel_on: 'Show relations',
+      rel_parent: 'Parent (in the genealogy)', rel_child: 'Child (in the genealogy)', rel_twin: 'Same person', rel_contemp: 'Contemporaries',
+      adm_search: 'Find an item to edit', adm_search_ph: 'Type a title…', adm_f_title: 'Title', adm_f_desc: 'Description', adm_f_date: 'Date', adm_f_start: 'Start', adm_f_end: 'End', adm_f_label: 'Custom date text (optional)',
+      adm_date_hint: 'Format: YYYY, YYYY-MM or YYYY-MM-DD; BCE years with a minus (e.g. -2370); approximate dates: a/b (e.g. -1905/-1895).', adm_save: 'Save', adm_reset: 'Restore original', adm_saved: 'Saved. Refresh the page (Ctrl+F5) to see the change.', adm_reset_done: 'Restored. Refresh the page (Ctrl+F5).', adm_reset_q: 'Restore the original data of this item?',
+      rep_new: 'New', rep_all: 'All', rep_done: 'Resolved', rep_mark: 'Mark as resolved', rep_unmark: 'Mark as new', rep_none: 'No reports.', u_created: 'added: '
     }
   };
   /* komunikaty serwera (po polsku) -> angielski */
@@ -69,7 +91,8 @@
     'Potwierdź aktualne hasło i spróbuj ponownie.': 'Confirm your current password and try again.', 'Najpierw ustaw hasło.': 'Set your password first.',
     'Konto jest nieaktywne.': 'The account is inactive.', 'Wybierz kategorię.': D.en.rp_need_cat, 'Napisz komentarz.': D.en.rp_need_text,
     'Komentarz jest za długi (maks. 2000 znaków).': 'The comment is too long (max. 2000 characters).',
-    'Zbyt wiele zgłoszeń. Spróbuj za godzinę.': 'Too many reports. Try again in an hour.'
+    'Zbyt wiele zgłoszeń. Spróbuj za godzinę.': 'Too many reports. Try again in an hour.',
+    'Tytuł nie może być pusty.': 'The title cannot be empty.', 'Data nie może być pusta.': 'The date cannot be empty.', 'Nie ma takiego elementu.': 'No such item.'
   };
   /* zapis dat: polskie napisy (np. „ok. 586 p.n.e.”, „15 lipca 33 n.e.”) -> angielskie */
   const MONTHS = { stycznia: 'January', styczeń: 'January', lutego: 'February', luty: 'February', marca: 'March', marzec: 'March', kwietnia: 'April', kwiecień: 'April',

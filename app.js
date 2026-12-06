@@ -52,7 +52,7 @@ const FONT = getComputedStyle(document.body).fontFamily;
 const hiddenCats = new Set();
 const items = EVENTS.map((ev, i) => {
   const cat = CATEGORIES[ev.cat] || { label: ev.cat || '', color: 'var(--muted)' };
-  const it = { ...ev, i, level: ev.level || 1, catInfo: cat, color: ev.color || cat.color };
+  const it = { ...ev, i, rawTitle: ev.title, level: ev.level || 1, catInfo: cat, color: ev.color || cat.color };
   if (ev.date) {
     it.isBar = false; it.d0 = parseDate(ev.date); it.t = it.d0.t; it.dateTextPl = ev.dateLabel || ((ev.datePrefix || '') + fmtDate(it.d0));
   } else {
@@ -501,6 +501,7 @@ stage.addEventListener('click', e => {
   if (chipEl) { const c = chips.find(c => c.el === chipEl); if (c) togglePop(c); return; }
   const el = e.target.closest('[data-i]');
   if (!el && e.target.closest('.cpop')) return;
+  if (rulerOn && el) { if (!e.target.closest('.cpop')) closePop(); rulerPick(items[+el.dataset.i]); return; }
   closePop();
   if (el) openPanel(items[+el.dataset.i]); else closePanel();
 });
@@ -551,8 +552,9 @@ function openPanel(it) {
     dt.textContent = label; dd.textContent = it[key] || '–'; meta.append(dt, dd);
   }
   panel.hidden = false;
+  tourSync(it); updateRel();
 }
-function closePanel() { if (selected) selected.selEl.classList.remove('sel'); selected = null; panel.hidden = true; }
+function closePanel() { if (selected) selected.selEl.classList.remove('sel'); selected = null; panel.hidden = true; clearRel(); }
 $('pclose').onclick = closePanel;
 $('pflag').onclick = () => { if (selected) window.dispatchEvent(new CustomEvent('t4l-report-item', { detail: { cat: selected.cat, catLabel: selected.catInfo.label, color: selected.color, title: selected.title } })); };
 $('pzoom').onclick = () => {
@@ -644,7 +646,7 @@ function runSearch() {
 function goTo(it) {
   hideRes(); qEl.blur();
   if (hiddenCats.has(it.cat)) legendBtns[it.cat].click();
-  openPanel(it);
+  if (rulerOn) rulerPick(it); else openPanel(it);
   if (!it.isBar && it.catInfo.cluster) {
     animateTo(it.t - 30 * YEAR, it.t + 30 * YEAR, 650);
     setTimeout(() => { const c = chips.find(c => c.el.classList.contains('on') && c.g.items.includes(it)); if (c && popKey !== c.key) togglePop(c); }, 800);
@@ -663,6 +665,168 @@ qEl.addEventListener('keydown', e => {
 qRes.addEventListener('click', e => { const r = e.target.closest('.qr'); if (r) goTo(qList[+r.dataset.k]); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#search')) hideRes(); });
 
+
+// ---- narzędzia (Ustawienia → Narzędzia): trasy tematyczne, miarka odległości, powiązania osób ----
+const ROUTES = window.__TIMELINE__.ROUTES || [];
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let rulerOn = false, relOn = lsGet('t4l-rel') !== '0', ruler = [], tour = null;
+const toast = $('toast'), toolsBox = $('t-tools'), prel = panel.querySelector('.prel'), ptour = panel.querySelector('.ptour');
+const startOf = it => it.isBar ? it.s : it.t, endOf = it => it.isBar ? it.e : it.t;
+const elsOf = it => [it.bar, it.out, it.card, it.stem, it.dot].filter(Boolean);
+const T = (k, v) => I18N.t(k, v);
+
+/* miarka */
+function plural(n, one, few, many) {
+  if (I18N.lang !== 'pl') return n === 1 ? T(one) : T(many);
+  const m10 = n % 10, m100 = n % 100;
+  return n === 1 ? T(one) : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? T(few) : T(many);
+}
+function spanText(ms) {
+  const y = Math.abs(ms) / YEAR;
+  if (y >= 1.5) { const n = Math.round(y); return n.toLocaleString(I18N.lang === 'pl' ? 'pl-PL' : 'en-GB') + ' ' + plural(n, 'u_year', 'u_years2', 'u_years5'); }
+  const mo = Math.round(Math.abs(ms) / MONTH);
+  if (mo < 1) return Math.abs(ms) < DAY / 2 ? T('ruler_same') : T('u_lt_month');
+  return mo + ' ' + plural(mo, 'u_month', 'u_months2', 'u_months5');
+}
+function rulerClear() { ruler.forEach(it => it.selEl.classList.remove('rl')); ruler = []; }
+function rulerUpdate() {
+  toast.textContent = '';
+  const msg = document.createElement('span');
+  if (ruler.length === 1) msg.textContent = T('ruler_pick1', { a: ruler[0].rawTitle });
+  else {
+    const [a, b] = startOf(ruler[0]) <= startOf(ruler[1]) ? ruler : [ruler[1], ruler[0]];
+    msg.textContent = T('ruler_res', { a: a.rawTitle, b: b.rawTitle, n: spanText(startOf(b) - startOf(a)) }) + ' (' + T('ruler_note') + ')';
+  }
+  const off = document.createElement('button'); off.textContent = T('ruler_off'); off.onclick = () => setRuler(false);
+  toast.append(msg, off); toast.hidden = false;
+}
+function rulerPick(it) {
+  if (ruler.length >= 2) rulerClear();
+  if (ruler.includes(it)) return;
+  ruler.push(it); it.selEl.classList.add('rl'); rulerUpdate();
+}
+function setRuler(on) {
+  rulerOn = !!on; rulerClear(); toast.hidden = true;
+  if (rulerOn) { closePanel(); closePop(); toast.textContent = ''; const m = document.createElement('span'); m.textContent = T('ruler_pick0'); const off = document.createElement('button'); off.textContent = T('ruler_off'); off.onclick = () => setRuler(false); toast.append(m, off); toast.hidden = false; }
+  const cb = toolsBox.querySelector('#tl-ruler'); if (cb) cb.checked = rulerOn;
+}
+
+/* powiązania osób */
+const PERSON = new Set(['rodowod', 'postacie', 'wladcy', 'judy', 'izrael', 'prorocy']);
+const baseName = s => norm(String(s).replace(/\s*\[\d+\]$/, '').replace(/\s*\(.*?\)\s*/g, ' ')).trim();
+const people = items.filter(i => i.isBar && PERSON.has(i.cat));
+const rodChain = people.filter(i => i.cat === 'rodowod').sort((a, b) => a.s - b.s);
+const overlapOf = (a, b) => Math.min(a.e, b.e) - Math.max(a.s, b.s);
+function twinsOf(it) {
+  const bn = baseName(it.rawTitle);
+  return people.filter(o => o !== it && o.cat !== it.cat && baseName(o.rawTitle) === bn && overlapOf(it, o) > 0.5 * Math.min(it.e - it.s, o.e - o.s));
+}
+function relGroups(it) {
+  const tw = twinsOf(it), rod = it.cat === 'rodowod' ? it : tw.find(o => o.cat === 'rodowod');
+  const g = [], seen = new Set([it, ...tw]);
+  if (rod) {
+    const k = rodChain.indexOf(rod);
+    if (k > 0) { g.push({ label: 'rel_parent', list: [rodChain[k - 1]] }); seen.add(rodChain[k - 1]); }
+    if (k >= 0 && k < rodChain.length - 1) { g.push({ label: 'rel_child', list: [rodChain[k + 1]] }); seen.add(rodChain[k + 1]); }
+  }
+  if (tw.length) g.push({ label: 'rel_twin', list: tw });
+  const names = new Set([baseName(it.rawTitle)]);
+  const co = people.filter(o => !seen.has(o) && overlapOf(it, o) >= 20 * YEAR).sort((a, b) => overlapOf(it, b) - overlapOf(it, a))
+    .filter(o => { const n = baseName(o.rawTitle); if (names.has(n)) return false; names.add(n); return true; }).slice(0, 12)
+    .sort((a, b) => a.s - b.s);
+  if (co.length) g.push({ label: 'rel_contemp', list: co });
+  return g;
+}
+function clearRel() {
+  itemsEl.classList.remove('relmode'); itemsEl.querySelectorAll('.rel').forEach(e => e.classList.remove('rel'));
+  prel.hidden = true; prel.textContent = '';
+}
+function relGo(it) {
+  if (hiddenCats.has(it.cat)) legendBtns[it.cat].click();
+  openPanel(it);
+  const span = view.end - view.start;
+  if (it.e - it.s > span * 0.9) $('pzoom').onclick(); else { const mid = (it.s + it.e) / 2; animateTo(mid - span / 2, mid + span / 2, 500); }
+}
+function updateRel() {
+  clearRel();
+  const it = selected;
+  if (!relOn || !it || !it.isBar || !PERSON.has(it.cat)) return;
+  const groups = relGroups(it); if (!groups.length) return;
+  const mark = new Set([it]);
+  for (const g of groups) {
+    const box = document.createElement('div'); box.className = 'rg';
+    const lab = document.createElement('span'); lab.textContent = T(g.label); box.append(lab);
+    for (const o of g.list) {
+      mark.add(o);
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = o.rawTitle; b.style.setProperty('--col', o.color); b.title = o.dateText;
+      b.onclick = e => { e.stopPropagation(); relGo(o); }; box.append(b);
+    }
+    prel.append(box);
+  }
+  prel.hidden = false;
+  mark.forEach(o => elsOf(o).forEach(e => e.classList.add('rel')));
+  itemsEl.classList.add('relmode');
+}
+
+/* trasy tematyczne */
+function tourSteps(r) { return (r.steps || []).map(t => items.find(i => i.rawTitle === t)).filter(Boolean); }
+function startTour(r) {
+  const steps = tourSteps(r); if (!steps.length) return;
+  setRuler(false); tour = { r, steps, i: 0 };
+  $('settings').hidden = true; tourShow();
+}
+function endTour() { tour = null; ptour.hidden = true; }
+function tourShow() {
+  const it = tour.steps[tour.i];
+  if (hiddenCats.has(it.cat)) legendBtns[it.cat].click();
+  closePop(); openPanel(it);
+  const a = tour.steps[tour.i - 1], b = tour.steps[tour.i + 1], mid = (startOf(it) + endOf(it)) / 2;
+  const near = Math.max(a ? Math.abs(mid - startOf(a)) : 0, b ? Math.abs(startOf(b) - mid) : 0);
+  const w = Math.min(FULL_SPAN, Math.max(20 * DAY, (endOf(it) - startOf(it)) * 1.6, near * 2.4));
+  animateTo(mid - w / 2, mid + w / 2, 650);
+}
+function tourSync(it) {
+  if (!tour) { ptour.hidden = true; return; }
+  const k = tour.steps.indexOf(it);
+  if (k < 0) { endTour(); return; }
+  tour.i = k; ptour.hidden = false;
+  ptour.querySelector('.tt').textContent = T('tour_of', { r: tour.r.title });
+  ptour.querySelector('.tn').textContent = T('tour_n', { i: k + 1, n: tour.steps.length });
+  ptour.querySelector('.tprev').disabled = k === 0; ptour.querySelector('.tnext').disabled = k === tour.steps.length - 1;
+}
+ptour.querySelector('.tprev').onclick = () => { if (tour && tour.i > 0) { tour.i--; tourShow(); } };
+ptour.querySelector('.tnext').onclick = () => { if (tour && tour.i < tour.steps.length - 1) { tour.i++; tourShow(); } };
+ptour.querySelector('.tend').onclick = endTour;
+
+/* zakładka Narzędzia w Ustawieniach */
+function buildTools() {
+  toolsBox.textContent = '';
+  const h = (txt, d) => { const x = document.createElement('h3'); x.textContent = txt; toolsBox.append(x); if (d) { const p = document.createElement('div'); p.className = 'rules'; p.textContent = d; toolsBox.append(p); } };
+  if (ROUTES.length) {
+    h(T('tools_routes'), T('tools_routes_d'));
+    for (const r of ROUTES) {
+      const n = tourSteps(r).length; if (!n) continue;
+      const row = document.createElement('div'); row.className = 'row';
+      const d = document.createElement('div'); const em = document.createElement('span'); em.className = 'em'; em.textContent = r.title;
+      const sm = document.createElement('small'); sm.textContent = (r.desc ? r.desc + ' · ' : '') + T('n_steps', { n });
+      d.append(em, sm);
+      const b = document.createElement('button'); b.textContent = T('route_start'); b.onclick = () => startTour(r);
+      row.append(d, b); toolsBox.append(row);
+    }
+  }
+  const sw = (id, label, on, fn) => {
+    const l = document.createElement('label'); l.className = 'sw';
+    const c = document.createElement('input'); c.type = 'checkbox'; c.id = id; c.checked = on; c.onchange = () => fn(c.checked);
+    l.append(c, document.createTextNode(label)); toolsBox.append(l);
+  };
+  h(T('tools_ruler'), T('tools_ruler_d'));
+  sw('tl-ruler', T('ruler_on'), rulerOn, on => { setRuler(on); if (on) $('settings').hidden = true; });
+  h(T('tools_rel'), T('tools_rel_d'));
+  sw('tl-rel', T('rel_on'), relOn, on => { relOn = on; lsSet('t4l-rel', on ? '1' : '0'); updateRel(); });
+}
+buildTools();
+
 // ---- zmiana języka (tylko elementy aplikacji; dane i nazwy kategorii zostają po polsku) ----
 I18N.on(() => {
   for (const it of items) {
@@ -673,6 +837,7 @@ I18N.on(() => {
   chips.forEach(c => { c.el.lastChild.textContent = I18N.t('expand') + ' ▾'; });
   for (const b of Object.values(legendBtns)) b.title = I18N.t('legend_t');
   closePop();
+  buildTools(); if (rulerOn) { ruler.length ? rulerUpdate() : setRuler(true); }
   if (selected) openPanel(selected);
   if (!qRes.hidden) runSearch();
   render();
