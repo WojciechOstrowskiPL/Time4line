@@ -616,14 +616,20 @@ const hayOf = it => norm([it.title, (it.desc || '').replace(LINK_RE, '$1'), it.w
 for (const it of items) it.hay = hayOf(it);
 const qEl = $('q'), qRes = $('qres'); let qList = [], qAct = 0;
 function hideRes() { qRes.hidden = true; }
+// Desktop: gdy lista podpowiedzi (wyrównana do prawej krawędzi pola) wychodzi poza lewy brzeg okna, wyrównaj ją do lewej krawędzi pola. Mobile bez zmian.
+function placeRes() {
+  qRes.style.left = ''; qRes.style.right = '';
+  if (window.innerWidth <= 640) return;
+  if ($('search').getBoundingClientRect().right - qRes.offsetWidth < 8) { qRes.style.left = '0'; qRes.style.right = 'auto'; }
+}
 function renderRes() {
   qRes.textContent = '';
-  if (!qList.length) { mk('qno', qRes).textContent = I18N.t('no_results'); qRes.hidden = false; return; }
+  if (!qList.length) { mk('qno', qRes).textContent = I18N.t('no_results'); qRes.hidden = false; placeRes(); return; }
   qList.forEach((it, k) => {
     const r = mk('qr' + (k === qAct ? ' act' : ''), qRes); r.dataset.k = k; r.style.setProperty('--col', it.color);
     mk('', r, 'i'); mk('', r, 'b').textContent = it.title; mk('', r, 'small').textContent = it.catInfo.label; mk('', r, 'span').textContent = it.dateText;
   });
-  qRes.hidden = false;
+  qRes.hidden = false; placeRes();
 }
 function runSearch() {
   const q = norm(qEl.value).trim();
