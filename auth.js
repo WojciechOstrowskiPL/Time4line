@@ -95,7 +95,7 @@ async function route() {
   $('auth').hidden = true; $('app').hidden = false;
   whoEmail = user.email; showWho();
   document.querySelectorAll('[data-admin]').forEach(b => { b.hidden = !isAdmin; });
-  if (!appStarted) { appStarted = true; const s = document.createElement('script'); s.src = 'app.js?v=7'; document.body.appendChild(s); }
+  if (!appStarted) { appStarted = true; const s = document.createElement('script'); s.src = 'app.js?v=8'; document.body.appendChild(s); }
 }
 onAuthStateChanged(auth, () => {}); // utrzymanie sesji
 auth.authStateReady().then(route);

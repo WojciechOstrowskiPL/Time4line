@@ -404,7 +404,11 @@ function render() {
     }
     const on = row >= 0;
     if (on) { shown++; placeCard(it, x, axisY - 22 - CH - row * (CH + RG)); }
-    setOn(it.card, on); setOn(it.stem, on); setOn(it.dot, on);
+    // sam „punkcik” na osi: pojawia się o jeden poziom przybliżenia wcześniej niż karta albo gdy dla karty brakuje miejsca
+    const dotOnly = !on && !hiddenCats.has(it.cat) && it.level <= lvl + 1 && (x = X(it.t)) > -8 && x < W + 8;
+    if (dotOnly) { it.dot.style.left = x + 'px'; it.dot.style.top = axisY + 'px'; }
+    it.dot.classList.toggle('mini', dotOnly);
+    setOn(it.card, on); setOn(it.stem, on); setOn(it.dot, on || dotOnly);
   }
 
   // 3) paski pod osią – od osi w dół
