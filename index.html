@@ -145,14 +145,15 @@ h1{font-size:18px;margin:0;font-weight:700}
 /* ---- dodatkowe hasła (◆) ---- */
 #extraBtn{flex:none;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--accent);cursor:pointer}
 #extraBtn:hover,#extraBtn:focus-visible{border-color:var(--accent)}
-#extraBtn svg{width:18px;height:18px;fill:currentColor;display:block}
+#extraBtn svg,#extra .xitem svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;display:block}
+#extraBtn svg{width:22px;height:22px}
 #extra,#gen{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:63}
 #extra[hidden],#gen[hidden]{display:none}
 #extra .acard{max-width:460px;max-height:90vh;overflow:auto}
 #extra .xlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 #extra .xitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;cursor:pointer}
 #extra .xitem:hover,#extra .xitem:focus-visible{border-color:var(--accent)}
-#extra .xitem svg{flex:none;width:16px;height:16px;fill:var(--accent)}
+#extra .xitem svg{flex:none;width:20px;height:20px;color:var(--accent)}
 #extra .xitem b{display:block;font-size:15px}
 #extra .xitem small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 #gen .gbox{width:100%;max-width:1100px;height:min(92vh,92dvh);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
@@ -286,7 +287,7 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="pbtns"><button class="primary" id="pzoom" data-i18n="pzoom">Przybliż</button><button id="pclose" data-i18n="pclose">Zamknij</button><button id="pflag" type="button" class="icon" data-i18n-title="pflag_t" data-i18n-aria="pflag_t" title="Zgłoś błąd lub sugestię" aria-label="Zgłoś błąd lub sugestię"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h2l1.2 4.2a1 1 0 0 0 .96.72h1.7a1 1 0 0 0 .96-1.27L10.6 15H11l7 4V5l-7 4H4a1 1 0 0 0-1 1zm16.5 2a3 3 0 0 0-1.5-2.6v5.2A3 3 0 0 0 19.5 12zM21 12a4.5 4.5 0 0 1-2 3.7v-1.8a2.9 2.9 0 0 0 0-3.8V8.3A4.5 4.5 0 0 1 21 12z" transform="translate(0 0)"/></svg></button></div>
   </aside>
 </div>
-<div id="mmrow"><div id="minimap"><canvas></canvas><div class="win"></div></div><button id="extraBtn" type="button" data-i18n-title="extra_t" data-i18n-aria="extra_t" title="Dodatkowe hasła" aria-label="Dodatkowe hasła" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12z"/></svg></button></div>
+<div id="mmrow"><div id="minimap"><canvas></canvas><div class="win"></div></div><button id="extraBtn" type="button" data-i18n-title="extra_t" data-i18n-aria="extra_t" title="Dodatkowe hasła" aria-label="Dodatkowe hasła" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg></button></div>
 <div id="hint" data-i18n="hint">Kółko myszy / szczypanie – przybliżanie i oddalanie · przeciąganie – przesuwanie · kliknięcie – szczegóły · dwuklik – przybliż w tym miejscu · klawisze: + − 0 ← →</div>
 </div>
 
@@ -322,7 +323,7 @@ h1{font-size:18px;margin:0;font-weight:700}
   <div class="acard">
     <h1 id="extra-h" data-i18n="extra_h">Dodatkowe hasła</h1><p class="sub" data-i18n="extra_sub">Opracowania i zestawienia poza osią czasu.</p>
     <div class="xlist">
-      <button class="xitem" type="button" id="x-gen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12z"/></svg><span><b data-i18n="x_gen">Rodowód Jezusa</b><small data-i18n="x_gen_s">Trzy rodowody: 1 Kroniki 1–3, Mateusz 1, Łukasz 3</small></span></button>
+      <button class="xitem" type="button" id="x-gen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg><span><b data-i18n="x_gen">Rodowód Jezusa</b><small data-i18n="x_gen_s">Trzy rodowody: 1 Kroniki 1–3, Mateusz 1, Łukasz 3</small></span></button>
     </div>
     <button class="closebtn" id="extra-close" type="button" data-i18n="close">Zamknij</button>
   </div>
