@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trzy rodowody Jezusa</title>
+<meta name="claude:search" content="Graficzne zestawienie trzech biblijnych rodowodów Jezusa: 1 Księga Kronik 1–3, Ewangelia Mateusza 1 i Ewangelia Łukasza 3. Schemat rozchodzenia się i łączenia linii, tabele porównawcze trzech kolumn z zaznaczonymi różnicami oraz objaśnienia różnic. Układ w trzech kolorowych kolumnach; po polsku.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Spectral:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: trzy kolumny = trzy źródła (Kroniki – morska zieleń, Mateusz – złoto królewskiej linii, Łukasz – indygo). Układ: schemat, potem wiersze wyrównane osobami. */
+:root{--bg:#f3f5f7;--card:#ffffff;--fg:#1b2430;--muted:#5d6b7a;--line:#d6dce3;--kr:#0e7c72;--mt:#a86400;--lk:#4a40c4;--warn:#b3261e;
+--f-d:'Spectral',Georgia,serif;--f-b:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--card:#18212b;--fg:#e6ecf2;--muted:#9aa8b6;--line:#2c3947;--kr:#4fd1c3;--mt:#f0b24a;--lk:#a3a0ff;--warn:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--card:#18212b;--fg:#e6ecf2;--muted:#9aa8b6;--line:#2c3947;--kr:#4fd1c3;--mt:#f0b24a;--lk:#a3a0ff;--warn:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--f-b);padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-d);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(28px,6vw,42px);font-weight:700}
+h2{font-size:22px;font-weight:700}
+.lead{color:var(--muted);margin:8px 0 0;max-width:68ch}
+a{color:var(--lk)}
+a:focus-visible,summary:focus-visible,.row:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.kr{--c:var(--kr)}.mt{--c:var(--mt)}.lk{--c:var(--lk)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>Trzy rodowody Jezusa</h1>
+<p class="lead">1 Księga Kronik 1–3, Ewangelia według Mateusza 1 i Ewangelia według Łukasza 3 zestawione w trzech kolumnach. Na podstawie haseł „Rodowód Jezusa Chrystusa” i „Rodowód” z <em>Wnikliwego poznawania Pism</em> (wol.jw.org).</p>
+<div class="legend" aria-label="Legenda kolorów">
+<span class="kr"><i style="background:var(--kr)"></i>1 Kronik 1–3</span>
+<span class="mt"><i style="background:var(--mt)"></i>Mateusz 1</span>
+<span class="lk"><i style="background:var(--lk)"></i>Łukasz 3</span>
+</div>
+</header>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:12px 14px;min-width:0}
+.stat b{display:block;font:700 30px/1.1 var(--f-d);color:var(--c);font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.stat small{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+<section class="stats" aria-label="Podsumowanie" id="stats"></section>
+
+<style>
+.map{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:center}
+.map svg{width:100%;height:auto;display:block}
+.map p{margin:0 0 10px;color:var(--muted)}
+.map p b{color:var(--fg)}
+.map text{font-family:var(--f-b);fill:var(--fg)}
+.map .sub{fill:var(--muted);font-size:10px}
+.map .nm{font-size:12px;font-weight:600}
+.map .box{fill:var(--bg);stroke:var(--line)}
+.map .ln{fill:none;stroke-width:3;stroke-linecap:round}
+.map .k{stroke:var(--kr)}.map .m{stroke:var(--mt)}.map .l{stroke:var(--lk)}
+.map .node{fill:var(--card);stroke:var(--fg);stroke-width:1.5}
+@media (max-width:760px){.map{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section aria-labelledby="mapa">
+<h2 id="mapa" style="margin-bottom:12px">Jak biegną trzy linie</h2>
+<div class="map">
+<svg viewBox="0 0 360 668" role="img" aria-label="Schemat: od Adama do Abrahama idą Kroniki i Łukasz; od Abrahama do Dawida wszystkie trzy; od Dawida Mateusz i Kroniki przez Salomona, Łukasz przez Natana; linie schodzą się na Szealtielu i Zerubbabelu, rozchodzą się ponownie i prowadzą do Jezusa.">
+<!-- Adam -> Abraham: Kroniki + Łukasz -->
+<path class="ln k" d="M174 38 V132"/><path class="ln l" d="M186 38 V132"/>
+<!-- Abraham -> Dawid: trzy linie -->
+<path class="ln k" d="M168 160 V250"/><path class="ln m" d="M180 160 V250"/><path class="ln l" d="M192 160 V250"/>
+<!-- Dawid -> rozejście -->
+<path class="ln k" d="M172 278 V292 Q172 306 130 306 H96 Q80 306 80 322 V338"/>
+<path class="ln m" d="M180 278 V292 Q180 312 140 312 H100 Q86 312 86 326 V338"/>
+<path class="ln l" d="M188 278 V292 Q188 306 232 306 H264 Q280 306 280 322 V338"/>
+<!-- zejście na Szealtielu -->
+<path class="ln k" d="M80 410 V424 Q80 442 112 442 H150 Q168 442 168 456 V468"/>
+<path class="ln m" d="M86 410 V426 Q86 450 116 450 H150 Q180 450 180 460 V468"/>
+<path class="ln l" d="M280 410 V424 Q280 442 248 442 H214 Q192 442 192 456 V468"/>
+<!-- po Zerubbabelu -->
+<path class="ln m" d="M180 520 V534 Q180 552 140 552 H96 Q80 552 80 566 V574"/>
+<path class="ln l" d="M192 520 V534 Q192 552 232 552 H264 Q280 552 280 566 V574"/>
+<path class="ln m" d="M80 596 V606 Q80 622 112 622 H160 Q174 622 176 630"/>
+<path class="ln l" d="M280 596 V606 Q280 622 248 622 H200 Q186 622 184 630"/>
+
+<rect class="node" x="148" y="14" width="64" height="24" rx="12"/><text class="nm" x="180" y="30" text-anchor="middle">Adam</text>
+<text class="sub" x="206" y="86">20 imion (u Łukasza 21,</text>
+<text class="sub" x="206" y="98">z drugim Kainanem)</text>
+<text class="sub" x="150" y="70" text-anchor="end">Mateusz zaczyna</text>
+<text class="sub" x="150" y="82" text-anchor="end">od Abrahama</text>
+
+<rect class="node" x="140" y="136" width="80" height="24" rx="12"/><text class="nm" x="180" y="152" text-anchor="middle">Abraham</text>
+<text class="sub" x="206" y="206">14 pokoleń, trzy rodowody</text>
+<text class="sub" x="206" y="218">zgodne w imionach</text>
+
+<rect class="node" x="148" y="252" width="64" height="24" rx="12"/><text class="nm" x="180" y="268" text-anchor="middle">Dawid</text>
+
+<rect class="box" x="12" y="338" width="150" height="72" rx="8"/>
+<text class="nm" x="87" y="358" text-anchor="middle">Przez Salomona</text>
+<text class="sub" x="87" y="373" text-anchor="middle">Rechoboam … Jozjasz,</text>
+<text class="sub" x="87" y="386" text-anchor="middle">Jechoniasz</text>
+<text class="sub" x="87" y="400" text-anchor="middle" style="fill:var(--mt)">1 Kr + Mateusz</text>
+
+<rect class="box" x="198" y="338" width="150" height="72" rx="8"/>
+<text class="nm" x="273" y="358" text-anchor="middle">Przez Natana</text>
+<text class="sub" x="273" y="373" text-anchor="middle">Mattata … Melchi, Neri</text>
+<text class="sub" x="273" y="386" text-anchor="middle">(rodowód Marii)</text>
+<text class="sub" x="273" y="400" text-anchor="middle" style="fill:var(--lk)">Łukasz</text>
+
+<rect class="box" x="100" y="468" width="160" height="52" rx="8"/>
+<text class="nm" x="180" y="489" text-anchor="middle">Szealtiel, Zerubbabel</text>
+<text class="sub" x="180" y="504" text-anchor="middle">linie łączą się</text>
+<text class="sub" x="268" y="484">1 Kr 3 idzie</text><text class="sub" x="268" y="496">dalej innymi</text><text class="sub" x="268" y="508" style="fill:var(--kr)">imionami</text>
+
+<rect class="box" x="12" y="574" width="150" height="22" rx="8"/>
+<text class="nm" x="87" y="590" text-anchor="middle" font-size="11">Abiud … Jakub</text>
+<rect class="box" x="198" y="574" width="150" height="22" rx="8"/>
+<text class="nm" x="273" y="590" text-anchor="middle" font-size="11">Reza … Heli</text>
+<rect class="node" x="148" y="630" width="64" height="26" rx="13"/><text class="nm" x="180" y="647" text-anchor="middle">Jezus</text>
+</svg>
+<div>
+<p><b>Od Adama do Abrahama</b> idą Kroniki i Łukasz. Mateusz zaczyna od Abrahama.</p>
+<p><b>Od Abrahama do Dawida</b> trzy rodowody podają te same osoby.</p>
+<p><b>Od Dawida</b> Mateusz idzie przez Salomona, a Łukasz przez Natana. Kroniki zgadzają się z Mateuszem.</p>
+<p><b>Na Szealtielu i Zerubbabelu</b> linie Mateusza i Łukasza się spotykają, potem znów rozchodzą (Abiud i Reza) i obie kończą na Jezusie.</p>
+<p style="margin-bottom:0">Według hasła Mateusz podaje linię prawną przez Józefa, a Łukasz zapewne przodków Marii, więc obie wykazują, że Jezus pochodził od Dawida.</p>
+</div>
+</div>
+</section>
+
+<style>
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec header p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:72ch}
+.tab{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.heads,.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 8px}
+.heads{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--card);border-bottom:1px solid var(--line)}
+.heads div{font:600 12px/1.2 var(--f-b);color:var(--c);text-transform:uppercase;letter-spacing:.04em;padding:6px 4px;border-bottom:3px solid var(--c)}
+.row{cursor:pointer}
+.row:nth-child(even){background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.row.sel{background:color-mix(in srgb,var(--fg) 9%,transparent);box-shadow:inset 3px 0 0 var(--fg)}
+.cell{min-width:0;padding:6px 8px;border-radius:6px;font-size:13.5px;line-height:1.3;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:3px;justify-content:center;min-height:34px}
+.cell.has{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 11%,var(--card))}
+.cell.has.branch{background:color-mix(in srgb,var(--c) 22%,var(--card))}
+.cell.none{color:var(--muted);border:1px dashed var(--line);align-items:center;font-size:12px}
+.cell.pad{border:0}
+.cell b{font-weight:600}
+.tag{display:inline-block;font-size:11px;line-height:1.3;color:var(--muted)}
+.tag.warn{color:var(--warn);font-weight:600}
+.tag.fem{color:var(--c)}
+.heads small{display:block;text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted);margin-top:2px}
+.cell.skip{border-left:2px dashed var(--line);border-radius:0;min-height:0}
+.noteref{align-self:flex-start;font-size:11px;font-weight:600;color:var(--fg);background:var(--line);border-radius:999px;padding:0 6px;margin-left:4px;text-decoration:none;white-space:nowrap}
+.notes{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.notes li{font-size:13.5px;color:var(--muted);display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.notes li b{color:var(--fg)}
+.notes .noteref{align-self:start;margin:2px 0 0}
+</style>
+<div id="sections" class="wrap" style="gap:28px;max-width:none"></div>
+
+<style>
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:72ch}
+.src{font-size:13px;color:var(--muted)}
+.src ul{margin:6px 0 0;padding-left:18px}
+</style>
+<section aria-labelledby="skad">
+<h2 id="skad" style="margin-bottom:12px">Skąd się biorą różnice</h2>
+<details open><summary>Mateusz i Łukasz prowadzą linię od Dawida inaczej</summary><p>Od Dawida Łukasz idzie przez Natana, a Mateusz przez Salomona. Pierwszy zapewne wylicza przodków Marii i wykazuje, że Jezus był naturalnym potomkiem Dawida. Drugi udowadnia prawne prawo do tronu, od którego przez Salomona pochodził Józef, będący w świetle prawa ojcem Jezusa. Linie łączą się na Szealtielu i Zerubbabelu, a potem znów się rozchodzą (Mt 1:6, 7; Łk 3:31).</p></details>
+<details><summary>Drugi Kainan u Łukasza</summary><p>W dostępnych rękopisach Łukasza (3:35, 36) między Arpachszadem a Szelachem stoi drugi Kainan. Większość biblistów uważa to za błąd przepisywacza: w Pismach Hebrajskich imienia nie ma w tym miejscu ani w tekście masoreckim, ani w Pięcioksięgu samarytańskim, ani w targumach, ani w przekładach poza Septuagintą. Józef Flawiusz też podaje Szelacha jako syna Arpachszada. Kenan z Rodzaju i 1 Kronik 1 jest u Łukasza (3:37) nazwany „Kainanem”.</p></details>
+<details><summary>Mateusz pomija kilka imion i układa trzy razy po 14</summary><p>Mateusz dzieli rodowód na trzy części po 14 pokoleń, być może dla ułatwienia zapamiętania; po dokładnym podliczeniu imion jest 41, nie 42. Między Jehoramem a Uzzjaszem pominął Achazjasza, Jehoasza i Amacjasza. Możliwe, że dlatego, iż Jehoram ożenił się z Atalią, córką Jezebel, i spowinowacił judzkich władców z rodem Achaba (1 Królów 21:20-26; 2 Królów 8:25-27). Tabela w haśle nie wymienia u Mateusza także Jehojakima. Pomijanie ogniw nie przeszkadzało w wykazaniu pochodzenia, tak jak Ezdrasz skrócił swój rodowód kapłański (Ezdrasza 7:1-5; 1 Kronik 6:1-15).</p></details>
+<details><summary>Zerubbabel: syn Szealtiela czy Pedajasza</summary><p>Mateusz i Łukasz nazywają Zerubbabela synem Szealtiela, a 1 Kronik 3:19 synem Pedajasza. Z prawnego punktu widzenia był synem Szealtiela, choć jego rodzonym ojcem był Pedajasz. Możliwe, że Pedajasz zawarł małżeństwo lewirackie z wdową po Szealtielu albo że Szealtiel adoptował syna zmarłego brata. Łukasz nazywa Szealtiela synem Neriego, ponieważ ten był prawdopodobnie jego teściem, a rodzonym synem Jechoniasza (1 Kronik 3:17; Łukasza 3:27).</p></details>
+<details><summary>Reza i Abiud</summary><p>Po Zerubbabelu linie znów się rozchodzą. Według Ewangelii Reza i Abiud byli synami Zerubbabela, ale mogli być jego dalszymi potomkami, a przynajmniej jeden z nich mógł być zięciem. W tym miejscu zarówno Mateusz, jak i Łukasz różnią się od 1 Kronik 3. Prawdopodobnie różnice istniały już w oficjalnych rodowodach, które Żydzi w pełni uznawali.</p></details>
+<details><summary>Heli i Józef</summary><p>Mateusz kończy: „Jakub został ojcem Józefa, męża Marii”, bez zdania „Józef został ojcem Jezusa”. Łukasz pisze, że Jezus był „jak mniemano, synem Józefa, syna Helego” (Łk 3:23). Tabela w haśle opisuje Helego jako ojca Marii, a Józefa u Łukasza jako zięcia Helego.</p></details>
+</section>
+
+<section class="src" aria-labelledby="zrodla">
+<h2 id="zrodla" style="font-size:16px;margin-bottom:6px">Źródła</h2>
+<ul>
+<li><a href="https://wol.jw.org/pl/wol/d/r12/lp-p/1200001647" target="_blank" rel="noopener">Rodowód Jezusa Chrystusa</a>, <em>Wnikliwe poznawanie Pism</em>, tom 2: tabela „Biblijne rodowody Jezusa” i omówienie różnic</li>
+<li><a href="https://wol.jw.org/pl/wol/d/r12/lp-p/1200001646" target="_blank" rel="noopener">Rodowód</a>, <em>Wnikliwe poznawanie Pism</em>, tom 2: skrócone spisy i znaczenie słowa „syn”</li>
+</ul>
+<p>Zestawiono tylko linię prowadzącą do Jezusa; 1 Kronik 1–3 zawiera też inne odgałęzienia. Imiona podano w pisowni ze wspomnianych haseł.</p>
+</section>
+
+</div>
+
+<script>
+(function(){
+var COL=['kr','mt','lk'],HEAD=['1 Kronik','Mateusz','Łukasz'];
+/* komórka: tekst albo [nazwa, opcje] ; opcje: w=żona (i Tamar), v=wariant, n=nr przypisu, o=etykieta ostrzegawcza, b=gałąź */
+function norm(s){return String(s).replace(/\s*\(.*?\)\s*/g,'').trim();}
+var A=[],i;
+var AB=['Adam','Set','Enosz','Kenan','Mahalalel','Jared','Henoch','Metuszelach','Lamech','Noe','Sem','Arpachszad','Szelach','Eber','Peleg','Reu','Serug','Nachor','Terach'];
+var S1=[];
+AB.forEach(function(n){
+  if(n==='Szelach'){S1.push({c:['-',null,['Kainan (drugi)',{n:'a'}]]});}
+  var lk=n; if(n==='Kenan')lk=['Kenan',{v:'w Łk 3:37: Kainan',n:'a'}];
+  S1.push({c:[n,null,lk]});
+});
+var S2=[
+ {c:['Abraham','Abraham','Abraham']},{c:['Izaak','Izaak','Izaak']},{c:['Jakub','Jakub','Jakub']},
+ {c:['Juda',['Juda',{w:'i Tamar'}],'Juda']},
+ {c:['Perec','Perec','Perec']},{c:['Checron','Checron','Checron']},
+ {c:['Ram','Ram',['Arni',{v:'Ram?',n:'b'}]]},
+ {c:['Amminadab','Amminadab','Amminadab']},{c:['Nachszon','Nachszon','Nachszon']},
+ {c:[['Salmon',{v:'Salma, 1 Kr 2:11'}],['Salmon',{w:'i Rachab'}],'Salmon']},
+ {c:['Boaz',['Boaz',{w:'i Rut'}],'Boaz']},{c:['Obed','Obed','Obed']},{c:['Jesse','Jesse','Jesse']},
+ {c:['Dawid',['Dawid',{w:'i Batszeba'}],'Dawid']}
+];
+var OM={o:'pominięty u Mateusza'};
+var S3=[
+ {b:1,c:['Salomon','Salomon',['Natan',{n:'c'}]]},
+ {b:1,c:['Rechoboam','Rechoboam','Mattata']},{b:1,c:['Abijasz','Abijasz','Menna']},{b:1,c:['Asa','Asa','Melea']},
+ {b:1,c:['Jehoszafat','Jehoszafat','Eliakim']},{b:1,c:['Jehoram','Jehoram','Jonam']},
+ {b:1,c:[['Achazjasz',OM],'-','Józef']},{b:1,c:[['Jehoasz',OM],'-',null]},
+ {b:1,c:[null,null,'Judas']},{b:1,c:[null,null,'Symeon']},{b:1,c:[['Amacjasz',OM],'-','Lewi']},
+ {b:1,c:[['Azariasz',{v:'Uzzjasz'}],['Uzzjasz',{v:'Azariasz'}],'Mattat']},
+ {b:1,c:['Jotam','Jotam','Jorim']},{b:1,c:['Achaz','Achaz','Eliezer']},{b:1,c:['Ezechiasz','Ezechiasz','Jezus']},
+ {b:1,c:['Manasses','Manasses','Er']},{b:1,c:['Amon','Amon','Elmadam']},{b:1,c:['Jozjasz','Jozjasz','Kosam']},
+ {b:1,c:[['Jehojakim',OM],'-','Addi']},{b:1,c:[null,null,'Melchi']},
+ {b:1,c:[['Jechoniasz',{v:'Jehojachin'}],'Jechoniasz',['Neri',{n:'d'}]]},
+ {c:[['Szealtiel',{v:'Pedajasz',n:'e'}],'Szealtiel',['Szealtiel',{v:'syn Neriego',n:'d'}]]},
+ {c:['Zerubbabel','Zerubbabel','Zerubbabel']}
+];
+var S4=[
+ {c:[null,null,'Reza']},{c:[null,'Abiud','Joanan']},{c:[null,null,'Joda']},{c:[null,'Eliakim','Josech']},
+ {c:[null,null,'Semein']},{c:[null,'Azor','Mattatiasz']},{c:[null,null,'Maat']},{c:[null,'Cadok','Naggaj']},
+ {c:[null,null,'Esli']},{c:[null,'Achim','Nahum']},{c:[null,null,'Amos']},{c:[null,'Eliud','Mattatiasz']},
+ {c:[null,null,'Józef']},{c:[null,'Eleazar','Jannaj']},{c:[null,null,'Melchi']},{c:[null,'Mattan','Lewi']},
+ {c:[null,null,'Mattat']},{c:[null,'Jakub',['Heli',{v:'ojciec Marii',n:'f'}]]},
+ {c:[null,'Józef',['Józef',{v:'zięć Helego',n:'f'}]]},{c:[null,['Jezus',{v:'przybrany syn'}],['Jezus',{v:'syn Marii'}]]}
+];
+var SECT=[
+ {t:'Od Adama do Abrahama',s:'Kroniki i Łukasz wymieniają te same osoby. Mateusz zaczyna dopiero od Abrahama.',rows:S1,merge:{col:1,text:'Mateusz zaczyna od Abrahama'},notes:{a:'Łukasz (3:35, 36) wstawia drugiego Kainana między Arpachszada a Szelacha. Większość biblistów uważa to za błąd przepisywacza. Kenan jest w Łk 3:37 nazwany „Kainanem”.'}},
+ {t:'Od Abrahama do Dawida',s:'Trzy rodowody zgadzają się co do imion. Mateusz dopisuje cztery kobiety: Tamar, Rachab, Rut i Batszebę.',rows:S2,notes:{b:'Łukasz podaje w tym miejscu imię Arni, a Kroniki i Mateusz imię Ram. Podobnie Salmon jest w 1 Kr 2:11 nazwany Salmą.'}},
+ {t:'Od Dawida do Zerubbabela',s:'Tu linie się rozchodzą. Kroniki i Mateusz idą przez Salomona, Łukasz przez Natana. Mateusz pomija kilku królów z linii Salomona. Zaciemnione kolumny to inna linia niż Kroniki i Mateusz.',rows:S3,notes:{c:'Od Natana Łukasz prowadzi rodowód matki Jezusa, a Mateusz kontynuuje linię przybranego ojca.',d:'Szealtiel, syn Jechoniasza, był najprawdopodobniej zięciem Neriego (1 Kr 3:17; Łk 3:27), dlatego Łukasz nazywa go jego synem.',e:'Zerubbabel był prawnie uznawany za syna Szealtiela, choć jego rodzonym ojcem był Pedajasz (1 Kr 3:17-19; Ezd 3:2; Łk 3:27).'}},
+ {t:'Od Zerubbabela do Jezusa',s:'Linie Mateusza i Łukasza znów się rozchodzą, a kończą na Jezusie. Po stronie Kronik 1 Kr 3 podaje w tym miejscu już inne imiona.',rows:S4,merge:{col:0,text:'1 Kronik 3 wymienia tu inne imiona potomków Zerubbabela niż Mateusz i Łukasz'},notes:{f:'Mateusz kończy na Jakubie, ojcu Józefa, męża Marii. Łukasz (3:23) podaje Józefa jako „syna Helego”; tabela w haśle opisuje Helego jako ojca Marii.'}}
+];
+function cellHTML(spec,col,row,sec,rowIdx,usedNotes){
+  var cls='cell '+COL[col];
+  if(sec.merge&&sec.merge.col===col)return '<div class="cell pad skip"></div>';
+  if(spec===null||spec===undefined)return '<div class="'+cls+' pad"></div>';
+  if(spec==='-')return '<div class="'+cls+' none" aria-label="brak">—</div>';
+  var name=Array.isArray(spec)?spec[0]:spec,o=Array.isArray(spec)?spec[1]:{};
+  var h='<b>'+name+'</b>';
+  if(o.n){h+='<a class="noteref" href="#n-'+o.n+'" aria-label="Przypis '+o.n.toUpperCase()+'">'+o.n.toUpperCase()+'</a>';usedNotes[o.n]=1;}
+  if(o.w)h+='<span class="tag fem">+ '+o.w+'</span>';
+  if(o.v)h+='<span class="tag">'+o.v+'</span>';
+  if(o.o)h+='<span class="tag warn">'+o.o+'</span>';
+  var br=(row.b&&col===2)?' branch':'';
+  return '<div class="'+cls+' has'+br+'">'+h+'</div>';
+}
+var out='',statsHtml='';
+SECT.forEach(function(sec,si){
+  var used={},n=sec.rows.length;
+  var h='<section class="sec" aria-labelledby="s'+si+'"><header><h2 id="s'+si+'">'+(si+1)+'. '+sec.t+'</h2><p>'+sec.s+'</p></header><div class="tab"><div class="heads">';
+  COL.forEach(function(c,k){h+='<div class="'+c+'">'+HEAD[k]+(sec.merge&&sec.merge.col===k?'<small>'+sec.merge.text+'</small>':'')+'</div>';});
+  h+='</div><div class="rows">';
+  sec.rows.forEach(function(row,ri){
+    h+='<div class="row" tabindex="0" role="button" aria-pressed="false">';
+    for(var k=0;k<3;k++){
+      h+=cellHTML(row.c[k],k,row,sec,ri,used);
+    }
+    h+='</div>';
+  });
+  h+='</div></div>';
+  var keys=Object.keys(sec.notes||{});
+  if(keys.length){h+='<ul class="notes">';keys.forEach(function(k){h+='<li id="n-'+k+'"><a class="noteref" href="#n-'+k+'">'+k.toUpperCase()+'</a><span>'+sec.notes[k]+'</span></li>';});h+='</ul>';}
+  h+='</section>';
+  out+=h;
+});
+document.getElementById('sections').innerHTML=out;
+/* liczniki */
+function names(rows,col){var set=[];rows.forEach(function(r){var s=r.c[col];if(s&&s!=='-')set.push(Array.isArray(s)?s[0]:s);});return set.length;}
+var kr=names(S1,0)+names(S2,0)+names(S3,0);
+var mt=names(S2,1)+names(S3,1)+names(S4,1);
+var lk=names(S1,2)+names(S2,2)+names(S3,2)+names(S4,2);
+document.getElementById('stats').innerHTML=
+ '<div class="stat kr"><b>'+kr+'</b><span>imion na linii od Adama do Zerubbabela</span><small>1 Kronik 1–3</small></div>'+
+ '<div class="stat mt"><b>'+mt+'</b><span>imion od Abrahama do Jezusa</span><small>Mateusz 1: trzy części po 14 pokoleń</small></div>'+
+ '<div class="stat lk"><b>'+lk+'</b><span>imion od Adama do Jezusa</span><small>Łukasz 3: rodowód zaczyna „Adam, syn Boży”</small></div>';
+document.getElementById('sections').addEventListener('click',function(e){var r=e.target.closest('.row');if(!r)return;if(e.target.closest('a'))return;var on=!r.classList.contains('sel');r.parentNode.querySelectorAll('.sel').forEach(function(x){x.classList.remove('sel');x.setAttribute('aria-pressed','false');});if(on){r.classList.add('sel');r.setAttribute('aria-pressed','true');}});
+document.getElementById('sections').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('row')){e.preventDefault();e.target.click();}});
+})();
+</script>
+</body>
+</html>

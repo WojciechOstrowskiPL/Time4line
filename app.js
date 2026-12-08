@@ -520,6 +520,7 @@ $('theme').onclick = () => {
 };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawMinimap);
 document.addEventListener('keydown', e => {
+  if (!$('extra').hidden || !$('gen').hidden) return;
   if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === '/') { e.preventDefault(); $('q').focus(); return; }
@@ -846,6 +847,23 @@ I18N.on(() => {
   if (!qRes.hidden) runSearch();
   render();
 });
+
+// ---- dodatkowe hasła (◆) ----
+{
+  const ex = $('extra'), gen = $('gen'), fr = $('gen-frame');
+  const isDark = () => { const d = document.documentElement.dataset.theme; return d ? d === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+  const syncGen = () => { try { fr.contentDocument.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; } catch (e) {} };
+  const openX = () => { ex.hidden = false; $('x-gen').focus(); };
+  const closeX = () => { ex.hidden = true; $('extraBtn').focus(); };
+  const openGen = () => { ex.hidden = true; gen.hidden = false; if (!fr.getAttribute('src')) fr.src = fr.dataset.src; else syncGen(); $('gen-close').focus(); };
+  const closeGen = () => { gen.hidden = true; ex.hidden = false; $('x-gen').focus(); };
+  fr.addEventListener('load', syncGen);
+  $('theme').addEventListener('click', () => setTimeout(syncGen, 0));
+  $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('x-gen').onclick = openGen; $('gen-close').onclick = closeGen;
+  ex.addEventListener('click', e => { if (e.target === ex) closeX(); });
+  gen.addEventListener('click', e => { if (e.target === gen) closeGen(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!gen.hidden) closeGen(); else if (!ex.hidden) closeX(); });
+}
 
 // ---- start ----
 document.title = CONFIG.title;
