@@ -45,7 +45,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 $('f-login').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const f = ev.currentTarget; say(f, ''); busy(f, true);
-  try { await signInWithEmailAndPassword(auth, $('l-email').value.trim(), $('l-pass').value); await route(); }
+  try { await signInWithEmailAndPassword(auth, $('l-email').value.trim(), $('l-pass').value); await route(true); }
   catch (e) { say(f, authError(e), 'err'); }
   busy(f, false);
 });
@@ -71,7 +71,7 @@ $('f-setpw').addEventListener('submit', async (ev) => {
     await callFn('completeFirstLogin', { newPassword: p1 });
     await signOut(auth);
     await signInWithEmailAndPassword(auth, email, p1);
-    await route();
+    await route(true);
   } catch (e) { say(f, fnError(e), 'err'); }
   busy(f, false);
 });
@@ -79,18 +79,28 @@ $('f-setpw').addEventListener('submit', async (ev) => {
 /* po zalogowaniu: ustawienie hasła albo wejście do aplikacji */
 let whoEmail = '';
 const showWho = () => { $('st-who').textContent = whoEmail ? t('signed_in', { email: whoEmail }) : ''; };
-async function route() {
+/* pamięć podręczna danych osi (tylko na tym urządzeniu, kasowana przy wylogowaniu) – dzięki niej oś otwiera się od razu */
+const CK = 't4l_tl';
+const readCache = uid => { try { const c = JSON.parse(localStorage.getItem(CK)); return c && c.uid === uid ? c.data : null; } catch (e) { return null; } };
+const writeCache = (uid, data) => { try { localStorage.setItem(CK, JSON.stringify({ uid, data })); } catch (e) {} };
+const dropCache = () => { try { localStorage.removeItem(CK); } catch (e) {} };
+async function route(fresh) {
   const user = auth.currentUser;
   if (!user) return show('f-login');
-  const tok = await user.getIdTokenResult(true);
+  const tok = await user.getIdTokenResult(!!fresh);
   if (tok.claims.mustChangePassword) return show('f-setpw');
-  show('f-loading');
-  try {
-    const { data } = await callFn('getTimeline');
-    window.__TIMELINE__ = data;
-  } catch (e) {
-    show('f-login'); say($('f-login'), fnError(e), 'err'); return;
+  let data = fresh ? null : readCache(user.uid);
+  if (data) { // od razu pokazujemy zapamiętane dane, a świeże pobieramy w tle (będą użyte przy następnym otwarciu)
+    callFn('getTimeline').then(r => writeCache(user.uid, r.data)).catch(e => {
+      const c = e && e.code;
+      if (c === 'functions/permission-denied' || c === 'functions/unauthenticated' || c === 'functions/failed-precondition') { dropCache(); signOut(auth).then(() => location.reload()); }
+    });
+  } else {
+    show('f-loading');
+    try { data = (await callFn('getTimeline')).data; writeCache(user.uid, data); }
+    catch (e) { show('f-login'); say($('f-login'), fnError(e), 'err'); return; }
   }
+  window.__TIMELINE__ = data;
   isAdmin = tok.claims.admin === true;
   $('auth').hidden = true; $('app').hidden = false;
   whoEmail = user.email; showWho();
@@ -110,7 +120,7 @@ const modal = $('settings');
 $('settingsBtn').addEventListener('click', () => { modal.hidden = false; openTab('pass'); });
 $('st-close').addEventListener('click', () => { modal.hidden = true; });
 modal.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
-$('st-logout').addEventListener('click', async () => { await signOut(auth); location.reload(); });
+$('st-logout').addEventListener('click', async () => { dropCache(); await signOut(auth); location.reload(); });
 modal.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
 
 function openTab(name) {
@@ -269,7 +279,7 @@ function buildData() {
       const patch = { title: title.value, desc: desc.value, dateLabel: dl.value };
       if (date) patch.date = date.value; else { patch.start = start.value; patch.end = end.value; }
       try {
-        await callFn('saveEdit', { key: ev.k, patch });
+        await callFn('saveEdit', { key: ev.k, patch }); dropCache();
         Object.assign(ev, patch); if (!patch.dateLabel) delete ev.dateLabel;
         say(f, t('adm_saved'), 'ok');
       } catch (er) { say(f, fnError(er), 'err'); }
@@ -278,7 +288,7 @@ function buildData() {
     reset.addEventListener('click', async () => {
       if (!confirm(t('adm_reset_q'))) return;
       busy(f, true);
-      try { await callFn('resetEdit', { key: ev.k }); say(f, t('adm_reset_done'), 'ok'); } catch (er) { say(f, fnError(er), 'err'); }
+      try { await callFn('resetEdit', { key: ev.k }); dropCache(); say(f, t('adm_reset_done'), 'ok'); } catch (er) { say(f, fnError(er), 'err'); }
       busy(f, false);
     });
     formBox.append(f); title.focus();

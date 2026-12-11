@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="pl">
 <head>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js">
+<link rel="modulepreload" href="firebase-config.js">
+<link rel="preload" href="app.js?v=9" as="script">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14306c">
@@ -293,7 +299,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 
 <div id="auth">
   <div class="lang" id="lang-auth"></div>
-  <form class="acard" id="f-login" autocomplete="on">
+  <form class="acard" id="f-login" autocomplete="on" hidden>
     <h1><img class="logo" src="icon-192.png" alt=""><span class="ttl"><span class="nm">Time<b>4</b>line</span><span class="by">by Wojciech Ostrowski</span></span></h1><p class="sub" data-i18n="login_sub">Zaloguj się, aby zobaczyć oś czasu.</p>
     <label for="l-email" data-i18n="email">Adres e-mail</label><input id="l-email" type="email" autocomplete="username" required>
     <label for="l-pass" data-i18n="pass">Hasło</label><input id="l-pass" type="password" autocomplete="current-password" required>
@@ -317,7 +323,7 @@ h1{font-size:18px;margin:0;font-weight:700}
     <button class="primary" type="submit" data-i18n="setpw_btn">Zapisz hasło i wejdź</button>
     <div class="msg" role="status"></div>
   </form>
-  <div class="acard" id="f-loading" hidden><h1><img class="logo" src="icon-192.png" alt=""><span class="ttl"><span class="nm">Time<b>4</b>line</span><span class="by">by Wojciech Ostrowski</span></span></h1><p class="sub" data-i18n="loading">Ładowanie…</p></div>
+  <div class="acard" id="f-loading"><h1><img class="logo" src="icon-192.png" alt=""><span class="ttl"><span class="nm">Time<b>4</b>line</span><span class="by">by Wojciech Ostrowski</span></span></h1><p class="sub" data-i18n="loading">Ładowanie…</p></div>
 </div>
 <div id="extra" hidden role="dialog" aria-modal="true" aria-labelledby="extra-h">
   <div class="acard">
@@ -401,6 +407,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=2"></script>
+<script type="module" src="auth.js?v=3"></script>
 </body>
 </html>
