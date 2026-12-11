@@ -98,6 +98,11 @@ async function route() {
   if (!appStarted) { appStarted = true; const s = document.createElement('script'); s.src = 'app.js?v=9'; document.body.appendChild(s); }
 }
 onAuthStateChanged(auth, () => {}); // utrzymanie sesji
+// ostatnia aktywność: raz na 3 min przy ruchu myszy/dotyku/klawiszy, gdy karta jest widoczna
+{ let lastPing = 0;
+  const ping = () => { const n = Date.now(); if (!auth.currentUser || document.hidden || n - lastPing < 180000 || $('app').hidden) return; lastPing = n; callFn('touch').catch(() => { lastPing = 0; }); };
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, ping, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); }); }
 auth.authStateReady().then(route);
 
 /* ustawienia */
@@ -165,7 +170,7 @@ async function loadUsers() {
     const { users } = await callFn('listUsers');
     box.textContent = '';
     users.forEach(u => {
-      const sub = (u.isAdmin ? t('u_admin') + ' · ' : '') + (u.disabled ? t('u_revoked') : u.firstLoginPending ? t('u_pending') : t('u_active')) + (u.lastSignIn ? ' · ' + t('u_last') + new Date(u.lastSignIn).toLocaleString(locale()) : '') + (u.createdAt ? ' · ' + t('u_created') + new Date(u.createdAt).toLocaleDateString(locale()) : '');
+      const sub = (u.isAdmin ? t('u_admin') + ' · ' : '') + (u.disabled ? t('u_revoked') : u.firstLoginPending ? t('u_pending') : t('u_active')) + ((u.lastActive || u.lastSignIn) ? ' · ' + t('u_last') + new Date(u.lastActive || u.lastSignIn).toLocaleString(locale()) : '') + (u.createdAt ? ' · ' + t('u_created') + new Date(u.createdAt).toLocaleDateString(locale()) : '');
       const btns = u.isAdmin || u.disabled ? [] : [btn(t('revoke'), 'no', async () => { if (confirm(t('revoke_q', { email: u.email }))) { await callFn('revokeUser', { email: u.email }); loadUsers(); } })];
       box.append(rowEl(u.email, sub, btns));
     });
