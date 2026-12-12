@@ -119,6 +119,7 @@ auth.authStateReady().then(route);
 const modal = $('settings');
 $('settingsBtn').addEventListener('click', () => { modal.hidden = false; openTab('pass'); });
 $('st-close').addEventListener('click', () => { modal.hidden = true; });
+$('st-x').addEventListener('click', () => { modal.hidden = true; });
 modal.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
 $('st-logout').addEventListener('click', async () => { dropCache(); await signOut(auth); location.reload(); });
 modal.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));

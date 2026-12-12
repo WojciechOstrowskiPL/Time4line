@@ -188,7 +188,11 @@ h1{font-size:18px;margin:0;font-weight:700}
 .rules{font-size:12px;color:var(--muted);margin-top:6px}
 #settings{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}
 #settings[hidden]{display:none}
-#settings .acard{max-width:520px;max-height:90vh;overflow:auto}
+#settings .acard{max-width:520px;max-height:90vh;overflow:auto;position:relative}
+#settings #st-close{background:var(--accent);color:#fff;border:0;padding:11px;font-weight:600}
+#settings #st-x{position:absolute;top:12px;right:12px;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:#c62828;color:#fff;font:600 20px/1 var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#settings #st-x:hover,#settings #st-x:focus-visible{background:#a31f1f}
+#settings h1{padding-right:40px}
 .tabs{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
 .tabs button{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -348,6 +352,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 </div>
 <div id="settings" hidden>
   <div class="acard">
+    <button id="st-x" type="button" data-i18n-title="close" data-i18n-aria="close" title="Zamknij" aria-label="Zamknij">×</button>
     <h1 data-i18n="st_h">Ustawienia</h1><p class="sub" id="st-who"></p>
     <form id="t-pass" class="tab" autocomplete="off">
       <label for="c-old" data-i18n="cur_pw">Aktualne hasło</label><input id="c-old" type="password" autocomplete="current-password" required>
@@ -409,6 +414,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=4"></script>
+<script type="module" src="auth.js?v=5"></script>
 </body>
 </html>
