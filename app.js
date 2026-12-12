@@ -134,7 +134,7 @@ const FIT = [ext.min - extPad, ext.max + extPad];
 const FULL_SPAN = FIT[1] - FIT[0];
 const MIN_SPAN = CONFIG.minSpanDays * DAY, MAX_SPAN = FULL_SPAN * 1.5;
 const view = { start: FIT[0], end: FIT[1] };
-let W = 1, H = 1, axisShift = 0;   // axisShift: tymczasowe przesunięcie osi w górę (trasa tematyczna na telefonie)
+let W = 1, H = 1;
 
 function clampView(s, e) {
   let w = Math.min(Math.max(e - s, MIN_SPAN), MAX_SPAN);
@@ -152,9 +152,8 @@ const maxLevel = span => Math.max(1, 1 + Math.floor(Math.log(FULL_SPAN / span * 
 
 let anim = null;
 function stopAnim() { if (anim) cancelAnimationFrame(anim); anim = null; }
-function animateTo(s, e, dur = 500, free = false) {
-  stopAnim();
-  if (free) { const w = Math.min(Math.max(e - s, MIN_SPAN), MAX_SPAN), c = (s + e) / 2; [s, e] = [c - w / 2, c + w / 2]; } else [s, e] = clampView(s, e);
+function animateTo(s, e, dur = 500) {
+  stopAnim(); [s, e] = clampView(s, e);
   const c0 = (view.start + view.end) / 2, w0 = view.end - view.start, c1 = (s + e) / 2, w1 = e - s, t0 = performance.now();
   const step = now => {
     let p = Math.min(1, (now - t0) / dur); p = 1 - Math.pow(1 - p, 3);
@@ -239,7 +238,7 @@ function schedule() { if (!pending) { pending = true; requestAnimationFrame(() =
 
 function render() {
   const span = view.end - view.start, k = W / span, X = t => (t - view.start) * k;
-  const axisY = Math.max(60, Math.round(H * CONFIG.axisPos) - axisShift);
+  const axisY = Math.round(H * CONFIG.axisPos);
   axisEl.style.top = axisY + 'px';
   const step = drawTicks(k, axisY);
   const lvl = EVEN ? 99 : maxLevel(span);
@@ -560,7 +559,7 @@ function openPanel(it) {
   panel.hidden = false;
   tourSync(it); updateRel();
 }
-function closePanel() { if (selected) selected.selEl.classList.remove('sel'); selected = null; panel.hidden = true; panel.style.maxHeight = ''; clearRel(); if (axisShift) { axisShift = 0; schedule(); } }
+function closePanel() { if (selected) selected.selEl.classList.remove('sel'); selected = null; panel.hidden = true; clearRel(); }
 $('pclose').onclick = closePanel;
 $('pflag').onclick = () => { if (selected) window.dispatchEvent(new CustomEvent('t4l-report-item', { detail: { cat: selected.cat, catLabel: selected.catInfo.label, color: selected.color, title: selected.title } })); };
 $('pzoom').onclick = () => {
@@ -782,31 +781,15 @@ function startTour(r) {
   setRuler(false); tour = { r, steps, i: 0 };
   $('settings').hidden = true; $('extra').hidden = true; tourShow();
 }
-function endTour() { tour = null; ptour.hidden = true; panel.style.maxHeight = ''; if (axisShift) { axisShift = 0; render(); } }
+function endTour() { tour = null; ptour.hidden = true; }
 function tourShow() {
   const it = tour.steps[tour.i];
-  axisShift = 0; panel.style.maxHeight = '';
   if (hiddenCats.has(it.cat)) legendBtns[it.cat].click();
   closePop(); openPanel(it);
   const a = tour.steps[tour.i - 1], b = tour.steps[tour.i + 1], mid = (startOf(it) + endOf(it)) / 2;
   const near = Math.max(a ? Math.abs(mid - startOf(a)) : 0, b ? Math.abs(startOf(b) - mid) : 0);
-  // widoczny obszar osi = bez panelu opisu (na komputerze panel zasłania prawą stronę)
-  const mob = matchMedia('(max-width:640px)').matches;
-  const f = mob ? 1 : Math.max(0.4, (W - panel.offsetWidth - 40) / W);
-  const vs = Math.min(FULL_SPAN * f, Math.max(20 * DAY, (endOf(it) - startOf(it)) * 1.5, near * 2.4));
-  const s = mid - vs / 2;
-  animateTo(s, s + vs / f, 650, true);   // bez ograniczenia środka widoku – punkt przy końcu osi też ma stanąć poza panelem
-  if (mob) setTimeout(() => tourFit(it), 720);
-}
-/* telefon: panel opisu zasłania dół ekranu – w razie potrzeby przesuwamy oś w górę, by pasek/punkt był w całości widoczny */
-function tourFit(it) {
-  if (!tour || tour.steps[tour.i] !== it || panel.hidden) return;
-  const el = it.isBar ? it.bar : it.dot, sr = stage.getBoundingClientRect();
-  const bottom = () => el.getBoundingClientRect().bottom - sr.top;
-  const limit = () => panel.getBoundingClientRect().top - sr.top - 10;
-  if (bottom() > limit()) { axisShift = Math.min(bottom() - limit(), Math.round(H * CONFIG.axisPos) - 60); render(); }
-  // nadal zasłonięte (pasek w głębokim rzędzie): zmniejszamy wysokość panelu (opis się przewija)
-  if (bottom() > limit()) panel.style.maxHeight = Math.max(110, H - 12 - (bottom() + 10)) + 'px';
+  const w = Math.min(FULL_SPAN, Math.max(20 * DAY, (endOf(it) - startOf(it)) * 1.6, near * 2.4));
+  animateTo(mid - w / 2, mid + w / 2, 650);
 }
 function tourSync(it) {
   if (!tour) { ptour.hidden = true; return; }
@@ -878,7 +861,7 @@ I18N.on(() => {
   const closeGen = () => { gen.hidden = true; xTab('topics'); ex.hidden = false; $('x-gen').focus(); };
   fr.addEventListener('load', syncGen);
   $('theme').addEventListener('click', () => setTimeout(syncGen, 0));
-  $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('x-gen').onclick = openGen; $('gen-close').onclick = closeGen;
+  $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('extra-x').onclick = closeX; $('x-gen').onclick = openGen; $('gen-close').onclick = closeGen;
   ex.addEventListener('click', e => { if (e.target === ex) closeX(); });
   gen.addEventListener('click', e => { if (e.target === gen) closeGen(); });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!gen.hidden) closeGen(); else if (!ex.hidden) closeX(); });
