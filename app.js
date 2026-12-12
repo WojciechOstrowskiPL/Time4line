@@ -357,16 +357,24 @@ function render() {
   // 2a) kategorie z cluster:true (Księgi, Wydarzenia): każda ma własną linię nad osią (pierwsza tuż nad osią); karty, które na siebie nachodzą, zwijają się do znacznika „N ksiąg / N wydarzeń”
   const clusterCats = catKeys.filter(c => CATEGORIES[c].cluster);
   let ci = 0, popChip = null, lineNo = 0;
+  const focus = tour ? tour.steps[tour.i] : null;
   for (const cat of clusterCats) {
     const groups = []; let grp = null;
     for (const it of clusterPts) {
       if (it.cat !== cat) continue;
       const vis = !hiddenCats.has(it.cat) && it.level <= lvl, x = vis ? X(it.t) : 0;
       if (!(vis && x > -it.w && x < W + 2)) { setOn(it.card, false); setOn(it.stem, false); setOn(it.dot, false); continue; }
+      if (it === focus) { grp = null; groups.push({ items: [it], x, right: x - 1 + it.w }); continue; }   // krok trasy: zawsze osobna karta
       if (grp && x - 1 < grp.right + 6) { grp.items.push(it); grp.right = grp.x - 1 + CLUSTER_W; }
       else { grp = { items: [it], x, right: x - 1 + it.w }; groups.push(grp); }
     }
     if (!groups.length) continue;
+    const fi = focus ? groups.findIndex(g => g.items[0] === focus) : -1;
+    if (fi >= 0) {   // sąsiednie karty/znaczniki odsuwamy od karty bieżącego kroku, by na nią nie nachodziły
+      const wOf = g => g.items.length > 1 ? CLUSTER_W : g.items[0].w, f = groups[fi];
+      if (groups[fi + 1]) groups[fi + 1].x = Math.max(groups[fi + 1].x, f.right + 7);
+      if (groups[fi - 1]) { const g = groups[fi - 1]; g.x = Math.min(g.x, f.x - 8 - wOf(g)); }
+    }
     const k = lineNo++;
     if (k < rowsP) occP[k].push([-1e9, 1e9]);   // linię zajmuje ta kategoria
     const noun = CATEGORIES[cat].clusterNoun || ['księgi', 'ksiąg'];
@@ -788,7 +796,15 @@ function tourShow() {
   closePop(); openPanel(it);
   const a = tour.steps[tour.i - 1], b = tour.steps[tour.i + 1], mid = (startOf(it) + endOf(it)) / 2;
   const near = Math.max(a ? Math.abs(mid - startOf(a)) : 0, b ? Math.abs(startOf(b) - mid) : 0);
-  const w = Math.min(FULL_SPAN, Math.max(20 * DAY, (endOf(it) - startOf(it)) * 1.6, near * 2.4));
+  let w = Math.min(FULL_SPAN, Math.max(20 * DAY, (endOf(it) - startOf(it)) * 1.6, near * 2.4));
+  // punkt z kategorii zwijanej do znaczników („N wydarzeń”): przybliżamy tak, by jego karta nie nachodziła na sąsiednie
+  // i pokazał się jako osobna karta, a nie część grupy
+  if (!it.isBar && it.catInfo.cluster) {
+    const same = clusterPts.filter(i => i.cat === it.cat && i !== it && !hiddenCats.has(i.cat));
+    const prev = same.filter(i => i.t < it.t).pop(), next = same.find(i => i.t > it.t);
+    if (prev) w = Math.min(w, (it.t - prev.t) * W / (Math.max(prev.w, CLUSTER_W) + 10));
+    if (next) w = Math.min(w, (next.t - it.t) * W / (it.w + 10));
+  }
   animateTo(mid - w / 2, mid + w / 2, 650);
 }
 function tourSync(it) {
