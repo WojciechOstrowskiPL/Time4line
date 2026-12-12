@@ -6,7 +6,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js">
 <link rel="modulepreload" href="firebase-config.js">
-<link rel="preload" href="app.js?v=16" as="script">
+<link rel="preload" href="app.js?v=17" as="script">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14306c">
@@ -153,8 +153,8 @@ h1{font-size:18px;margin:0;font-weight:700}
 #extraBtn:hover,#extraBtn:focus-visible{border-color:var(--accent)}
 #extraBtn svg,#extra .xitem svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;display:block}
 #extraBtn svg{width:22px;height:22px}
-#extra,#gen{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:63}
-#extra[hidden],#gen[hidden]{display:none}
+#extra,#gen,#map{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:63}
+#extra[hidden],#gen[hidden],#map[hidden]{display:none}
 #extra .acard{max-width:460px;max-height:90vh;overflow:auto;position:relative}
 #extra h1{padding-right:40px}
 #extra #extra-x{position:absolute;top:12px;right:12px;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:#c62828;color:#fff;font:600 20px/1 var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -166,12 +166,28 @@ h1{font-size:18px;margin:0;font-weight:700}
 #extra .xitem svg{flex:none;width:20px;height:20px;color:var(--accent)}
 #extra .xitem b{display:block;font-size:15px}
 #extra .xitem small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-#gen .gbox{width:100%;max-width:1100px;height:min(92vh,92dvh);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
-#gen .ghead{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
-#gen .ghead h2{flex:1;margin:0;font-size:16px}
-#gen .ghead button{font:600 13px var(--font);padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
+#gen .gbox,#map .gbox{width:100%;max-width:1100px;height:min(92vh,92dvh);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+#gen .ghead,#map .ghead{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+#gen .ghead h2,#map .ghead h2{flex:1;margin:0;font-size:16px}
+#gen .ghead button,#map .ghead button{font:600 13px var(--font);padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
 #gen iframe{flex:1 1 auto;min-height:0;width:100%;border:0;background:var(--bg)}
-@media (max-width:640px){#gen{padding:6px}#gen .gbox{height:calc(100dvh - 12px);height:calc(100vh - 12px);height:calc(100dvh - 12px)}}
+@media (max-width:640px){#gen,#map{padding:6px}#gen .gbox,#map .gbox{height:calc(100dvh - 12px);height:calc(100vh - 12px);height:calc(100dvh - 12px)}}
+
+#map .ghead #map-x{width:32px;height:32px;padding:0;border:0;border-radius:8px;background:#c62828;color:#fff;font:600 20px/1 var(--font);display:flex;align-items:center;justify-content:center}
+#map .ghead #map-x:hover,#map .ghead #map-x:focus-visible{background:#a31f1f}
+#map .msel{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px 0}
+#map .msel label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+#map .msel select{font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);min-width:0;width:100%}
+#map #map-res{flex:none;padding:8px 14px 6px;font-size:14px;min-height:20px}
+#map #map-res b{color:var(--accent)}
+#map #map-res small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+#map #map-view{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:var(--bg);border-top:1px solid var(--line);touch-action:none;cursor:grab}
+#map #map-view:active{cursor:grabbing}
+#map #map-inner{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#map #map-inner img{display:block;width:352px;height:487px;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#map #map-inner svg{position:absolute;left:0;top:0;width:352px;height:487px;overflow:visible}
+#map .mapctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+#map .mapctl button{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:600 18px/1 var(--font);cursor:pointer}
 
 /* ---- logowanie i ustawienia ---- */
 #app{display:contents}#app[hidden]{display:none}
@@ -265,7 +281,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 .btnrow .send{background:var(--accent);border-color:var(--accent);color:#fff}
 .btnrow button:disabled{opacity:.6;cursor:default}
 </style>
-<script src="i18n.js?v=10"></script>
+<script src="i18n.js?v=11"></script>
 </head>
 <body>
 <div id="app" hidden>
@@ -340,12 +356,26 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="tabs" role="tablist">
       <button type="button" role="tab" data-xtab="topics" aria-selected="true" data-i18n="x_tab_topics">Dodatkowe zagadnienia</button>
       <button type="button" role="tab" data-xtab="routes" aria-selected="false" data-i18n="x_tab_routes">Trasy tematyczne</button>
+      <button type="button" role="tab" data-xtab="maps" aria-selected="false" data-i18n="x_tab_maps">Mapy</button>
     </div>
     <div class="xlist" id="x-topics">
       <button class="xitem" type="button" id="x-gen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg><span><b data-i18n="x_gen">Rodowód Jezusa</b><small data-i18n="x_gen_s">Trzy rodowody: 1 Kroniki 1–3, Mateusz 1, Łukasz 3</small></span></button>
     </div>
     <div class="xlist" id="x-routes" hidden></div>
+    <div class="xlist" id="x-maps" hidden></div>
     <button class="closebtn" id="extra-close" type="button" data-i18n="close">Zamknij</button>
+  </div>
+</div>
+<div id="map" hidden role="dialog" aria-modal="true" aria-labelledby="map-h">
+  <div class="gbox">
+    <div class="ghead"><h2 id="map-h">Mapa</h2><button id="map-x" type="button" data-i18n-title="close" data-i18n-aria="close" title="Zamknij" aria-label="Zamknij">×</button></div>
+    <div class="msel">
+      <label><span data-i18n="map_a">Miejsce 1</span><select id="map-a"></select></label>
+      <label><span data-i18n="map_b">Miejsce 2</span><select id="map-b"></select></label>
+    </div>
+    <div id="map-res"></div>
+    <div id="map-view"><div id="map-inner"><img id="map-img" alt="" draggable="false"><svg id="map-svg" viewBox="0 0 352 487"></svg></div>
+      <div class="mapctl"><button id="map-zi" type="button" aria-label="+">+</button><button id="map-zo" type="button" aria-label="−">−</button><button id="map-fit" type="button" aria-label="⟲">⟲</button></div></div>
   </div>
 </div>
 <div id="gen" hidden role="dialog" aria-modal="true" aria-labelledby="gen-h">
@@ -418,6 +448,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=11"></script>
+<script type="module" src="auth.js?v=12"></script>
 </body>
 </html>

@@ -528,7 +528,7 @@ $('theme').onclick = () => {
 };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawMinimap);
 document.addEventListener('keydown', e => {
-  if (!$('extra').hidden || !$('gen').hidden) return;
+  if (!$('extra').hidden || !$('gen').hidden || !$('map').hidden) return;
   if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === '/') { e.preventDefault(); $('q').focus(); return; }
@@ -869,9 +869,9 @@ I18N.on(() => {
   const ex = $('extra'), gen = $('gen'), fr = $('gen-frame');
   const isDark = () => { const d = document.documentElement.dataset.theme; return d ? d === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
   const syncGen = () => { try { fr.contentDocument.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; } catch (e) {} };
-  const xTab = name => { ex.querySelectorAll('[data-xtab]').forEach(b => b.setAttribute('aria-selected', b.dataset.xtab === name)); $('x-topics').hidden = name !== 'topics'; $('x-routes').hidden = name !== 'routes'; };
+  const xTab = name => { ex.querySelectorAll('[data-xtab]').forEach(b => b.setAttribute('aria-selected', b.dataset.xtab === name)); $('x-topics').hidden = name !== 'topics'; $('x-routes').hidden = name !== 'routes'; $('x-maps').hidden = name !== 'maps'; };
   ex.querySelectorAll('[data-xtab]').forEach(b => b.addEventListener('click', () => xTab(b.dataset.xtab)));
-  const openX = () => { ex.hidden = false; (($('x-topics').hidden ? $('x-routes') : $('x-topics')).querySelector('button') || $('extra-close')).focus(); };
+  const openX = () => { ex.hidden = false; (ex.querySelector('.xlist:not([hidden]) button') || $('extra-close')).focus(); };
   const closeX = () => { ex.hidden = true; $('extraBtn').focus(); };
   const openGen = () => { ex.hidden = true; gen.hidden = false; if (!fr.getAttribute('src')) fr.src = fr.dataset.src; else syncGen(); $('gen-close').focus(); };
   const closeGen = () => { gen.hidden = true; xTab('topics'); ex.hidden = false; $('x-gen').focus(); };
@@ -880,7 +880,102 @@ I18N.on(() => {
   $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('extra-x').onclick = closeX; $('x-gen').onclick = openGen; $('gen-close').onclick = closeGen;
   ex.addEventListener('click', e => { if (e.target === ex) closeX(); });
   gen.addEventListener('click', e => { if (e.target === gen) closeGen(); });
-  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!gen.hidden) closeGen(); else if (!ex.hidden) closeX(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!mp.hidden) closeMap(); else if (!gen.hidden) closeGen(); else if (!ex.hidden) closeX(); });
+  /* ---- mapy: wybór dwóch miejsc, linia prosta i odległość wg podziałki mapy ---- */
+  const MAPS = [{ id: 'b6', code: 'B6', title: 'Podział Ziemi Obiecanej', src: 'maps/b6.jpg', w: 352, h: 487,
+    kmPerPx: 0.755,   // podziałka: 20 km ≈ 26,5 px na obrazie 352×487
+    places: [["Dan (Lajisz)", 247, 71], ["Sydon", 214, 24], ["Tyr", 191, 67], ["Akko", 178, 118], ["Chacor", 238, 106], ["Kinneret", 234, 127], ["Megiddo", 193, 168], ["Bet-Szean", 234, 178], ["Samaria (Szomron)", 192, 211], ["Sychem", 202, 222], ["Ramot-Gilead", 292, 184], ["Aszteroth", 290, 139], ["Edrei", 303, 166], ["Joppe", 135, 248], ["Aszdod", 124, 292], ["Aszkelon", 110, 305], ["Gaza", 99, 329], ["Lachisz", 148, 320], ["Beer-Szeba", 149, 368], ["Hebron", 180, 325], ["Betlejem", 191, 299], ["Jerozolima", 195, 290], ["Betel", 195, 265], ["Gilgal", 224, 273], ["Szilo", 202, 248], ["En-Gedi", 215, 333], ["Rabba", 283, 263], ["Cheszbon", 268, 285], ["Dibon", 264, 330], ["Aroer", 270, 333], ["Kadesz-Barnea", 101, 463]] }];
+  const mp = $('map'), mview = $('map-view'), minner = $('map-inner'), msvg = $('map-svg'), mselA = $('map-a'), mselB = $('map-b'), mres = $('map-res');
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  let cur = null, V = { s: 1, x: 0, y: 0 }, minS = 0.5, selA = -1, selB = -1, moved = false;
+  const svgEl = (n, at) => { const e = document.createElementNS(SVGNS, n); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  const mapDist = () => { const a = cur.places[selA], b = cur.places[selB]; return Math.hypot(a[1] - b[1], a[2] - b[2]) * cur.kmPerPx; };
+  function mapRes() {
+    mres.textContent = '';
+    if (selA < 0 || selB < 0) { mres.textContent = T('map_pick'); return; }
+    const a = cur.places[selA], b = cur.places[selB], km = mapDist();
+    const bold = (t) => { const e = document.createElement('b'); e.textContent = t; return e; };
+    const s = document.createElement('small'); s.textContent = T('map_note');
+    mres.append(bold(a[0] + ' — ' + b[0]), ': ok. ', bold(Math.round(km) + ' km'), ' ' + T('map_dist'), s);
+  }
+  function mapDraw() {
+    if (!cur) return; msvg.textContent = '';
+    const k = 1 / V.s, hasLine = selA >= 0 && selB >= 0;
+    if (hasLine) {
+      const a = cur.places[selA], b = cur.places[selB];
+      msvg.append(svgEl('line', { x1: a[1], y1: a[2], x2: b[1], y2: b[2], stroke: '#c62828', 'stroke-width': 2 * k, 'stroke-dasharray': (5 * k) + ' ' + (3 * k), 'stroke-linecap': 'round' }));
+      const lab = svgEl('text', { x: (a[1] + b[1]) / 2, y: (a[2] + b[2]) / 2 - 6 * k, 'text-anchor': 'middle', 'font-size': 11 * k, 'font-weight': 700, fill: '#c62828', stroke: '#fff', 'stroke-width': 3 * k, 'paint-order': 'stroke' });
+      lab.textContent = Math.round(mapDist()) + ' km'; msvg.append(lab);
+    }
+    cur.places.forEach((p, i) => {
+      const sel = i === selA || i === selB;
+      msvg.append(svgEl('circle', { cx: p[1], cy: p[2], r: (sel ? 4.5 : 2.4) * k, fill: sel ? '#c62828' : 'rgba(30,90,160,.7)', stroke: '#fff', 'stroke-width': 1 * k, 'pointer-events': 'none' }));
+      if (sel) { const t = svgEl('text', { x: p[1] + 6 * k, y: p[2] - 5 * k, 'font-size': 11 * k, 'font-weight': 700, fill: '#7a1010', stroke: '#fff', 'stroke-width': 3 * k, 'paint-order': 'stroke', 'pointer-events': 'none' }); t.textContent = p[0]; msvg.append(t); }
+      const hit = svgEl('circle', { cx: p[1], cy: p[2], r: 9 * k, fill: 'transparent', style: 'cursor:pointer;pointer-events:all' });
+      hit.addEventListener('click', () => { if (!moved) mapPick(i); });
+      msvg.append(hit);
+    });
+  }
+  function mapApply() { minner.style.transform = 'translate(' + V.x + 'px,' + V.y + 'px) scale(' + V.s + ')'; mapDraw(); }
+  function mapFit() { const W = mview.clientWidth, H = mview.clientHeight; V.s = minS = Math.min(W / cur.w, H / cur.h); V.x = (W - cur.w * V.s) / 2; V.y = (H - cur.h * V.s) / 2; mapApply(); }
+  function mapZoomTo(ns, cx, cy) { ns = Math.min(10, Math.max(minS * 0.8, ns)); V.x = cx - (cx - V.x) * ns / V.s; V.y = cy - (cy - V.y) * ns / V.s; V.s = ns; mapApply(); }
+  function mapFocus() {   // po wyborze dwóch miejsc kadrujemy je na ekranie
+    if (selA < 0 || selB < 0) return;
+    const a = cur.places[selA], b = cur.places[selB], W = mview.clientWidth, H = mview.clientHeight, pad = 70;
+    const bw = Math.abs(a[1] - b[1]) + 1, bh = Math.abs(a[2] - b[2]) + 1;
+    V.s = Math.min(6, Math.max(minS * 0.8, Math.min((W - pad) / bw, (H - pad) / bh)));
+    V.x = W / 2 - (a[1] + b[1]) / 2 * V.s; V.y = H / 2 - (a[2] + b[2]) / 2 * V.s; mapApply();
+  }
+  function mapPick(i) {
+    if (selA < 0 || (selA >= 0 && selB >= 0)) { selA = i; selB = -1; } else if (i !== selA) selB = i; else return;
+    mselA.value = selA; mselB.value = selB; mapRes(); mapDraw(); mapFocus();
+  }
+  function mapFill(sel) {
+    sel.textContent = '';
+    const o0 = document.createElement('option'); o0.value = -1; o0.textContent = T('map_choose'); sel.append(o0);
+    cur.places.map((p, i) => [p[0], i]).sort((x, y) => x[0].localeCompare(y[0], 'pl')).forEach(([n, i]) => { const o = document.createElement('option'); o.value = i; o.textContent = n; sel.append(o); });
+  }
+  const mapChanged = () => { selA = +mselA.value; selB = +mselB.value; mapRes(); mapDraw(); mapFocus(); };
+  mselA.addEventListener('change', mapChanged); mselB.addEventListener('change', mapChanged);
+  const openMap = (m) => {
+    cur = m; selA = selB = -1; $('map-h').textContent = m.code + ' · ' + m.title;
+    const img = $('map-img'); if (!img.getAttribute('src')) img.src = m.src;
+    mapFill(mselA); mapFill(mselB); mapRes();
+    ex.hidden = true; mp.hidden = false; requestAnimationFrame(mapFit); $('map-a').focus();
+  };
+  const closeMap = () => { mp.hidden = true; xTab('maps'); ex.hidden = false; };
+  $('map-x').onclick = closeMap; mp.addEventListener('click', e => { if (e.target === mp) closeMap(); });
+  $('map-zi').onclick = () => mapZoomTo(V.s * 1.4, mview.clientWidth / 2, mview.clientHeight / 2);
+  $('map-zo').onclick = () => mapZoomTo(V.s / 1.4, mview.clientWidth / 2, mview.clientHeight / 2);
+  $('map-fit').onclick = mapFit;
+  window.addEventListener('resize', () => { if (!mp.hidden) mapFit(); });
+  mview.addEventListener('wheel', e => { e.preventDefault(); const r = mview.getBoundingClientRect(); mapZoomTo(V.s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  const ptr = new Map(); let drag = null, pinch = null;
+  mview.addEventListener('pointerdown', e => {
+    ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptr.size === 1) { drag = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; moved = false; }
+    else if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: V.s }; moved = true; }
+  });
+  mview.addEventListener('pointermove', e => {
+    if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptr.size === 2 && pinch) {
+      const [a, b] = [...ptr.values()], r = mview.getBoundingClientRect();
+      mapZoomTo(pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+    } else if (ptr.size === 1 && drag) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!moved && Math.hypot(dx, dy) > 4) { moved = true; try { mview.setPointerCapture(e.pointerId); } catch (x) {} }
+      if (moved) { V.x = drag.vx + dx; V.y = drag.vy + dy; mapApply(); }
+    }
+  });
+  const pUp = e => { ptr.delete(e.pointerId); pinch = null; if (ptr.size === 1) { const p = [...ptr.values()][0]; drag = { x: p.x, y: p.y, vx: V.x, vy: V.y }; } else drag = null; };
+  mview.addEventListener('pointerup', pUp); mview.addEventListener('pointercancel', pUp);
+  MAPS.forEach(m => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'xitem';
+    const d = document.createElement('span'), t1 = document.createElement('b'), sm = document.createElement('small');
+    t1.textContent = m.code + ' · ' + m.title; sm.textContent = m.places.length + ' miejscowości'; d.append(t1, sm); b.append(d);
+    b.onclick = () => openMap(m); $('x-maps').append(b);
+  });
+
 }
 
 // ---- start ----

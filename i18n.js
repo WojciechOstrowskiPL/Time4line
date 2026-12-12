@@ -5,7 +5,7 @@
   const D = {
     pl: {
       search_ph: 'Szukaj…  ( / )', zout_t: 'Oddal (−)', zin_t: 'Przybliż (+)', zfit_t: 'Pokaż całość (0)', zfit: 'Całość',
-      theme_t: 'Jasny / ciemny motyw', settings_t: 'Ustawienia', extra_t: 'Zagadnienia i trasy', extra_h: 'Zagadnienia i trasy', extra_sub: 'Opracowania, zestawienia i trasy tematyczne.', x_tab_topics: 'Zagadnienia', x_tab_routes: 'Trasy tematyczne', x_gen: 'Rodowód Jezusa', x_gen_s: 'Trzy rodowody: 1 Kroniki 1–3, Mateusz 1, Łukasz 3', lang_t: 'Język',
+      theme_t: 'Jasny / ciemny motyw', settings_t: 'Ustawienia', extra_t: 'Zagadnienia i trasy', extra_h: 'Zagadnienia i trasy', extra_sub: 'Opracowania, zestawienia i trasy tematyczne.', x_tab_topics: 'Zagadnienia', x_tab_routes: 'Trasy tematyczne', x_tab_maps: 'Mapy', map_a: 'Miejsce 1', map_b: 'Miejsce 2', map_pick: 'Wybierz dwa miejsca z list albo kliknij punkty na mapie.', map_dist: 'w linii prostej', map_note: 'Wynik jest przybliżony: położenie miejsc odczytano z mapy, a skalę z jej podziałki.', map_choose: '— wybierz —', x_gen: 'Rodowód Jezusa', x_gen_s: 'Trzy rodowody: 1 Kroniki 1–3, Mateusz 1, Łukasz 3', lang_t: 'Język',
       hint: 'Kółko myszy / szczypanie – przybliżanie i oddalanie · przeciąganie – przesuwanie · kliknięcie – szczegóły · dwuklik – przybliż w tym miejscu · klawisze: + − 0 ← →',
       pzoom: 'Przybliż', pclose: 'Zamknij', expand: 'rozwiń', legend_t: 'Pokaż / ukryj', no_results: 'Brak wyników',
       bce: 'p.n.e.', ce: 'n.e.',
@@ -43,7 +43,7 @@
     },
     en: {
       search_ph: 'Search…  ( / )', zout_t: 'Zoom out (−)', zin_t: 'Zoom in (+)', zfit_t: 'Show everything (0)', zfit: 'Full',
-      theme_t: 'Light / dark theme', settings_t: 'Settings', extra_t: 'Topics and routes', extra_h: 'Topics and routes', extra_sub: 'Studies, comparisons and themed routes.', x_tab_topics: 'Topics', x_tab_routes: 'Themed routes', x_gen: 'Genealogy of Jesus', x_gen_s: 'Three genealogies: 1 Chronicles 1–3, Matthew 1, Luke 3 (in Polish)', lang_t: 'Language',
+      theme_t: 'Light / dark theme', settings_t: 'Settings', extra_t: 'Topics and routes', extra_h: 'Topics and routes', extra_sub: 'Studies, comparisons and themed routes.', x_tab_topics: 'Topics', x_tab_routes: 'Themed routes', x_tab_maps: 'Maps', map_a: 'Place 1', map_b: 'Place 2', map_pick: 'Choose two places from the lists or tap points on the map.', map_dist: 'in a straight line', map_note: 'Approximate: place positions were read off the map and the scale from its scale bar.', map_choose: '— choose —', x_gen: 'Genealogy of Jesus', x_gen_s: 'Three genealogies: 1 Chronicles 1–3, Matthew 1, Luke 3 (in Polish)', lang_t: 'Language',
       hint: 'Mouse wheel / pinch – zoom in and out · drag – pan · click – details · double-click – zoom in here · keys: + − 0 ← →',
       pzoom: 'Zoom in', pclose: 'Close', expand: 'expand', legend_t: 'Show / hide', no_results: 'No results',
       bce: 'BCE', ce: 'CE',
