@@ -779,7 +779,7 @@ function tourSteps(r) { return (r.steps || []).map(t => items.find(i => i.rawTit
 function startTour(r) {
   const steps = tourSteps(r); if (!steps.length) return;
   setRuler(false); tour = { r, steps, i: 0 };
-  $('settings').hidden = true; tourShow();
+  $('settings').hidden = true; $('extra').hidden = true; tourShow();
 }
 function endTour() { tour = null; ptour.hidden = true; }
 function tourShow() {
@@ -808,18 +808,6 @@ ptour.querySelector('.tend').onclick = endTour;
 function buildTools() {
   toolsBox.textContent = '';
   const h = (txt, d) => { const x = document.createElement('h3'); x.textContent = txt; toolsBox.append(x); if (d) { const p = document.createElement('div'); p.className = 'rules'; p.textContent = d; toolsBox.append(p); } };
-  if (ROUTES.length) {
-    h(T('tools_routes'), T('tools_routes_d'));
-    for (const r of ROUTES) {
-      const n = tourSteps(r).length; if (!n) continue;
-      const row = document.createElement('div'); row.className = 'row';
-      const d = document.createElement('div'); const em = document.createElement('span'); em.className = 'em'; em.textContent = r.title;
-      const sm = document.createElement('small'); sm.textContent = (r.desc ? r.desc + ' · ' : '') + T('n_steps', { n });
-      d.append(em, sm);
-      const b = document.createElement('button'); b.textContent = T('route_start'); b.onclick = () => startTour(r);
-      row.append(d, b); toolsBox.append(row);
-    }
-  }
   const sw = (id, label, on, fn) => {
     const l = document.createElement('label'); l.className = 'sw';
     const c = document.createElement('input'); c.type = 'checkbox'; c.id = id; c.checked = on; c.onchange = () => fn(c.checked);
@@ -830,7 +818,19 @@ function buildTools() {
   h(T('tools_rel'), T('tools_rel_d'));
   sw('tl-rel', T('rel_on'), relOn, on => { relOn = on; lsSet('t4l-rel', on ? '1' : '0'); updateRel(); });
 }
-buildTools();
+/* trasy tematyczne w oknie ◆ – posortowane chronologicznie (wg najwcześniejszego punktu trasy) */
+function buildRoutes() {
+  const box = $('x-routes'); box.textContent = '';
+  const list = ROUTES.map(r => ({ r, st: tourSteps(r) })).filter(x => x.st.length)
+    .sort((a, b) => Math.min(...a.st.map(startOf)) - Math.min(...b.st.map(startOf)));
+  for (const { r, st } of list) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'xitem';
+    const d = document.createElement('span'), t1 = document.createElement('b'), sm = document.createElement('small');
+    t1.textContent = r.title; sm.textContent = (r.desc ? r.desc + ' · ' : '') + T('n_steps', { n: st.length });
+    d.append(t1, sm); b.append(d); b.onclick = () => startTour(r); box.append(b);
+  }
+}
+buildTools(); buildRoutes();
 
 // ---- zmiana języka (tylko elementy aplikacji; dane i nazwy kategorii zostają po polsku) ----
 I18N.on(() => {
@@ -842,7 +842,7 @@ I18N.on(() => {
   chips.forEach(c => { c.el.lastChild.textContent = I18N.t('expand') + ' ▾'; });
   for (const b of Object.values(legendBtns)) b.title = I18N.t('legend_t');
   closePop();
-  buildTools(); if (rulerOn) { ruler.length ? rulerUpdate() : setRuler(true); }
+  buildTools(); buildRoutes(); if (rulerOn) { ruler.length ? rulerUpdate() : setRuler(true); }
   if (selected) openPanel(selected);
   if (!qRes.hidden) runSearch();
   render();
@@ -853,10 +853,12 @@ I18N.on(() => {
   const ex = $('extra'), gen = $('gen'), fr = $('gen-frame');
   const isDark = () => { const d = document.documentElement.dataset.theme; return d ? d === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
   const syncGen = () => { try { fr.contentDocument.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; } catch (e) {} };
-  const openX = () => { ex.hidden = false; $('x-gen').focus(); };
+  const xTab = name => { ex.querySelectorAll('[data-xtab]').forEach(b => b.setAttribute('aria-selected', b.dataset.xtab === name)); $('x-topics').hidden = name !== 'topics'; $('x-routes').hidden = name !== 'routes'; };
+  ex.querySelectorAll('[data-xtab]').forEach(b => b.addEventListener('click', () => xTab(b.dataset.xtab)));
+  const openX = () => { ex.hidden = false; (($('x-topics').hidden ? $('x-routes') : $('x-topics')).querySelector('button') || $('extra-close')).focus(); };
   const closeX = () => { ex.hidden = true; $('extraBtn').focus(); };
   const openGen = () => { ex.hidden = true; gen.hidden = false; if (!fr.getAttribute('src')) fr.src = fr.dataset.src; else syncGen(); $('gen-close').focus(); };
-  const closeGen = () => { gen.hidden = true; ex.hidden = false; $('x-gen').focus(); };
+  const closeGen = () => { gen.hidden = true; xTab('topics'); ex.hidden = false; $('x-gen').focus(); };
   fr.addEventListener('load', syncGen);
   $('theme').addEventListener('click', () => setTimeout(syncGen, 0));
   $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('x-gen').onclick = openGen; $('gen-close').onclick = closeGen;
