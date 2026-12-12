@@ -882,9 +882,9 @@ I18N.on(() => {
   gen.addEventListener('click', e => { if (e.target === gen) closeGen(); });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!mp.hidden) closeMap(); else if (!gen.hidden) closeGen(); else if (!ex.hidden) closeX(); });
   /* ---- mapy: wybór dwóch miejsc, linia prosta i odległość wg podziałki mapy ---- */
-  const MAPS = [{ id: 'b6', code: 'B6', title: 'Podział Ziemi Obiecanej', src: 'maps/b6.jpg', w: 352, h: 487,
-    kmPerPx: 0.755,   // podziałka: 20 km ≈ 26,5 px na obrazie 352×487
-    places: [["Dan (Lajisz)", 247, 71], ["Sydon", 214, 24], ["Tyr", 191, 67], ["Akko", 178, 118], ["Chacor", 238, 106], ["Kinneret", 234, 127], ["Megiddo", 193, 168], ["Bet-Szean", 234, 178], ["Samaria (Szomron)", 192, 211], ["Sychem", 202, 222], ["Ramot-Gilead", 292, 184], ["Aszteroth", 290, 139], ["Edrei", 303, 166], ["Joppe", 135, 248], ["Aszdod", 124, 292], ["Aszkelon", 110, 305], ["Gaza", 99, 329], ["Lachisz", 148, 320], ["Beer-Szeba", 149, 368], ["Hebron", 180, 325], ["Betlejem", 191, 299], ["Jerozolima", 195, 290], ["Betel", 195, 265], ["Gilgal", 224, 273], ["Szilo", 202, 248], ["En-Gedi", 215, 333], ["Rabba", 283, 263], ["Cheszbon", 268, 285], ["Dibon", 264, 330], ["Aroer", 270, 333], ["Kadesz-Barnea", 101, 463]] }];
+  const MAPS = [{ id: 'b6', code: 'B6', title: 'Podział Ziemi Obiecanej', src: 'maps/b6.jpg?v=2', w: 1800, h: 2492,
+    kmPerPx: 0.1488,   // podziałka: 20 km ≈ 134 px na obrazie 1800×2492
+    places: [["Dan (Lajisz)", 1271, 362], ["Sydon", 1093, 123], ["Tyr", 976, 344], ["Akko", 908, 609], ["Chacor", 1216, 541], ["Kinneret", 1197, 651], ["Megiddo", 969, 868], ["Bet-Szean", 1174, 929], ["Samaria (Szomron)", 975, 1099], ["Sychem", 1035, 1152], ["Ramot-Gilead", 1492, 945], ["Aszteroth", 1486, 714], ["Edrei", 1553, 852], ["Damaszek", 1692, 165], ["Joppe", 691, 1268], ["Aszdod", 633, 1493], ["Aszkelon", 559, 1566], ["Gaza", 507, 1687], ["Lachisz", 755, 1637], ["Beer-Szeba", 766, 1886], ["Hebron", 919, 1666], ["Betlejem", 978, 1533], ["Jerozolima", 1002, 1477], ["Betel", 1004, 1365], ["Gilgal", 1146, 1398], ["Szilo", 1036, 1267], ["En-Gedi", 1099, 1707], ["Rabba", 1448, 1347], ["Cheszbon", 1369, 1463], ["Dibon", 1349, 1687], ["Aroer", 1381, 1707], ["Kadesz-Barnea", 521, 2369]] }];
   const mp = $('map'), mview = $('map-view'), minner = $('map-inner'), msvg = $('map-svg'), mselA = $('map-a'), mselB = $('map-b'), mres = $('map-res');
   const SVGNS = 'http://www.w3.org/2000/svg';
   let cur = null, V = { s: 1, x: 0, y: 0 }, minS = 0.5, selA = -1, selB = -1, moved = false;
@@ -921,7 +921,7 @@ I18N.on(() => {
   function mapZoomTo(ns, cx, cy) { ns = Math.min(10, Math.max(minS * 0.8, ns)); V.x = cx - (cx - V.x) * ns / V.s; V.y = cy - (cy - V.y) * ns / V.s; V.s = ns; mapApply(); }
   function mapFocus() {   // po wyborze dwóch miejsc kadrujemy je na ekranie
     if (selA < 0 || selB < 0) return;
-    const a = cur.places[selA], b = cur.places[selB], W = mview.clientWidth, H = mview.clientHeight, pad = 70;
+    const a = cur.places[selA], b = cur.places[selB], W = mview.clientWidth, H = mview.clientHeight, pad = 90;
     const bw = Math.abs(a[1] - b[1]) + 1, bh = Math.abs(a[2] - b[2]) + 1;
     V.s = Math.min(6, Math.max(minS * 0.8, Math.min((W - pad) / bw, (H - pad) / bh)));
     V.x = W / 2 - (a[1] + b[1]) / 2 * V.s; V.y = H / 2 - (a[2] + b[2]) / 2 * V.s; mapApply();

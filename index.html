@@ -6,7 +6,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js">
 <link rel="modulepreload" href="firebase-config.js">
-<link rel="preload" href="app.js?v=17" as="script">
+<link rel="preload" href="app.js?v=18" as="script">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14306c">
@@ -184,8 +184,8 @@ h1{font-size:18px;margin:0;font-weight:700}
 #map #map-view{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:var(--bg);border-top:1px solid var(--line);touch-action:none;cursor:grab}
 #map #map-view:active{cursor:grabbing}
 #map #map-inner{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-#map #map-inner img{display:block;width:352px;height:487px;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
-#map #map-inner svg{position:absolute;left:0;top:0;width:352px;height:487px;overflow:visible}
+#map #map-inner img{display:block;width:1800px;height:2492px;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#map #map-inner svg{position:absolute;left:0;top:0;width:1800px;height:2492px;overflow:visible}
 #map .mapctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 #map .mapctl button{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:600 18px/1 var(--font);cursor:pointer}
 
@@ -374,7 +374,7 @@ h1{font-size:18px;margin:0;font-weight:700}
       <label><span data-i18n="map_b">Miejsce 2</span><select id="map-b"></select></label>
     </div>
     <div id="map-res"></div>
-    <div id="map-view"><div id="map-inner"><img id="map-img" alt="" draggable="false"><svg id="map-svg" viewBox="0 0 352 487"></svg></div>
+    <div id="map-view"><div id="map-inner"><img id="map-img" alt="" draggable="false"><svg id="map-svg" viewBox="0 0 1800 2492"></svg></div>
       <div class="mapctl"><button id="map-zi" type="button" aria-label="+">+</button><button id="map-zo" type="button" aria-label="−">−</button><button id="map-fit" type="button" aria-label="⟲">⟲</button></div></div>
   </div>
 </div>
@@ -448,6 +448,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=12"></script>
+<script type="module" src="auth.js?v=13"></script>
 </body>
 </html>
