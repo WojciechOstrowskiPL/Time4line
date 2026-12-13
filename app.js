@@ -886,11 +886,19 @@ I18N.on(() => {
     kmPerPx: 0.1481,   // podziałka: 20 km ≈ 135 px na obrazie 1800×2492
     places: [["Dan, Laisz, Leszem", 1271, 362], ["Sydon", 1093, 123], ["Tyr", 976, 344], ["Akko", 908, 609], ["Chacor", 1216, 541], ["Kinneret", 1197, 651], ["Megiddo", 969, 868], ["Bet-Szean", 1174, 929], ["Szamir (Samaria)", 975, 1099], ["Szechem", 1035, 1152], ["Ramot-Gilead", 1492, 945], ["Asztarot", 1486, 714], ["Edrei", 1553, 852], ["Damaszek", 1692, 165], ["Joppa", 691, 1268], ["Aszdod", 633, 1493], ["Aszkelon", 559, 1566], ["Gaza", 507, 1687], ["Lachisz", 755, 1637], ["Beer-Szeba", 748, 1876], ["Hebron", 919, 1666], ["Betlejem, Efrata", 978, 1533], ["Jerozolima", 1002, 1477], ["Betel", 1004, 1365], ["Gilgal", 1146, 1398], ["Szilo", 1036, 1267], ["En-Gedi", 1099, 1707], ["Rabba", 1448, 1347], ["Cheszbon", 1369, 1463], ["Dibon", 1349, 1687], ["Aroer", 1381, 1707], ["Kadesz-Barnea", 521, 2369], ["Baal-Gad", 1291, 247], ["Abel-Bet-Maaka", 1223, 351], ["Bet-Anat", 1130, 398], ["Kedesz (Naftali)", 1190, 466], ["Golan", 1453, 719], ["Betlejem (Zebulon)", 972, 754], ["Charoszet", 913, 758], ["Jokneam", 921, 808], ["Ofra", 1034, 853], ["Kedesz, Kiszion", 989, 888], ["Taanach", 992, 913], ["Ibleam", 1038, 973], ["Bet-Szitta", 1132, 897], ["Debir (Gad)", 1239, 884], ["Kamon", 1318, 864], ["Jabesz-Gilead (?)", 1221, 1020], ["Abel-Mechola", 1204, 1028], ["Cafon", 1222, 1108], ["Tebec", 1090, 1076], ["Piraton", 958, 1167], ["Chefer", 793, 1035], ["Afek", 808, 1231], ["Dor", 805, 844], ["Tappuach", 1001, 1231], ["Sukkot", 1249, 1162], ["Machanaim", 1293, 1164], ["Penuel", 1293, 1177], ["Micpa (Gilead)", 1351, 1221], ["Jogboha", 1402, 1292], ["Abel-Keramim", 1447, 1408], ["Mefaat", 1455, 1422], ["Bet-Haram, Bet-Haran", 1285, 1448], ["Minnit", 1411, 1442], ["Becer", 1428, 1477], ["Kedemot", 1413, 1596], ["Timnat-Serach", 919, 1302], ["Micpa (Beniamin)", 988, 1394], ["Jabneel", 690, 1410], ["Timna", 755, 1476], ["Ekron", 793, 1472], ["Cora", 842, 1478], ["Esztaol", 858, 1474], ["Lechi", 852, 1499], ["Gibea", 1000, 1443], ["Adullam", 853, 1572], ["Libna", 770, 1587], ["Eter, Tochen", 772, 1598], ["Eglon", 678, 1649], ["Etam", 806, 1693], ["Debir (Juda)", 861, 1737], ["Anab", 822, 1751], ["Goszen", 833, 1754], ["Ain (Symeon)", 766, 1781], ["Ciklag", 647, 1767], ["Kesil, Betul", 931, 1801], ["Chacar-Susa", 788, 1801], ["Bet-Markabot", 805, 1797], ["Aszan, Ain", 690, 1847], ["Szaruchen, Szaraim, Szilchim", 519, 1849], ["Chacar-Szual", 765, 1885], ["Baalat-Beer, Rama, Baal", 958, 1903], ["Ecem", 845, 2019], ["Bet-Lebaot, Bet-Biri", 519, 2054], ["Acmon", 447, 2314], ["Karka", 471, 2328], ["Chacar-Addar", 490, 2323], ["Hermon", 1401, 234, "g"], ["Tabor", 1103, 790, "g"], ["Wzgórze More", 1081, 843, "g"], ["Ebal", 1026, 1137, "g"], ["Garizim", 1026, 1156, "g"], ["Chalak", 871, 2161, "g"], ["Źródło Charod", 1078, 893]],
     waters: [{"n":"Morze Śródziemne, Morze Wielkie, Morze Zachodnie","t":"l","p":[[[1104,40],[1110,56],[1098,72],[1096,104],[1082,112],[1080,144],[1059,168],[1054,184],[1031,200],[1016,232],[1016,256],[1006,264],[1011,272],[1002,280],[1000,296],[986,328],[988,368],[958,424],[947,432],[940,448],[923,464],[917,504],[900,544],[896,576],[900,632],[885,672],[825,688],[816,752],[806,760],[808,792],[800,824],[794,832],[790,888],[785,904],[776,912],[776,944],[766,952],[766,976],[760,984],[763,992],[759,1016],[753,1024],[756,1032],[747,1072],[731,1104],[733,1128],[723,1136],[710,1200],[703,1208],[693,1248],[680,1264],[676,1296],[665,1328],[625,1408],[625,1416],[613,1424],[611,1448],[592,1472],[591,1496],[581,1504],[571,1528],[559,1536],[540,1568],[536,1584],[520,1592],[517,1616],[499,1632],[489,1656],[473,1664],[472,1672],[460,1680],[441,1704],[440,1712],[425,1720],[424,1728],[368,1784],[360,1800],[341,1808],[308,1840],[308,1848],[267,1864],[265,1872],[255,1880],[224,1888],[217,1896],[189,1904],[162,1920],[0,1985]]]},{"n":"Morze Słone","t":"a","p":[[[1192,1476],[1176,1478],[1145,1516],[1137,1554],[1115,1594],[1113,1617],[1116,1633],[1107,1646],[1109,1708],[1096,1738],[1103,1753],[1102,1783],[1110,1808],[1101,1824],[1102,1836],[1096,1847],[1095,1863],[1088,1871],[1083,1886],[1090,1937],[1103,1948],[1104,1967],[1159,1983],[1175,1975],[1177,1947],[1191,1934],[1193,1923],[1183,1908],[1150,1894],[1125,1867],[1123,1855],[1147,1827],[1162,1829],[1172,1840],[1184,1836],[1186,1827],[1200,1815],[1203,1762],[1213,1749],[1221,1696],[1207,1667],[1206,1625],[1220,1583],[1220,1546],[1226,1533],[1231,1500],[1224,1486],[1204,1484]]]},{"n":"Jezioro Kinneret","t":"a","p":[[[1238,635],[1204,651],[1186,679],[1187,692],[1202,711],[1203,722],[1218,746],[1219,765],[1226,772],[1240,767],[1255,747],[1265,668],[1261,651],[1246,637]]]},{"n":"Jordan","t":"l","p":[[[1252,525],[1247,624],[1241,630],[1246,635]],[[1247,636],[1247,746]],[[1247,764],[1245,772],[1251,790],[1238,799],[1235,816],[1228,816],[1226,823],[1213,826],[1220,858],[1220,889],[1212,899],[1210,925],[1219,933],[1220,941],[1213,947],[1214,973],[1208,984],[1209,1002],[1204,1008],[1212,1026],[1207,1038],[1207,1064],[1214,1090],[1211,1106],[1216,1147],[1206,1180],[1209,1197],[1202,1202],[1202,1221],[1196,1226],[1199,1243],[1192,1255],[1191,1266],[1185,1271],[1188,1300],[1195,1309],[1200,1328],[1199,1358],[1189,1367],[1193,1396],[1203,1403],[1203,1408]],[[1203,1408],[1198,1478]]]},{"n":"Jabbok","t":"l","p":[[[1286,1163],[1274,1157],[1269,1162],[1258,1163],[1250,1169],[1248,1176],[1235,1181],[1235,1190],[1222,1203],[1217,1220],[1196,1226]],[[1286,1163],[1300,1166]],[[1395,1156],[1383,1164],[1345,1165]],[[1395,1156],[1406,1146],[1424,1147],[1427,1155]],[[1428,1156],[1437,1164],[1455,1163],[1465,1170],[1480,1158],[1487,1158]],[[1344,1165],[1333,1168],[1300,1166]],[[1491,1178],[1497,1180],[1511,1198],[1531,1204],[1532,1215],[1527,1226],[1532,1232],[1532,1246],[1547,1271],[1547,1282],[1539,1297],[1496,1299],[1488,1310]],[[1490,1179],[1491,1187],[1514,1227]],[[1488,1159],[1490,1178]],[[1489,1158],[1504,1144],[1517,1138],[1594,1131]]]},{"n":"Arnon","t":"l","p":[[[1407,1801],[1403,1804],[1406,1821],[1402,1824],[1401,1838],[1412,1847],[1415,1859]],[[1234,1714],[1249,1703],[1268,1704],[1284,1700],[1288,1684]],[[1217,1707],[1233,1715]],[[1234,1716],[1239,1721],[1269,1725],[1285,1733],[1321,1716],[1365,1716],[1380,1727]],[[1405,1787],[1400,1785],[1400,1774],[1394,1768],[1394,1749],[1383,1741],[1381,1728]],[[1382,1727],[1397,1726],[1421,1749],[1453,1744]]]},{"n":"Zered","t":"l","p":[[[1441,2144],[1436,2140],[1423,2141],[1419,2132],[1410,2134]],[[1409,2134],[1406,2126],[1396,2123],[1390,2103],[1378,2106],[1364,2103],[1349,2095],[1346,2089],[1313,2077],[1308,2071],[1299,2069],[1292,2076],[1277,2064],[1263,2065],[1253,2060],[1245,2064],[1231,2062],[1217,2055],[1205,2055],[1203,2047],[1197,2043],[1175,2050],[1159,2037]],[[1043,2224],[1054,2203],[1068,2192],[1066,2162],[1077,2128],[1120,2091],[1138,2066],[1140,2050],[1157,2037]],[[1141,1989],[1140,1998],[1149,2011],[1149,2017],[1157,2025],[1158,2036]]]},{"n":"Potok Egipski","t":"l","p":[[[183,2491],[201,2483],[212,2472],[218,2453],[228,2440],[247,2440],[271,2434],[304,2401],[316,2290],[307,2266],[297,2253],[294,2230],[311,2202],[311,2194],[299,2182],[279,2174],[264,2153],[257,2153],[252,2146],[242,2146],[209,2130],[142,2085],[139,2072],[123,2057],[124,2047],[117,2032],[104,2020],[102,2010],[91,2002],[92,1983],[86,1979],[87,1954]]]},{"n":"Kiszon","t":"l","p":[[[865,695],[870,700],[880,701],[889,715],[895,718],[893,733],[897,735]],[[918,754],[925,764],[933,798],[941,811],[966,828],[989,829],[990,834],[1000,841]],[[898,736],[918,754]]]}] }];
+  MAPS.push({ id: 'b2', code: 'B2', title: 'Księga Rodzaju, wędrówki patriarchów', src: 'maps/b2.jpg', w: 1800, h: 1300,
+    kmPerPx: 0.862,   // podziałka: 100 km ≈ 116 px
+    places: [["Sydon", 546, 668], ["Tyr", 527, 707], ["Dan, Laisz, Leszem", 577, 710], ["Damaszek", 649, 676], ["Aszterot-Karnaim", 617, 772], ["Ham", 594, 805], ["Megiddo", 526, 796], ["Dotan", 532, 818], ["Szechem", 537, 844], ["Sukkot", 573, 845], ["Penuel", 581, 848], ["Betel", 532, 881], ["Betlejem, Efrata", 528, 909], ["Hebron", 517, 932], ["Gaza", 447, 936], ["Gerar", 463, 951], ["Beer-Szeba", 488, 968], ["Studnia Rechobot", 458, 995], ["Studnia Beer-Lachaj-Roj", 432, 1040], ["Kadesz, En-Miszpat", 450, 1051], ["Bocra", 568, 1032], ["Teman", 586, 1099], ["Awit", 543, 1108], ["El-Paran (Elat)", 506, 1184], ["On", 101, 1105], ["Memfis", 96, 1143], ["Charan", 946, 222], ["Karkemisz", 836, 238], ["Aleppo", 742, 316], ["Ebla", 702, 373], ["Chamat", 698, 463], ["Tadmor (Palmyra)", 859, 539], ["Choba", 727, 598], ["Mari", 1148, 550], ["Niniwa", 1396, 296], ["Kalach", 1414, 334], ["Aszszur", 1403, 404], ["Babel (Babilon)", 1537, 806], ["Erech", 1667, 960], ["Ur", 1721, 1007]], waters: [] },
+    { id: 'b2w', code: 'B2', title: 'Księga Rodzaju, wędrówki patriarchów — wstawka (Kanaan)', src: 'maps/b2.jpg', w: 1800, h: 1300, view: [940, 710, 1410, 1260],
+    kmPerPx: 0.308,   // wstawka nie ma własnej podziałki: skalę wyliczono z rzeczywistych odległości między miejscami
+    places: [["Szechem", 1135, 783], ["Sukkot", 1239, 787], ["Machanaim", 1260, 784], ["Penuel", 1261, 795], ["Betel", 1120, 885], ["Aj", 1129, 888], ["Moria", 1120, 931, "g"], ["Jerozolima", 1120, 939], ["Timna (Juda)", 1063, 969], ["Achzib", 1033, 988], ["Betlejem, Efrata", 1109, 966], ["Mamre", 1081, 1020], ["Hebron", 1078, 1030], ["Jaskinia Machpela", 1086, 1030], ["Beer-Szeba", 998, 1133], ["Coar, Bela", 1191, 1210]], waters: [] });
   MAPS.forEach(m => m.waters.forEach((w, wi) => { const xs = w.p.flat().map(q => q[0]), ys = w.p.flat().map(q => q[1]); m.places.push([w.n + ' (' + (w.t === 'a' ? (/Kinneret/.test(w.n) ? 'jezioro' : 'jezioro / morze') : /Morze/.test(w.n) ? 'morze' : 'rzeka') + ')', Math.round((Math.min(...xs) + Math.max(...xs)) / 2), Math.round((Math.min(...ys) + Math.max(...ys)) / 2), 'w', wi]); }));
   MAPS.forEach(m => m.places.forEach(p => { if (p[3] === 'g') p[0] += p[0].startsWith('Wzgórze') ? ' (wzgórze)' : ' (góra)'; }));
+  const ALL = new Map();   // nazwa → mapy, na których występuje
+  MAPS.forEach(m => { m.by = new Map(m.places.map((p, i) => [p[0], i])); m.places.forEach(p => { if (!ALL.has(p[0])) ALL.set(p[0], []); ALL.get(p[0]).push(m); }); });
   const mp = $('map'), mview = $('map-view'), minner = $('map-inner'), msvg = $('map-svg'), inA = $('map-a'), inB = $('map-b'), mres = $('map-res');
   const SVGNS = 'http://www.w3.org/2000/svg';
-  let cur = null, V = { s: 1, x: 0, y: 0 }, minS = 0.5, selA = -1, selB = -1, moved = false;
+  let cur = null, V = { s: 1, x: 0, y: 0 }, minS = 0.5, selA = -1, selB = -1, nameA = null, nameB = null, onlyHere = true, moved = false;
   const svgEl = (n, at) => { const e = document.createElementNS(SVGNS, n); for (const k in at) e.setAttribute(k, at[k]); return e; };
   // odległość: punkt–punkt, punkt–akwen (do najbliższego miejsca na brzegu/linii rzeki) lub akwen–akwen
   const segsOf = (w) => w.s || (w.s = w.p.flatMap(pl => { const o = []; for (let i = 0; i < pl.length - 1; i++) o.push([pl[i][0], pl[i][1], pl[i + 1][0], pl[i + 1][1]]); if (w.t === 'a' && pl.length > 2) o.push([pl[pl.length - 1][0], pl[pl.length - 1][1], pl[0][0], pl[0][1]]); return o; }));
@@ -907,12 +915,30 @@ I18N.on(() => {
   const mapDist = () => mapPair().d * cur.kmPerPx;
   function mapRes() {
     mres.textContent = '';
-    if (selA < 0 || selB < 0) { mres.textContent = T('map_pick'); return; }
-    const a = cur.places[selA], b = cur.places[selB], km = mapDist();
+    if (!nameA && !nameB) { mres.textContent = T('map_pick'); return; }
     const bold = (t) => { const e = document.createElement('b'); e.textContent = t; return e; };
-    const dd = km / 32, fl = Math.floor(dd), n = dd - fl <= 0.1 + 1e-9 ? fl : fl + 1, g = document.createElement('small');   // reszta do 0,1 dnia zaokrąglana w dół
-    g.textContent = n === 0 ? T('map_days_lt') : T(n === 1 ? 'map_days_1' : 'map_days').replace('{n}', n);
-    mres.append(bold(a[0] + ' — ' + b[0]), ': ok. ', bold(Math.round(km) + ' km'), ' ' + T('map_dist'), g);
+    if (selA >= 0 && selB >= 0) {
+      const a = cur.places[selA], b = cur.places[selB], km = mapDist();
+      const dd = km / 32, fl = Math.floor(dd), n = dd - fl <= 0.1 + 1e-9 ? fl : fl + 1, g = document.createElement('small');   // reszta do 0,1 dnia zaokrąglana w dół
+      g.textContent = n === 0 ? T('map_days_lt') : T(n === 1 ? 'map_days_1' : 'map_days').replace('{n}', n);
+      mres.append(bold(a[0] + ' — ' + b[0]), ': ok. ', bold(Math.round(km) + ' km'), ' ' + T('map_dist'), g); return;
+    }
+    const names = [nameA, nameB].filter(Boolean), missing = names.filter(n => !cur.by.has(n));
+    if (!missing.length) { mres.textContent = T('map_pick'); return; }
+    const mapName = (m) => m.code + ' · ' + m.title.replace(/^Księga Rodzaju, wędrówki patriarchów/, 'Wędrówki patriarchów');
+    const cand = MAPS.filter(m => m !== cur && names.every(n => m.by.has(n)));
+    mres.append(T('map_missing').replace('{n}', missing.map(q => '„' + q + '”').join(', ')) + ' ');
+    if (cand.length) {
+      mres.append(T(names.length > 1 ? 'map_see' : 'map_on'));
+      const box = document.createElement('div');
+      cand.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'msug'; b.textContent = mapName(m); b.onclick = () => switchMap(m); box.append(b); });
+      mres.append(box);
+    } else {
+      mres.append(T('map_none'));
+      const small = document.createElement('small');
+      small.textContent = names.map(n => '„' + n + '”: ' + (ALL.get(n) || []).map(m => m.code + (m.view ? ' (wstawka)' : '')).join(', ')).join(' · ');
+      mres.append(small);
+    }
   }
   function mapDraw() {
     if (!cur) return; msvg.textContent = '';
@@ -948,7 +974,7 @@ I18N.on(() => {
     });
   }
   function mapApply() { minner.style.transform = 'translate(' + V.x + 'px,' + V.y + 'px) scale(' + V.s + ')'; mapDraw(); }
-  function mapFit() { const W = mview.clientWidth, H = mview.clientHeight; V.s = minS = Math.min(W / cur.w, H / cur.h); V.x = (W - cur.w * V.s) / 2; V.y = (H - cur.h * V.s) / 2; mapApply(); }
+  function mapFit() { const W = mview.clientWidth, H = mview.clientHeight, v = cur.view || [0, 0, cur.w, cur.h], bw = v[2] - v[0], bh = v[3] - v[1]; minS = Math.min(W / cur.w, H / cur.h); V.s = Math.min(W / bw, H / bh); V.x = (W - bw * V.s) / 2 - v[0] * V.s; V.y = (H - bh * V.s) / 2 - v[1] * V.s; mapApply(); }
   function mapZoomTo(ns, cx, cy) { ns = Math.min(10, Math.max(minS * 0.8, ns)); V.x = cx - (cx - V.x) * ns / V.s; V.y = cy - (cy - V.y) * ns / V.s; V.s = ns; mapApply(); }
   function mapFocus() {   // po wyborze dwóch miejsc kadrujemy je na ekranie
     if (selA < 0 || selB < 0) return;
@@ -957,34 +983,48 @@ I18N.on(() => {
     V.s = Math.min(3.5, Math.max(minS * 0.8, Math.min((W - pad) / bw, (H - pad) / bh)));
     V.x = W / 2 - (a[1] + b[1]) / 2 * V.s; V.y = H / 2 - (a[2] + b[2]) / 2 * V.s; mapApply();
   }
+  const resolve = () => { selA = nameA && cur.by.has(nameA) ? cur.by.get(nameA) : -1; selB = nameB && cur.by.has(nameB) ? cur.by.get(nameB) : -1; };
+  const syncIn = () => { inA.value = nameA || ''; inB.value = nameB || ''; };
+  const mapSetup = () => {   // obraz i warstwa SVG dopasowane do wybranej mapy
+    const img = $('map-img'); if (img.getAttribute('src') !== cur.src) img.src = cur.src;
+    [img, msvg].forEach(el => { el.style.width = cur.w + 'px'; el.style.height = cur.h + 'px'; }); msvg.setAttribute('viewBox', '0 0 ' + cur.w + ' ' + cur.h);
+    $('map-h').textContent = cur.code + ' · ' + cur.title;
+  };
+  const refresh = () => { resolve(); syncIn(); mapRes(); mapDraw(); mapFocus(); };
   function mapPick(i) {
-    if (selA < 0 || (selA >= 0 && selB >= 0)) { selA = i; selB = -1; } else if (i !== selA) selB = i; else return;
-    syncIn(); mapRes(); mapDraw(); mapFocus();
+    const n = cur.places[i][0];
+    if (!nameA || (nameA && nameB)) { nameA = n; nameB = null; } else if (n !== nameA) nameB = n; else return;
+    refresh();
   }
-  const syncIn = () => { inA.value = selA >= 0 ? cur.places[selA][0] : ''; inB.value = selB >= 0 ? cur.places[selB][0] : ''; };
+  function switchMap(m) { cur = m; mapSetup(); resolve(); syncIn(); mapRes(); requestAnimationFrame(() => { mapFit(); mapFocus(); }); }
   function makeCombo(inp, which) {   // pole tekstowe z podpowiedziami (jak wyszukiwarka na osi)
     const list = $(inp.id + '-l'); let opts = [], act = 0;
     const close = () => { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
-    const cur_ = () => which === 'a' ? selA : selB;
+    const mine = () => which === 'a' ? nameA : nameB;
     const render = () => {
       list.textContent = '';
       if (!opts.length) { const n = document.createElement('div'); n.className = 'mno'; n.textContent = T('no_results'); list.append(n); }
-      opts.forEach((i, k) => { const o = document.createElement('div'); o.className = 'mo' + (k === act ? ' act' : ''); o.dataset.i = i; o.setAttribute('role', 'option'); o.textContent = cur.places[i][0]; list.append(o); });
+      opts.forEach((n, k) => {
+        const o = document.createElement('div'); o.className = 'mo' + (k === act ? ' act' : '') + (cur.by.has(n) ? '' : ' off'); o.dataset.n = n; o.setAttribute('role', 'option'); o.textContent = n;
+        if (!onlyHere) { const t = document.createElement('span'); t.className = 'mt'; t.textContent = ALL.get(n).map(m => m.code + (m.view ? '+' : '')).filter((v, i, ar) => ar.indexOf(v) === i).join(' · '); o.append(t); }
+        list.append(o);
+      });
       list.hidden = false; inp.setAttribute('aria-expanded', 'true');
       const ac = list.querySelector('.act'); if (ac) ac.scrollIntoView({ block: 'nearest' });
     };
+    const pool = () => onlyHere ? cur.places.map(p => p[0]) : [...ALL.keys()];
     const filter = (all) => {
       const q = all ? '' : norm(inp.value).trim(), toks = q.split(/\s+/).filter(Boolean);
-      opts = cur.places.map((p, i) => ({ i, n: norm(p[0]) })).filter(x => toks.every(t => x.n.includes(t)))
-        .sort((x, y) => (y.n.startsWith(q) - x.n.startsWith(q)) || x.n.localeCompare(y.n, 'pl')).map(x => x.i);
+      opts = pool().map(n => ({ n, k: norm(n) })).filter(x => toks.every(t => x.k.includes(t)))
+        .sort((x, y) => (y.k.startsWith(q) - x.k.startsWith(q)) || ((cur.by.has(y.n)) - (cur.by.has(x.n))) || x.k.localeCompare(y.k, 'pl')).map(x => x.n);
       act = 0; render();
     };
-    const choose = (i) => { if (which === 'a') selA = i; else selB = i; syncIn(); close(); mapRes(); mapDraw(); mapFocus(); };
+    const choose = (n) => { if (which === 'a') nameA = n; else nameB = n; close(); refresh(); };
     const settle = () => {   // po wyjściu z pola: dokładna nazwa zostaje wybrana, reszta wraca do poprzedniego wyboru
       const q = norm(inp.value).trim();
-      if (!q) { if (cur_() >= 0) { if (which === 'a') selA = -1; else selB = -1; mapRes(); mapDraw(); } syncIn(); return; }
-      const ex = cur.places.findIndex(p => norm(p[0]) === q);
-      if (ex >= 0 && ex !== cur_()) choose(ex); else syncIn();
+      if (!q) { if (mine()) { if (which === 'a') nameA = null; else nameB = null; refresh(); } syncIn(); return; }
+      const ex = pool().find(n => norm(n) === q);
+      if (ex && ex !== mine()) choose(ex); else syncIn();
     };
     inp.addEventListener('focus', () => { inp.select(); filter(true); });
     inp.addEventListener('input', () => filter(false));
@@ -996,15 +1036,14 @@ I18N.on(() => {
       else if (e.key === 'Escape') { if (!list.hidden) { e.stopPropagation(); close(); syncIn(); } }
     });
     list.addEventListener('pointerdown', e => { e.preventDefault(); });   // nie zabieraj fokusu polu
-    list.addEventListener('click', e => { const o = e.target.closest('.mo'); if (o) choose(+o.dataset.i); });
+    list.addEventListener('click', e => { const o = e.target.closest('.mo'); if (o) choose(o.dataset.n); });
     inp.addEventListener('blur', () => { close(); settle(); });
   }
   makeCombo(inA, 'a'); makeCombo(inB, 'b');
-  const openMap = (m) => {
-    cur = m; selA = selB = -1; $('map-h').textContent = m.code + ' · ' + m.title;
-    const img = $('map-img'); if (!img.getAttribute('src')) img.src = m.src;
-    syncIn(); mapRes();
-    ex.hidden = true; mp.hidden = false; requestAnimationFrame(mapFit);
+  $('map-only').addEventListener('change', e => { onlyHere = e.target.checked; });
+  const openMap = (m) => {   // wybór (nazwy) zostaje zachowany między mapami
+    cur = m; mapSetup(); resolve(); syncIn(); mapRes();
+    ex.hidden = true; mp.hidden = false; requestAnimationFrame(() => { mapFit(); mapFocus(); });
   };
   const closeMap = () => { mp.hidden = true; xTab('maps'); ex.hidden = false; };
   $('map-x').onclick = closeMap; mp.addEventListener('click', e => { if (e.target === mp) closeMap(); });
@@ -1035,7 +1074,7 @@ I18N.on(() => {
   MAPS.forEach(m => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'xitem';
     const d = document.createElement('span'), t1 = document.createElement('b'), sm = document.createElement('small');
-    t1.textContent = m.code + ' · ' + m.title; sm.textContent = m.places.length + ' miejsc (miejscowości, góry, akweny)'; d.append(t1, sm); b.append(d);
+    t1.textContent = m.code + ' · ' + m.title; sm.textContent = m.places.length + ' ' + T('map_places'); d.append(t1, sm); b.append(d);
     b.onclick = () => openMap(m); $('x-maps').append(b);
   });
 
