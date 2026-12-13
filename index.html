@@ -176,8 +176,17 @@ h1{font-size:18px;margin:0;font-weight:700}
 #map .ghead #map-x{width:32px;height:32px;padding:0;border:0;border-radius:8px;background:#c62828;color:#fff;font:600 20px/1 var(--font);display:flex;align-items:center;justify-content:center}
 #map .ghead #map-x:hover,#map .ghead #map-x:focus-visible{background:#a31f1f}
 #map .msel{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px 0}
-#map .msel label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
-#map .msel select{font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);min-width:0;width:100%}
+#map .msel .mf{display:flex;flex-direction:column;gap:3px;min-width:0}
+#map .msel .mf>label{font-size:12px;color:var(--muted)}
+#map .mcombo{position:relative;min-width:0}
+#map .msel input{font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);min-width:0;width:100%;box-sizing:border-box}
+#map .msel input:focus{outline:none;border-color:var(--accent)}
+#map .mlist{position:absolute;left:0;top:100%;margin-top:4px;z-index:5;min-width:100%;width:max-content;max-width:80vw;max-height:40vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:4px}
+#map .mlist[hidden]{display:none}
+#map .mlist .mo{padding:7px 8px;border-radius:5px;cursor:pointer;font-size:14px}
+#map .mlist .mo.act,#map .mlist .mo:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+#map .mlist .mno{padding:7px 8px;font-size:13px;color:var(--muted)}
+#map .msel{overflow:visible}
 #map #map-res{flex:none;padding:8px 14px 6px;font-size:14px;min-height:20px}
 #map #map-res b{color:var(--accent)}
 #map #map-res small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
@@ -284,7 +293,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 .btnrow .send{background:var(--accent);border-color:var(--accent);color:#fff}
 .btnrow button:disabled{opacity:.6;cursor:default}
 </style>
-<script src="i18n.js?v=13"></script>
+<script src="i18n.js?v=14"></script>
 </head>
 <body>
 <div id="app" hidden>
@@ -373,8 +382,8 @@ h1{font-size:18px;margin:0;font-weight:700}
   <div class="gbox">
     <div class="ghead"><h2 id="map-h">Mapa</h2><button id="map-x" type="button" data-i18n-title="close" data-i18n-aria="close" title="Zamknij" aria-label="Zamknij">×</button></div>
     <div class="msel">
-      <label><span data-i18n="map_a">Miejsce 1</span><select id="map-a"></select></label>
-      <label><span data-i18n="map_b">Miejsce 2</span><select id="map-b"></select></label>
+      <div class="mf"><label for="map-a" data-i18n="map_a">Miejsce 1</label><div class="mcombo"><input id="map-a" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="map-a-l" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="map_ph" placeholder="Wpisz nazwę…"><div class="mlist" id="map-a-l" role="listbox" hidden></div></div></div>
+      <div class="mf"><label for="map-b" data-i18n="map_b">Miejsce 2</label><div class="mcombo"><input id="map-b" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="map-b-l" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="map_ph" placeholder="Wpisz nazwę…"><div class="mlist" id="map-b-l" role="listbox" hidden></div></div></div>
     </div>
     <div id="map-res"></div>
     <div id="map-view"><div id="map-inner"><img id="map-img" alt="" draggable="false"><svg id="map-svg" viewBox="0 0 1800 2492"></svg></div>
@@ -451,6 +460,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=16"></script>
+<script type="module" src="auth.js?v=17"></script>
 </body>
 </html>

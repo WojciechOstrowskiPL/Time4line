@@ -880,12 +880,12 @@ I18N.on(() => {
   $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('extra-x').onclick = closeX; $('x-gen').onclick = openGen; $('gen-close').onclick = closeGen;
   ex.addEventListener('click', e => { if (e.target === ex) closeX(); });
   gen.addEventListener('click', e => { if (e.target === gen) closeGen(); });
-  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!mp.hidden) closeMap(); else if (!gen.hidden) closeGen(); else if (!ex.hidden) closeX(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!mp.hidden) { if (e.target && e.target.closest && e.target.closest('.mcombo') && !e.target.closest('.mcombo').querySelector('.mlist').hidden) return; closeMap(); } else if (!gen.hidden) closeGen(); else if (!ex.hidden) closeX(); });
   /* ---- mapy: wybór dwóch miejsc, linia prosta i odległość wg podziałki mapy ---- */
   const MAPS = [{ id: 'b6', code: 'B6', title: 'Podział Ziemi Obiecanej', src: 'maps/b6.jpg?v=2', w: 1800, h: 2492,
     kmPerPx: 0.1488,   // podziałka: 20 km ≈ 134 px na obrazie 1800×2492
     places: [["Dan (Lajisz)", 1271, 362], ["Sydon", 1093, 123], ["Tyr", 976, 344], ["Akko", 908, 609], ["Chacor", 1216, 541], ["Kinneret", 1197, 651], ["Megiddo", 969, 868], ["Bet-Szean", 1174, 929], ["Samaria (Szomron)", 975, 1099], ["Sychem", 1035, 1152], ["Ramot-Gilead", 1492, 945], ["Aszteroth", 1486, 714], ["Edrei", 1553, 852], ["Damaszek", 1692, 165], ["Joppe", 691, 1268], ["Aszdod", 633, 1493], ["Aszkelon", 559, 1566], ["Gaza", 507, 1687], ["Lachisz", 755, 1637], ["Beer-Szeba", 766, 1886], ["Hebron", 919, 1666], ["Betlejem", 978, 1533], ["Jerozolima", 1002, 1477], ["Betel", 1004, 1365], ["Gilgal", 1146, 1398], ["Szilo", 1036, 1267], ["En-Gedi", 1099, 1707], ["Rabba", 1448, 1347], ["Cheszbon", 1369, 1463], ["Dibon", 1349, 1687], ["Aroer", 1381, 1707], ["Kadesz-Barnea", 521, 2369]] }];
-  const mp = $('map'), mview = $('map-view'), minner = $('map-inner'), msvg = $('map-svg'), mselA = $('map-a'), mselB = $('map-b'), mres = $('map-res');
+  const mp = $('map'), mview = $('map-view'), minner = $('map-inner'), msvg = $('map-svg'), inA = $('map-a'), inB = $('map-b'), mres = $('map-res');
   const SVGNS = 'http://www.w3.org/2000/svg';
   let cur = null, V = { s: 1, x: 0, y: 0 }, minS = 0.5, selA = -1, selB = -1, moved = false;
   const svgEl = (n, at) => { const e = document.createElementNS(SVGNS, n); for (const k in at) e.setAttribute(k, at[k]); return e; };
@@ -929,20 +929,52 @@ I18N.on(() => {
   }
   function mapPick(i) {
     if (selA < 0 || (selA >= 0 && selB >= 0)) { selA = i; selB = -1; } else if (i !== selA) selB = i; else return;
-    mselA.value = selA; mselB.value = selB; mapRes(); mapDraw(); mapFocus();
+    syncIn(); mapRes(); mapDraw(); mapFocus();
   }
-  function mapFill(sel) {
-    sel.textContent = '';
-    const o0 = document.createElement('option'); o0.value = -1; o0.textContent = T('map_choose'); sel.append(o0);
-    cur.places.map((p, i) => [p[0], i]).sort((x, y) => x[0].localeCompare(y[0], 'pl')).forEach(([n, i]) => { const o = document.createElement('option'); o.value = i; o.textContent = n; sel.append(o); });
+  const syncIn = () => { inA.value = selA >= 0 ? cur.places[selA][0] : ''; inB.value = selB >= 0 ? cur.places[selB][0] : ''; };
+  function makeCombo(inp, which) {   // pole tekstowe z podpowiedziami (jak wyszukiwarka na osi)
+    const list = $(inp.id + '-l'); let opts = [], act = 0;
+    const close = () => { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
+    const cur_ = () => which === 'a' ? selA : selB;
+    const render = () => {
+      list.textContent = '';
+      if (!opts.length) { const n = document.createElement('div'); n.className = 'mno'; n.textContent = T('no_results'); list.append(n); }
+      opts.forEach((i, k) => { const o = document.createElement('div'); o.className = 'mo' + (k === act ? ' act' : ''); o.dataset.i = i; o.setAttribute('role', 'option'); o.textContent = cur.places[i][0]; list.append(o); });
+      list.hidden = false; inp.setAttribute('aria-expanded', 'true');
+      const ac = list.querySelector('.act'); if (ac) ac.scrollIntoView({ block: 'nearest' });
+    };
+    const filter = (all) => {
+      const q = all ? '' : norm(inp.value).trim(), toks = q.split(/\s+/).filter(Boolean);
+      opts = cur.places.map((p, i) => ({ i, n: norm(p[0]) })).filter(x => toks.every(t => x.n.includes(t)))
+        .sort((x, y) => (y.n.startsWith(q) - x.n.startsWith(q)) || x.n.localeCompare(y.n, 'pl')).map(x => x.i);
+      act = 0; render();
+    };
+    const choose = (i) => { if (which === 'a') selA = i; else selB = i; syncIn(); close(); mapRes(); mapDraw(); mapFocus(); };
+    const settle = () => {   // po wyjściu z pola: dokładna nazwa zostaje wybrana, reszta wraca do poprzedniego wyboru
+      const q = norm(inp.value).trim();
+      if (!q) { if (cur_() >= 0) { if (which === 'a') selA = -1; else selB = -1; mapRes(); mapDraw(); } syncIn(); return; }
+      const ex = cur.places.findIndex(p => norm(p[0]) === q);
+      if (ex >= 0 && ex !== cur_()) choose(ex); else syncIn();
+    };
+    inp.addEventListener('focus', () => { inp.select(); filter(true); });
+    inp.addEventListener('input', () => filter(false));
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); if (list.hidden) { filter(!inp.value.trim()); return; } if (!opts.length) return;
+        act = (act + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length; render();
+      } else if (e.key === 'Enter') { e.preventDefault(); if (!list.hidden && opts.length) choose(opts[act]); else settle(); }
+      else if (e.key === 'Escape') { if (!list.hidden) { e.stopPropagation(); close(); syncIn(); } }
+    });
+    list.addEventListener('pointerdown', e => { e.preventDefault(); });   // nie zabieraj fokusu polu
+    list.addEventListener('click', e => { const o = e.target.closest('.mo'); if (o) choose(+o.dataset.i); });
+    inp.addEventListener('blur', () => { close(); settle(); });
   }
-  const mapChanged = () => { selA = +mselA.value; selB = +mselB.value; mapRes(); mapDraw(); mapFocus(); };
-  mselA.addEventListener('change', mapChanged); mselB.addEventListener('change', mapChanged);
+  makeCombo(inA, 'a'); makeCombo(inB, 'b');
   const openMap = (m) => {
     cur = m; selA = selB = -1; $('map-h').textContent = m.code + ' · ' + m.title;
     const img = $('map-img'); if (!img.getAttribute('src')) img.src = m.src;
-    mapFill(mselA); mapFill(mselB); mapRes();
-    ex.hidden = true; mp.hidden = false; requestAnimationFrame(mapFit); $('map-a').focus();
+    syncIn(); mapRes();
+    ex.hidden = true; mp.hidden = false; requestAnimationFrame(mapFit);
   };
   const closeMap = () => { mp.hidden = true; xTab('maps'); ex.hidden = false; };
   $('map-x').onclick = closeMap; mp.addEventListener('click', e => { if (e.target === mp) closeMap(); });
