@@ -214,6 +214,9 @@ h1{font-size:18px;margin:0;font-weight:700}
 #settings h1{padding-right:40px}
 .tabs{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
 .tabs button{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.tabs button{white-space:nowrap}
+#extra .tabs{flex-wrap:nowrap;gap:4px}
+#extra .tabs button{padding:6px 9px;font-size:13px;min-width:0}
 .tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--grid);font-size:14px}
 .row .em{word-break:break-all}.row small{color:var(--muted);display:block}
@@ -448,6 +451,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=13"></script>
+<script type="module" src="auth.js?v=14"></script>
 </body>
 </html>
