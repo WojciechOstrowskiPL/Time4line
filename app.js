@@ -907,7 +907,7 @@ I18N.on(() => {
   MAPS.forEach(m => { m.by = new Map(m.places.map((p, i) => [p[0], i])); m.places.forEach(p => { if (!ALL.has(p[0])) ALL.set(p[0], []); ALL.get(p[0]).push(m); }); });
   const mp = $('map'), mview = $('map-view'), minner = $('map-inner'), msvg = $('map-svg'), inA = $('map-a'), inB = $('map-b'), mres = $('map-res');
   const SVGNS = 'http://www.w3.org/2000/svg';
-  let cur = null, V = { s: 1, x: 0, y: 0 }, minS = 0.5, selA = -1, selB = -1, nameA = null, nameB = null, onlyHere = true, moved = false;
+  let cur = null, V = { s: 1, x: 0, y: 0 }, minS = 0.5, selA = -1, selB = -1, nameA = null, nameB = null, onlyHere = false, moved = false;
   const svgEl = (n, at) => { const e = document.createElementNS(SVGNS, n); for (const k in at) e.setAttribute(k, at[k]); return e; };
   // odległość: punkt–punkt, punkt–akwen (do najbliższego miejsca na brzegu/linii rzeki) lub akwen–akwen
   const segsOf = (w) => w.s || (w.s = w.p.flatMap(pl => { const o = []; for (let i = 0; i < pl.length - 1; i++) o.push([pl[i][0], pl[i][1], pl[i + 1][0], pl[i + 1][1]]); if (w.t === 'a' && pl.length > 2) o.push([pl[pl.length - 1][0], pl[pl.length - 1][1], pl[0][0], pl[0][1]]); return o; }));
