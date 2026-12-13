@@ -895,8 +895,8 @@ I18N.on(() => {
     if (selA < 0 || selB < 0) { mres.textContent = T('map_pick'); return; }
     const a = cur.places[selA], b = cur.places[selB], km = mapDist();
     const bold = (t) => { const e = document.createElement('b'); e.textContent = t; return e; };
-    const dd = km / 32, lo = Math.floor(dd), hi = Math.ceil(dd), g = document.createElement('small');
-    g.textContent = lo === hi ? T('map_days_eq').replace('{n}', lo) : lo === 0 ? T('map_days_lt') : T('map_days').replace('{a}', lo).replace('{b}', hi);
+    const dd = km / 32, fl = Math.floor(dd), n = dd - fl <= 0.1 + 1e-9 ? fl : fl + 1, g = document.createElement('small');   // reszta do 0,1 dnia zaokrąglana w dół
+    g.textContent = n === 0 ? T('map_days_lt') : T(n === 1 ? 'map_days_1' : 'map_days').replace('{n}', n);
     mres.append(bold(a[0] + ' — ' + b[0]), ': ok. ', bold(Math.round(km) + ' km'), ' ' + T('map_dist'), g);
   }
   function mapDraw() {
