@@ -1,1 +1,9 @@
-{"zloto":{"pln_g":495.53,"data":"2026-12-14","zrodlo":"NBP"},"srebro":null,"miedz":null}
+{
+  "zloto": {
+    "pln_g": 495.53,
+    "data": "2026-12-14",
+    "zrodlo": "NBP"
+  },
+  "srebro": null,
+  "miedz": null
+}
