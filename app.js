@@ -869,7 +869,7 @@ I18N.on(() => {
   const ex = $('extra'), gen = $('gen'), fr = $('gen-frame');
   const isDark = () => { const d = document.documentElement.dataset.theme; return d ? d === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
   const syncGen = () => { try { fr.contentDocument.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; } catch (e) {} };
-  const xTab = name => { ex.querySelectorAll('[data-xtab]').forEach(b => b.setAttribute('aria-selected', b.dataset.xtab === name)); $('x-topics').hidden = name !== 'topics'; $('x-routes').hidden = name !== 'routes'; $('x-maps').hidden = name !== 'maps'; };
+  const xTab = name => { ex.querySelectorAll('[data-xtab]').forEach(b => b.setAttribute('aria-selected', b.dataset.xtab === name)); $('x-topics').hidden = name !== 'topics'; $('x-routes').hidden = name !== 'routes'; $('x-maps').hidden = name !== 'maps'; $('x-misc').hidden = name !== 'misc'; };
   ex.querySelectorAll('[data-xtab]').forEach(b => b.addEventListener('click', () => xTab(b.dataset.xtab)));
   const openX = () => { ex.hidden = false; (ex.querySelector('.xlist:not([hidden]) button') || $('extra-close')).focus(); };
   const closeX = () => { ex.hidden = true; $('extraBtn').focus(); };
@@ -1092,6 +1092,35 @@ I18N.on(() => {
     const d = document.createElement('span'), t1 = document.createElement('b'), sm = document.createElement('small');
     t1.textContent = m.code + ' · ' + m.title; sm.textContent = m.places.length + ' ' + T('map_places'); d.append(t1, sm); b.append(d);
     b.onclick = () => openMap(m); $('x-maps').append(b);
+  });
+
+  // ---- grafiki z dodatku B: Miary, pieniądze i czas ----
+  const PICS = [['B14-A', 'Handel', 'maps/b14a.jpg?v=1', 1800, 1300], ['B14-B', 'Pieniądze i wagi', 'maps/b14b.jpg?v=1', 1800, 1300], ['B15', 'Kalendarz hebrajski', 'maps/b15.jpg?v=1', 1200, 1733]];
+  const pc = $('pic'), pv = $('pic-view'), pin = $('pic-inner'), pim = $('pic-img'); let PV = { s: 1, x: 0, y: 0 }, pmin = 0.2, pcur = null;
+  const pApply = () => { pin.style.transform = 'translate(' + PV.x + 'px,' + PV.y + 'px) scale(' + PV.s + ')'; };
+  const pFit = () => { if (!pcur) return; const W = pv.clientWidth, H = pv.clientHeight; PV.s = pmin = Math.min(W / pcur[3], H / pcur[4]); PV.x = (W - pcur[3] * PV.s) / 2; PV.y = (H - pcur[4] * PV.s) / 2; pApply(); };
+  const pZoom = (s, cx, cy) => { s = Math.max(pmin, Math.min(5, s)); PV.x = cx - (cx - PV.x) * s / PV.s; PV.y = cy - (cy - PV.y) * s / PV.s; PV.s = s; pApply(); };
+  const openPic = p => { pcur = p; $('pic-h').textContent = p[0] + ' · ' + p[1]; pim.style.width = p[3] + 'px'; pim.style.height = p[4] + 'px'; pim.src = p[2]; ex.hidden = true; pc.hidden = false; requestAnimationFrame(pFit); };
+  const closePic = () => { pc.hidden = true; xTab('misc'); ex.hidden = false; };
+  $('pic-x').onclick = closePic; pc.addEventListener('click', e => { if (e.target === pc) closePic(); });
+  $('pic-zi').onclick = () => pZoom(PV.s * 1.4, pv.clientWidth / 2, pv.clientHeight / 2);
+  $('pic-zo').onclick = () => pZoom(PV.s / 1.4, pv.clientWidth / 2, pv.clientHeight / 2);
+  $('pic-fit').onclick = pFit; window.addEventListener('resize', () => { if (!pc.hidden) pFit(); });
+  pv.addEventListener('wheel', e => { e.preventDefault(); const r = pv.getBoundingClientRect(); pZoom(PV.s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  const pp = new Map(); let pd = null, pn = null;
+  pv.addEventListener('pointerdown', e => { pp.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pp.size === 1) pd = { x: e.clientX, y: e.clientY, vx: PV.x, vy: PV.y }; else if (pp.size === 2) { const [a, b] = [...pp.values()]; pn = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: PV.s }; } });
+  pv.addEventListener('pointermove', e => {
+    if (!pp.has(e.pointerId)) return; pp.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pp.size === 2 && pn) { const [a, b] = [...pp.values()], r = pv.getBoundingClientRect(); pZoom(pn.s * Math.hypot(a.x - b.x, a.y - b.y) / pn.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); }
+    else if (pp.size === 1 && pd) { PV.x = pd.vx + e.clientX - pd.x; PV.y = pd.vy + e.clientY - pd.y; pApply(); }
+  });
+  const ppUp = e => { pp.delete(e.pointerId); pn = null; if (pp.size === 1) { const p = [...pp.values()][0]; pd = { x: p.x, y: p.y, vx: PV.x, vy: PV.y }; } else pd = null; };
+  pv.addEventListener('pointerup', ppUp); pv.addEventListener('pointercancel', ppUp);
+  PICS.forEach(p => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'xitem';
+    const d = document.createElement('span'), t1 = document.createElement('b'), sm = document.createElement('small');
+    t1.textContent = p[0] + ' · ' + p[1]; sm.textContent = T('x_pic_s'); d.append(t1, sm); b.append(d);
+    b.onclick = () => openPic(p); $('x-misc').append(b);
   });
 
 }
