@@ -907,7 +907,8 @@ I18N.on(() => {
   MAPS.forEach(m => { m.by = new Map(m.places.map((p, i) => [p[0], i])); m.places.forEach(p => { if (!ALL.has(p[0])) ALL.set(p[0], []); ALL.get(p[0]).push(m); }); });
   const mp = $('map'), mview = $('map-view'), minner = $('map-inner'), msvg = $('map-svg'), inA = $('map-a'), inB = $('map-b'), mres = $('map-res');
   const SVGNS = 'http://www.w3.org/2000/svg';
-  let cur = null, V = { s: 1, x: 0, y: 0 }, minS = 0.5, selA = -1, selB = -1, nameA = null, nameB = null, onlyHere = false, moved = false;
+  let cur = null, V = { s: 1, x: 0, y: 0 }, minS = 0.5, selA = -1, selB = -1, nameA = null, nameB = null, onlyHere = false, moved = false, routeOn = false, route = [];
+  const inR = $('map-r');
   const svgEl = (n, at) => { const e = document.createElementNS(SVGNS, n); for (const k in at) e.setAttribute(k, at[k]); return e; };
   // odległość: punkt–punkt, punkt–akwen (do najbliższego miejsca na brzegu/linii rzeki) lub akwen–akwen
   const segsOf = (w) => w.s || (w.s = w.p.flatMap(pl => { const o = []; for (let i = 0; i < pl.length - 1; i++) o.push([pl[i][0], pl[i][1], pl[i + 1][0], pl[i + 1][1]]); if (w.t === 'a' && pl.length > 2) o.push([pl[pl.length - 1][0], pl[pl.length - 1][1], pl[0][0], pl[0][1]]); return o; }));
@@ -922,8 +923,42 @@ I18N.on(() => {
     return best;
   };
   const mapDist = () => mapPair().d * cur.kmPerPx;
+  const daysOf = km => { const dd = km / 32, fl = Math.floor(dd); return dd - fl <= 0.1 + 1e-9 ? fl : fl + 1; };   // ta sama reguła co przy dwóch miejscach
+  const dTxt = km => { const n = daysOf(km); return n === 0 ? T('route_d0') : T('route_d').replace('{n}', n); };
+  const isPt = n => cur.by.has(n) && cur.places[cur.by.get(n)][3] !== 'w';
+  const rPt = n => cur.places[cur.by.get(n)];
+  const segKm = (n1, n2) => { const a = rPt(n1), b = rPt(n2); return Math.hypot(a[1] - b[1], a[2] - b[2]) * cur.kmPerPx; };
+  function routeAdd(n, reveal) {
+    if (!isPt(n) || route[route.length - 1] === n) return;
+    route.push(n); mapRes(); mapDraw();
+    const l = mres.querySelector('.rt-body'); if (l) mres.scrollTop = mres.scrollHeight;
+    if (reveal) { const p = rPt(n), W = mview.clientWidth, H = mview.clientHeight, sx = p[1] * V.s + V.x, sy = p[2] * V.s + V.y; if (sx < 30 || sx > W - 30 || sy < 30 || sy > H - 30) { V.x += W / 2 - sx; V.y += H / 2 - sy; mapApply(); } }
+  }
+  function routeRes() {
+    const mk = (t, aria, fn, dis) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', aria); b.title = aria; b.disabled = !!dis; b.onclick = fn; return b; };
+    const sum = document.createElement('div'); sum.className = 'rt-sum';
+    let tot = 0; for (let i = 1; i < route.length; i++) tot += segKm(route[i - 1], route[i]);
+    if (route.length >= 2) { const b = document.createElement('b'); b.textContent = T('route_tot') + ': ' + Math.round(tot) + ' km'; const sm = document.createElement('small'); sm.textContent = dTxt(tot) + ' ' + T('route_walk') + ' · ' + T('route_note'); sum.append(b, sm); }
+    else sum.textContent = T('route_empty');
+    mres.append(sum);
+    const body = document.createElement('div'); body.className = 'rt-body';
+    route.forEach((n, i) => {
+      const r = document.createElement('div'); r.className = 'rr';
+      const nn = document.createElement('span'); nn.className = 'rn'; nn.textContent = i + 1;
+      const nm = document.createElement('span'); nm.className = 'rname'; nm.textContent = n;
+      const kk = document.createElement('span'); kk.className = 'rk'; if (i) { const km = segKm(route[i - 1], n); kk.textContent = '↓ ' + Math.round(km) + ' km · ' + dTxt(km); }
+      r.append(nn, nm, kk,
+        mk('↑', T('route_up'), () => { [route[i - 1], route[i]] = [route[i], route[i - 1]]; mapRes(); mapDraw(); }, i === 0),
+        mk('↓', T('route_down'), () => { [route[i + 1], route[i]] = [route[i], route[i + 1]]; mapRes(); mapDraw(); }, i === route.length - 1),
+        mk('×', T('route_rm'), () => { route.splice(i, 1); mapRes(); mapDraw(); }));
+      body.append(r);
+    });
+    mres.append(body);
+    if (route.length) { const c = document.createElement('button'); c.type = 'button'; c.className = 'rt-clear'; c.textContent = T('route_clear'); c.onclick = () => { route = []; mapRes(); mapDraw(); }; mres.append(c); }
+  }
   function mapRes() {
-    mres.textContent = '';
+    mres.textContent = ''; mres.classList.toggle('rt', routeOn);
+    if (routeOn) { routeRes(); return; }
     if (!nameA && !nameB) { mres.textContent = T('map_pick'); return; }
     const bold = (t) => { const e = document.createElement('b'); e.textContent = t; return e; };
     if (selA >= 0 && selB >= 0) {
@@ -958,7 +993,12 @@ I18N.on(() => {
   }
   function mapDraw() {
     if (!cur) return; msvg.textContent = '';
-    const k = 1 / V.s, hasLine = selA >= 0 && selB >= 0;
+    const k = 1 / V.s, hasLine = !routeOn && selA >= 0 && selB >= 0, rset = new Set(routeOn ? route : []);
+    if (routeOn && route.length >= 2) {
+      const pts = route.map(rPt);
+      msvg.append(svgEl('polyline', { points: pts.map(q => q[1] + ',' + q[2]).join(' '), fill: 'none', stroke: '#c62828', 'stroke-width': 2 * k, 'stroke-dasharray': (5 * k) + ' ' + (3 * k), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none' }));
+      for (let i = 1; i < pts.length; i++) { const l = svgEl('text', { x: (pts[i - 1][1] + pts[i][1]) / 2, y: (pts[i - 1][2] + pts[i][2]) / 2 - 5 * k, 'text-anchor': 'middle', 'font-size': 10 * k, 'font-weight': 700, fill: '#c62828', stroke: '#fff', 'stroke-width': 3 * k, 'paint-order': 'stroke', 'pointer-events': 'none' }); l.textContent = Math.round(segKm(route[i - 1], route[i])) + ' km'; msvg.append(l); }
+    }
     if (hasLine) {
       const P = mapPair(), a = [0, P.A[0], P.A[1]], b = [0, P.B[0], P.B[1]];
       msvg.append(svgEl('line', { x1: a[1], y1: a[2], x2: b[1], y2: b[2], stroke: '#c62828', 'stroke-width': 2 * k, 'stroke-dasharray': (5 * k) + ' ' + (3 * k), 'stroke-linecap': 'round' }));
@@ -968,7 +1008,7 @@ I18N.on(() => {
     }
     cur.places.forEach((p, i) => {   // akweny: wyróżnienie wybranych i niewidoczne pole do klikania
       if (p[3] !== 'w') return;
-      const w = cur.waters[p[4]], sel = i === selA || i === selB;
+      const w = cur.waters[p[4]], sel = !routeOn && (i === selA || i === selB);
       w.p.forEach(pl => {
         const pts = pl.map(q => q[0] + ',' + q[1]).join(' ');
         const sh = w.t === 'a' ? svgEl('polygon', { points: pts }) : svgEl('polyline', { points: pts, fill: 'none', 'stroke-linejoin': 'round' });
@@ -979,7 +1019,7 @@ I18N.on(() => {
     });
     cur.places.forEach((p, i) => {
       if (p[3] === 'w') return;
-      const sel = i === selA || i === selB;
+      const sel = routeOn ? rset.has(p[0]) : (i === selA || i === selB);
       const rr = (sel ? 4.5 : 2.8) * k, fillc = sel ? '#c62828' : 'rgba(30,90,160,.7)';
       if (p[3] === 'g') msvg.append(svgEl('polygon', { points: (p[1]) + ',' + (p[2] - rr * 1.3) + ' ' + (p[1] - rr * 1.2) + ',' + (p[2] + rr * .8) + ' ' + (p[1] + rr * 1.2) + ',' + (p[2] + rr * .8), fill: fillc, stroke: '#fff', 'stroke-width': 1 * k, 'pointer-events': 'none' }));   // góry i wzgórza: trójkąt
       else msvg.append(svgEl('circle', { cx: p[1], cy: p[2], r: (sel ? 4.5 : 2.4) * k, fill: fillc, stroke: '#fff', 'stroke-width': 1 * k, 'pointer-events': 'none' }));
@@ -988,19 +1028,20 @@ I18N.on(() => {
       hit.addEventListener('click', () => { if (!moved) mapPick(i); });
       msvg.append(hit);
     });
+    if (routeOn) { const cnt = {}; route.forEach((n, i) => { const p = rPt(n), c = cnt[n] = (cnt[n] || 0) + 1, x = p[1] - (c - 1) * 9 * k, y = p[2] - 9 * k; msvg.append(svgEl('circle', { cx: x, cy: y, r: 7.5 * k, fill: '#c62828', stroke: '#fff', 'stroke-width': 1.2 * k, 'pointer-events': 'none' })); const t = svgEl('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 9.5 * k, 'font-weight': 700, fill: '#fff', 'pointer-events': 'none' }); t.textContent = i + 1; msvg.append(t); }); }
   }
   function mapApply() { minner.style.transform = 'translate(' + V.x + 'px,' + V.y + 'px) scale(' + V.s + ')'; mapDraw(); }
   function mapFit() { const W = mview.clientWidth, H = mview.clientHeight, v = cur.view || [0, 0, cur.w, cur.h], bw = v[2] - v[0], bh = v[3] - v[1]; minS = Math.min(W / cur.w, H / cur.h); V.s = Math.min(W / bw, H / bh); V.x = (W - bw * V.s) / 2 - v[0] * V.s; V.y = (H - bh * V.s) / 2 - v[1] * V.s; mapApply(); }
   function mapZoomTo(ns, cx, cy) { ns = Math.min(10, Math.max(minS * 0.8, ns)); V.x = cx - (cx - V.x) * ns / V.s; V.y = cy - (cy - V.y) * ns / V.s; V.s = ns; mapApply(); }
   function mapFocus() {   // po wyborze dwóch miejsc kadrujemy je na ekranie
-    if (selA < 0 || selB < 0) return;
+    if (routeOn || selA < 0 || selB < 0) return;
     const P = mapPair(), a = [0, P.A[0], P.A[1]], b = [0, P.B[0], P.B[1]], W = mview.clientWidth, H = mview.clientHeight, pad = 90;
     const bw = Math.abs(a[1] - b[1]) + 1, bh = Math.abs(a[2] - b[2]) + 1;
     V.s = Math.min(3.5, Math.max(minS * 0.8, Math.min((W - pad) / bw, (H - pad) / bh)));
     V.x = W / 2 - (a[1] + b[1]) / 2 * V.s; V.y = H / 2 - (a[2] + b[2]) / 2 * V.s; mapApply();
   }
   const resolve = () => { selA = nameA && cur.by.has(nameA) ? cur.by.get(nameA) : -1; selB = nameB && cur.by.has(nameB) ? cur.by.get(nameB) : -1; };
-  const syncIn = () => { inA.value = nameA || ''; inB.value = nameB || ''; };
+  const syncIn = () => { inA.value = nameA || ''; inB.value = nameB || ''; inR.value = ''; };
   const mapSetup = () => {   // obraz i warstwa SVG dopasowane do wybranej mapy
     const img = $('map-img'); if (!img.onerror) img.onerror = () => { if (!img.dataset.retry) { img.dataset.retry = '1'; setTimeout(() => { img.src = cur.src + '&r=' + Date.now(); }, 800); } }; if (img.getAttribute('src') !== cur.src) { img.dataset.retry = ''; img.src = cur.src; }
     [img, msvg].forEach(el => { el.style.width = cur.w + 'px'; el.style.height = cur.h + 'px'; }); msvg.setAttribute('viewBox', '0 0 ' + cur.w + ' ' + cur.h);
@@ -1009,35 +1050,37 @@ I18N.on(() => {
   const refresh = () => { resolve(); syncIn(); mapRes(); mapDraw(); mapFocus(); };
   function mapPick(i) {
     const n = cur.places[i][0];
+    if (routeOn) { routeAdd(n); return; }
     if (!nameA || (nameA && nameB)) { nameA = n; nameB = null; } else if (n !== nameA) nameB = n; else return;
     refresh();
   }
-  function switchMap(m) { cur = m; mapSetup(); resolve(); syncIn(); mapRes(); requestAnimationFrame(() => { mapFit(); mapFocus(); }); }
+  function switchMap(m) { cur = m; mapSetup(); resolve(); syncIn(); routeKeep(); mapRes(); requestAnimationFrame(() => { mapFit(); mapFocus(); }); }
   function makeCombo(inp, which) {   // pole tekstowe z podpowiedziami (jak wyszukiwarka na osi)
     const list = $(inp.id + '-l'); let opts = [], act = 0;
     const close = () => { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
-    const mine = () => which === 'a' ? nameA : nameB;
+    const mine = () => which === 'a' ? nameA : which === 'b' ? nameB : null;
     const render = () => {
       list.textContent = '';
       if (!opts.length) { const n = document.createElement('div'); n.className = 'mno'; n.textContent = T('no_results'); list.append(n); }
       opts.forEach((n, k) => {
         const o = document.createElement('div'); o.className = 'mo' + (k === act ? ' act' : '') + (cur.by.has(n) ? '' : ' off'); o.dataset.n = n; o.setAttribute('role', 'option'); o.textContent = n;
-        if (!onlyHere) { const t = document.createElement('span'); t.className = 'mt'; t.textContent = ALL.get(n).map(m => m.code + (m.view ? '+' : '')).filter((v, i, ar) => ar.indexOf(v) === i).join(' · '); o.append(t); }
+        if (!onlyHere && which !== 'r') { const t = document.createElement('span'); t.className = 'mt'; t.textContent = ALL.get(n).map(m => m.code + (m.view ? '+' : '')).filter((v, i, ar) => ar.indexOf(v) === i).join(' · '); o.append(t); }
         list.append(o);
       });
       list.hidden = false; inp.setAttribute('aria-expanded', 'true');
       const ac = list.querySelector('.act'); if (ac) ac.scrollIntoView({ block: 'nearest' });
     };
-    const pool = () => onlyHere ? cur.places.map(p => p[0]) : [...ALL.keys()];
+    const pool = () => which === 'r' ? cur.places.filter(p => p[3] !== 'w').map(p => p[0]) : onlyHere ? cur.places.map(p => p[0]) : [...ALL.keys()];
     const filter = (all) => {
       const q = all ? '' : norm(inp.value).trim(), toks = q.split(/\s+/).filter(Boolean);
       opts = pool().map(n => ({ n, k: norm(n) })).filter(x => toks.every(t => x.k.includes(t)))
         .sort((x, y) => (y.k.startsWith(q) - x.k.startsWith(q)) || ((cur.by.has(y.n)) - (cur.by.has(x.n))) || x.k.localeCompare(y.k, 'pl')).map(x => x.n);
       act = 0; render();
     };
-    const choose = (n) => { if (which === 'a') nameA = n; else nameB = n; close(); refresh(); };
+    const choose = (n) => { if (which === 'r') { close(); inp.value = ''; routeAdd(n, true); return; } if (which === 'a') nameA = n; else nameB = n; close(); refresh(); };
     const settle = () => {   // po wyjściu z pola: dokładna nazwa zostaje wybrana, reszta wraca do poprzedniego wyboru
       const q = norm(inp.value).trim();
+      if (which === 'r') { const ex = q && pool().find(n => norm(n) === q); if (ex) choose(ex); else inp.value = ''; return; }
       if (!q) { if (mine()) { if (which === 'a') nameA = null; else nameB = null; refresh(); } syncIn(); return; }
       const ex = pool().find(n => norm(n) === q);
       if (ex && ex !== mine()) choose(ex); else syncIn();
@@ -1055,13 +1098,20 @@ I18N.on(() => {
     list.addEventListener('click', e => { const o = e.target.closest('.mo'); if (o) choose(o.dataset.n); });
     inp.addEventListener('blur', () => { close(); settle(); });
   }
-  makeCombo(inA, 'a'); makeCombo(inB, 'b');
+  makeCombo(inA, 'a'); makeCombo(inB, 'b'); makeCombo(inR, 'r');
   $('map-only').addEventListener('change', e => { onlyHere = e.target.checked; });
+  const routeUi = () => { $('mf-a').hidden = $('mf-b').hidden = routeOn; $('mf-r').hidden = !routeOn; $('mchk-only').hidden = routeOn; $('map-route').checked = routeOn; };
+  $('map-route').addEventListener('change', e => {
+    routeOn = e.target.checked;
+    if (routeOn && !route.length) [nameA, nameB].forEach(n => { if (n && isPt(n)) route.push(n); });
+    routeUi(); mapRes(); mapDraw(); if (!routeOn) { resolve(); syncIn(); mapRes(); mapFocus(); }
+  });
+  const routeKeep = () => { const before = route.length; route = route.filter(isPt); return before - route.length; };
   const openMap = (m) => {   // wybór (nazwy) zostaje zachowany między mapami
-    cur = m; mapSetup(); resolve(); syncIn(); mapRes();
+    cur = m; mapSetup(); resolve(); syncIn(); const dropped = routeKeep(); mapRes(); if (dropped) { const s = document.createElement('small'); s.textContent = T('route_drop').replace('{n}', dropped); mres.prepend(s); }
     ex.hidden = true; mp.hidden = false; requestAnimationFrame(() => { mapFit(); mapFocus(); });
   };
-  const closeMap = () => { nameA = nameB = null; selA = selB = -1; syncIn(); mp.hidden = true; xTab('maps'); ex.hidden = false; };
+  const closeMap = () => { nameA = nameB = null; selA = selB = -1; route = []; routeOn = false; routeUi(); syncIn(); mp.hidden = true; xTab('maps'); ex.hidden = false; };
   $('map-x').onclick = closeMap; mp.addEventListener('click', e => { if (e.target === mp) closeMap(); });
   $('map-zi').onclick = () => mapZoomTo(V.s * 1.4, mview.clientWidth / 2, mview.clientHeight / 2);
   $('map-zo').onclick = () => mapZoomTo(V.s / 1.4, mview.clientWidth / 2, mview.clientHeight / 2);

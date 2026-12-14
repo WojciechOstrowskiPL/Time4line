@@ -176,6 +176,8 @@ h1{font-size:18px;margin:0;font-weight:700}
 #map .ghead #map-x{width:32px;height:32px;padding:0;border:0;border-radius:8px;background:#c62828;color:#fff;font:600 20px/1 var(--font);display:flex;align-items:center;justify-content:center}
 #map .ghead #map-x:hover,#map .ghead #map-x:focus-visible{background:#a31f1f}
 #map .msel{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px 0}
+#map .msel .mf[hidden]{display:none}
+#map .msel #mf-r{grid-column:1/-1}
 #map .msel .mf{display:flex;flex-direction:column;gap:3px;min-width:0}
 #map .msel .mf>label{font-size:12px;color:var(--muted)}
 #map .mcombo{position:relative;min-width:0}
@@ -187,6 +189,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 #map .mlist .mo.act,#map .mlist .mo:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 #map .mlist .mno{padding:7px 8px;font-size:13px;color:var(--muted)}
 #map .msel{overflow:visible}
+#map .mchk[hidden]{display:none}
 #map .mchk{flex:none;display:flex;gap:8px;align-items:center;padding:8px 14px 0;font-size:13px;cursor:pointer}
 #map .mchk input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
 #map #map-res .msug{display:inline-block;margin:6px 6px 0 0;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
@@ -194,6 +197,16 @@ h1{font-size:18px;margin:0;font-weight:700}
 #map .mlist .mo.off{opacity:.65}
 #map #map-res{flex:none;padding:8px 14px 6px;font-size:14px;min-height:20px}
 #map #map-res b{color:var(--accent)}
+#map #map-res.rt{max-height:30vh;overflow:auto}
+#map .rt-sum{position:sticky;top:-8px;background:var(--surface);padding:4px 0 6px;z-index:1}
+#map .rr{display:flex;align-items:center;gap:6px;padding:3px 0;border-top:1px solid var(--line);font-size:13.5px}
+#map .rr .rn{flex:none;width:20px;height:20px;border-radius:50%;background:#c62828;color:#fff;font:700 11px/20px var(--font);text-align:center}
+#map .rr .rname{flex:1;min-width:0;overflow-wrap:anywhere}
+#map .rr .rk{flex:none;color:var(--muted);font-size:11.5px}
+#map .rr button,#map .rt-clear{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:6px;font:inherit;font-size:13px;line-height:1;padding:5px 8px;cursor:pointer}
+#map .rr button:disabled{opacity:.35;cursor:default}
+#map .rt-clear{margin-top:6px}
+@media (max-width:640px){#map #map-res.rt{max-height:26dvh}}
 #map #map-res small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
 #map #map-view{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:var(--bg);border-top:1px solid var(--line);touch-action:none;cursor:grab}
 #map #map-view:active{cursor:grabbing}
@@ -330,7 +343,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 .btnrow .send{background:var(--accent);border-color:var(--accent);color:#fff}
 .btnrow button:disabled{opacity:.6;cursor:default}
 </style>
-<script src="i18n.js?v=23"></script>
+<script src="i18n.js?v=24"></script>
 </head>
 <body>
 <div id="app" hidden>
@@ -421,10 +434,12 @@ h1{font-size:18px;margin:0;font-weight:700}
   <div class="gbox">
     <div class="ghead"><h2 id="map-h">Mapa</h2><button id="map-x" type="button" data-i18n-title="close" data-i18n-aria="close" title="Zamknij" aria-label="Zamknij">×</button></div>
     <div class="msel">
-      <div class="mf"><label for="map-a" data-i18n="map_a">Miejsce 1</label><div class="mcombo"><input id="map-a" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="map-a-l" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="map_ph" placeholder="Wpisz nazwę…"><div class="mlist" id="map-a-l" role="listbox" hidden></div></div></div>
-      <div class="mf"><label for="map-b" data-i18n="map_b">Miejsce 2</label><div class="mcombo"><input id="map-b" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="map-b-l" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="map_ph" placeholder="Wpisz nazwę…"><div class="mlist" id="map-b-l" role="listbox" hidden></div></div></div>
+      <div class="mf" id="mf-a"><label for="map-a" data-i18n="map_a">Miejsce 1</label><div class="mcombo"><input id="map-a" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="map-a-l" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="map_ph" placeholder="Wpisz nazwę…"><div class="mlist" id="map-a-l" role="listbox" hidden></div></div></div>
+      <div class="mf" id="mf-b"><label for="map-b" data-i18n="map_b">Miejsce 2</label><div class="mcombo"><input id="map-b" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="map-b-l" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="map_ph" placeholder="Wpisz nazwę…"><div class="mlist" id="map-b-l" role="listbox" hidden></div></div></div>
+      <div class="mf" id="mf-r" hidden><label for="map-r" data-i18n="route_add">Dodaj punkt trasy</label><div class="mcombo"><input id="map-r" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="map-r-l" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="map_ph" placeholder="Wpisz nazwę…"><div class="mlist" id="map-r-l" role="listbox" hidden></div></div></div>
     </div>
-    <label class="mchk"><input type="checkbox" id="map-only"><span data-i18n="map_only">Szukaj tylko na tej mapie</span></label>
+    <label class="mchk" id="mchk-only"><input type="checkbox" id="map-only"><span data-i18n="map_only">Szukaj tylko na tej mapie</span></label>
+    <label class="mchk"><input type="checkbox" id="map-route"><span data-i18n="route_on">Tryb trasy (wiele punktów)</span></label>
     <div id="map-res"></div>
     <div id="map-view"><div id="map-inner"><img id="map-img" alt="" draggable="false"><svg id="map-svg" viewBox="0 0 1800 2492"></svg></div>
       <div class="mapctl"><button id="map-zi" type="button" aria-label="+">+</button><button id="map-zo" type="button" aria-label="−">−</button><button id="map-fit" type="button" aria-label="⟲">⟲</button></div></div>
@@ -521,6 +536,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=39"></script>
+<script type="module" src="auth.js?v=40"></script>
 </body>
 </html>
