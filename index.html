@@ -243,8 +243,8 @@ h1{font-size:18px;margin:0;font-weight:700}
 #pic .pcf input:focus,#pic .pcf select:focus{outline:none;border-color:var(--accent)}
 #pic #pic-res{grid-column:1/-1;font-size:14px;min-height:20px;padding:2px 2px 10px}
 #pic #pic-res b{color:var(--accent)}
-#extra .tabs{flex-wrap:wrap;gap:4px}
-#extra .tabs button{padding:6px 9px;font-size:13px;min-width:0}
+#extra .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#extra .tabs button{padding:6px 9px;font-size:13px;min-width:0;white-space:normal;line-height:1.2}
 .tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--grid);font-size:14px}
 .row .em{word-break:break-all}.row small{color:var(--muted);display:block}
@@ -494,6 +494,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=34"></script>
+<script type="module" src="auth.js?v=35"></script>
 </body>
 </html>
