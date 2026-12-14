@@ -1128,7 +1128,7 @@ I18N.on(() => {
     if (!p) { mv.append(document.createTextNode(T('val_none'))); return; }
     const b = document.createElement('b'); b.textContent = '';
     const val = grams * p.pln_g; b.textContent = val.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
-    const sm = document.createElement('small'); sm.textContent = p.pln_g.toLocaleString('pl-PL', { maximumFractionDigits: 2 }) + ' zł/g · ' + T('val_src') + ' ' + p.data.split('-').reverse().join('.') + ' (' + p.zrodlo + '). ' + T('val_note');
+    const sm = document.createElement('small'); sm.textContent = p.pln_g.toLocaleString('pl-PL', { maximumFractionDigits: p.pln_g < 1 ? 4 : 2 }) + ' zł/g · ' + T('val_src') + ' ' + p.data.split('-').reverse().join('.') + ' (' + p.zrodlo + '). ' + T('val_note');
     mv.append(b, sm);
   };
   mbox.querySelectorAll('button').forEach(bt => bt.addEventListener('click', () => { metal = bt.dataset.m; mbox.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === bt)); metalRun(); }));
