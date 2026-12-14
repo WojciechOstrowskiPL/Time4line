@@ -1,0 +1,26 @@
+name: Ceny metali
+on:
+  schedule:
+    - cron: '17 6 * * *'   # codziennie ok. 7:17 (zima) / 8:17 (lato) czasu polskiego
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pobierz ceny
+        run: |
+          set -e
+          f=data/ceny-metali.json
+          [ -f "$f" ] || echo '{"zloto":null,"srebro":null,"miedz":null}' > "$f"
+          g=$(curl -fsS --retry 3 'https://api.nbp.pl/api/cenyzlota/last/1/?format=json')
+          cena=$(echo "$g" | jq '.[0].cena'); dat=$(echo "$g" | jq -r '.[0].data')
+          jq --argjson c "$cena" --arg d "$dat" '.zloto={pln_g:$c,data:$d,zrodlo:"NBP"}' "$f" > /tmp/n.json
+          mv /tmp/n.json "$f"; cat "$f"
+      - name: Zapisz zmiany
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add data/ceny-metali.json
+          git diff --cached --quiet || (git commit -m "Aktualizacja cen metali" && git push)

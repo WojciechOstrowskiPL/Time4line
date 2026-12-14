@@ -1118,12 +1118,26 @@ I18N.on(() => {
   cu.addEventListener('click', () => cOpen(cl.hidden));
   document.addEventListener('pointerdown', e => { if (!cl.hidden && !e.target.closest('.pcsel')) cOpen(false); });
   cu.addEventListener('keydown', e => { if (e.key === 'Escape' && !cl.hidden) { e.stopPropagation(); cOpen(false); } });
+  // wartość metalu (tylko B14-B): ceny z data/ceny-metali.json, odświeżanego codziennie przez GitHub Actions
+  let grams = null, metal = '', PRICES = null;
+  const mv = $('pic-val'), mbox = $('pic-metal');
+  const loadPrices = () => { if (PRICES) return; PRICES = {}; fetch('data/ceny-metali.json?d=' + new Date().toISOString().slice(0, 10)).then(r => r.json()).then(j => { PRICES = j; metalRun(); }).catch(() => { PRICES = {}; }); };
+  const metalRun = () => {
+    mv.textContent = ''; if (mbox.hidden || !metal || grams == null) return;
+    const p = PRICES && PRICES[metal];
+    if (!p) { mv.append(document.createTextNode(T('val_none'))); return; }
+    const b = document.createElement('b'); b.textContent = '';
+    const val = grams * p.pln_g; b.textContent = val.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+    const sm = document.createElement('small'); sm.textContent = p.pln_g.toLocaleString('pl-PL', { maximumFractionDigits: 2 }) + ' zł/g · ' + T('val_src') + ' ' + p.data.split('-').reverse().join('.') + ' (' + p.zrodlo + '). ' + T('val_note');
+    mv.append(b, sm);
+  };
+  mbox.querySelectorAll('button').forEach(bt => bt.addEventListener('click', () => { metal = bt.dataset.m; mbox.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === bt)); metalRun(); }));
   const fmt = v => { const r = Math.round(v * 1000) / 1000; return r.toLocaleString('pl-PL', { maximumFractionDigits: r < 1 ? 3 : 2 }); };
   const calcRun = () => {
-    cr.textContent = ''; const s = cn.value.replace(',', '.'); const n = parseFloat(s), u = UNITS.flatMap(g => g[1]).find(x => x[0] === cval);
+    cr.textContent = ''; grams = null; metalRun(); const s = cn.value.replace(',', '.'); const n = parseFloat(s), u = UNITS.flatMap(g => g[1]).find(x => x[0] === cval);
     if (!u || !s || isNaN(n)) return;
     const b = document.createElement('b'); b.textContent = fmt(n * u[1]) + ' ' + u[2];
-    cr.append(document.createTextNode(fmt(n) + ' × ' + u[0] + ' = '), b);
+    cr.append(document.createTextNode(fmt(n) + ' × ' + u[0] + ' = '), b); grams = u[2] === 'kg' ? n * u[1] * 1000 : u[2] === 'g' ? n * u[1] : null; metalRun();
   };
   cn.addEventListener('input', () => {
     let v = cn.value.replace(/[^0-9.,]/g, ''); const m = v.match(/^(\d*)([.,]?)(\d?)/); v = m ? m[1] + m[2] + m[3] : ''; if (v !== cn.value) cn.value = v; calcRun();
@@ -1133,7 +1147,7 @@ I18N.on(() => {
   const pApply = () => { pin.style.transform = 'translate(' + PV.x + 'px,' + PV.y + 'px) scale(' + PV.s + ')'; };
   const pFit = () => { if (!pcur) return; const W = pv.clientWidth, H = pv.clientHeight; PV.s = pmin = Math.min(W / pcur[3], H / pcur[4]); PV.x = (W - pcur[3] * PV.s) / 2; PV.y = (H - pcur[4] * PV.s) / 2; pApply(); };
   const pZoom = (s, cx, cy) => { s = Math.max(pmin, Math.min(5, s)); PV.x = cx - (cx - PV.x) * s / PV.s; PV.y = cy - (cy - PV.y) * s / PV.s; PV.s = s; pApply(); };
-  const openPic = p => { pcur = p; $('pic-calc').hidden = p[0] !== 'B14-A' && p[0] !== 'B14-B'; if (!$('pic-calc').hidden) { UNITS = p[0] === 'B14-A' ? UNITS_A : UNITS_B; calcInit(); cn.value = ''; calcRun(); } $('pic-h').textContent = p[0] + ' · ' + p[1]; pim.style.width = p[3] + 'px'; pim.style.height = p[4] + 'px'; pim.src = p[2]; ex.hidden = true; pc.hidden = false; requestAnimationFrame(pFit); };
+  const openPic = p => { pcur = p; $('pic-calc').hidden = p[0] !== 'B14-A' && p[0] !== 'B14-B'; if (!$('pic-calc').hidden) { UNITS = p[0] === 'B14-A' ? UNITS_A : UNITS_B; mbox.hidden = p[0] !== 'B14-B'; if (!mbox.hidden) loadPrices(); calcInit(); cn.value = ''; calcRun(); } $('pic-h').textContent = p[0] + ' · ' + p[1]; pim.style.width = p[3] + 'px'; pim.style.height = p[4] + 'px'; pim.src = p[2]; ex.hidden = true; pc.hidden = false; requestAnimationFrame(pFit); };
   const closePic = () => { pc.hidden = true; xTab('misc'); ex.hidden = false; };
   $('pic-x').onclick = closePic; pc.addEventListener('click', e => { if (e.target === pc) closePic(); });
   $('pic-zi').onclick = () => pZoom(PV.s * 1.4, pv.clientWidth / 2, pv.clientHeight / 2);
