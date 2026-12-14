@@ -1095,12 +1095,34 @@ I18N.on(() => {
   });
 
   // ---- grafiki z dodatku B: Miary, pieniądze i czas ----
+
+  // kalkulator miar (B14-A): [nazwa, współczynnik, jednostka wyniku]
+  const UNITS = [
+    ['calc_g1', [['kor', 220, 'l'], ['bat', 22, 'l'], ['hin', 3.67, 'l'], ['log', 0.31, 'l']]],
+    ['calc_g2', [['chomer', 220, 'l'], ['efa', 22, 'l'], ['sea', 7.33, 'l'], ['omer', 2.2, 'l'], ['kab', 1.22, 'l'], ['kwarta', 1.08, 'l']]],
+    ['calc_g3', [['grubość palca', 1.85, 'cm'], ['szerokość dłoni', 7.4, 'cm'], ['piędź', 22.2, 'cm'], ['krótki łokieć', 38, 'cm'], ['łokieć', 44.5, 'cm'], ['długi łokieć', 51.8, 'cm'], ['sążeń', 1.8, 'm'], ['trzcina', 2.67, 'm'], ['długa trzcina', 3.11, 'm'], ['stadium', 185, 'm'], ['mila rzymska', 1479.5, 'm']]]];
+  const cn = $('pic-n'), cu = $('pic-u'), cr = $('pic-res');
+  const calcInit = () => {
+    cu.textContent = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = T('calc_pick'); cu.append(o0);
+    UNITS.forEach(([g, list]) => { const og = document.createElement('optgroup'); og.label = T(g); list.forEach(u => { const o = document.createElement('option'); o.value = u[0]; o.textContent = u[0]; og.append(o); }); cu.append(og); });
+  };
+  const fmt = v => { const r = Math.round(v * 1000) / 1000; return r.toLocaleString('pl-PL', { maximumFractionDigits: r < 1 ? 3 : 2 }); };
+  const calcRun = () => {
+    cr.textContent = ''; const s = cn.value.replace(',', '.'); const n = parseFloat(s), u = UNITS.flatMap(g => g[1]).find(x => x[0] === cu.value);
+    if (!u || !s || isNaN(n)) return;
+    const b = document.createElement('b'); b.textContent = fmt(n * u[1]) + ' ' + u[2];
+    cr.append(document.createTextNode(fmt(n) + ' × ' + u[0] + ' = '), b);
+  };
+  cn.addEventListener('input', () => {
+    let v = cn.value.replace(/[^0-9.,]/g, ''); const m = v.match(/^(\d*)([.,]?)(\d?)/); v = m ? m[1] + m[2] + m[3] : ''; if (v !== cn.value) cn.value = v; calcRun();
+  });
+  cu.addEventListener('change', calcRun);
   const PICS = [['B14-A', 'Handel', 'maps/b14a.jpg?v=1', 1800, 1300], ['B14-B', 'Pieniądze i wagi', 'maps/b14b.jpg?v=1', 1800, 1300], ['B15', 'Kalendarz hebrajski', 'maps/b15.jpg?v=1', 1200, 1733]];
   const pc = $('pic'), pv = $('pic-view'), pin = $('pic-inner'), pim = $('pic-img'); let PV = { s: 1, x: 0, y: 0 }, pmin = 0.2, pcur = null;
   const pApply = () => { pin.style.transform = 'translate(' + PV.x + 'px,' + PV.y + 'px) scale(' + PV.s + ')'; };
   const pFit = () => { if (!pcur) return; const W = pv.clientWidth, H = pv.clientHeight; PV.s = pmin = Math.min(W / pcur[3], H / pcur[4]); PV.x = (W - pcur[3] * PV.s) / 2; PV.y = (H - pcur[4] * PV.s) / 2; pApply(); };
   const pZoom = (s, cx, cy) => { s = Math.max(pmin, Math.min(5, s)); PV.x = cx - (cx - PV.x) * s / PV.s; PV.y = cy - (cy - PV.y) * s / PV.s; PV.s = s; pApply(); };
-  const openPic = p => { pcur = p; $('pic-h').textContent = p[0] + ' · ' + p[1]; pim.style.width = p[3] + 'px'; pim.style.height = p[4] + 'px'; pim.src = p[2]; ex.hidden = true; pc.hidden = false; requestAnimationFrame(pFit); };
+  const openPic = p => { pcur = p; $('pic-calc').hidden = p[0] !== 'B14-A'; if (p[0] === 'B14-A') { calcInit(); cn.value = ''; calcRun(); } $('pic-h').textContent = p[0] + ' · ' + p[1]; pim.style.width = p[3] + 'px'; pim.style.height = p[4] + 'px'; pim.src = p[2]; ex.hidden = true; pc.hidden = false; requestAnimationFrame(pFit); };
   const closePic = () => { pc.hidden = true; xTab('misc'); ex.hidden = false; };
   $('pic-x').onclick = closePic; pc.addEventListener('click', e => { if (e.target === pc) closePic(); });
   $('pic-zi').onclick = () => pZoom(PV.s * 1.4, pv.clientWidth / 2, pv.clientHeight / 2);
