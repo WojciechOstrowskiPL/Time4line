@@ -11,6 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Pobierz ceny
+        env:
+          API_NINJAS_KEY: ${{ secrets.API_NINJAS_KEY }}
         run: |
           set -e
           f=data/ceny-metali.json
@@ -18,7 +20,26 @@ jobs:
           g=$(curl -fsS --retry 3 'https://api.nbp.pl/api/cenyzlota/last/1/?format=json')
           cena=$(echo "$g" | jq '.[0].cena'); dat=$(echo "$g" | jq -r '.[0].data')
           jq --argjson c "$cena" --arg d "$dat" '.zloto={pln_g:$c,data:$d,zrodlo:"NBP"}' "$f" > /tmp/n.json
-          mv /tmp/n.json "$f"; cat "$f"
+          mv /tmp/n.json "$f"
+          # srebro i miedź: API Ninjas (USD) -> PLN/g wg kursu NBP; brak klucza lub błąd = zostają poprzednie wartości
+          if [ -n "$API_NINJAS_KEY" ]; then
+            usd=$(curl -fsS --retry 3 'https://api.nbp.pl/api/exchangerates/rates/a/usd/?format=json' | jq '.rates[0].mid') || usd=""
+            for pair in srebro:silver miedz:copper; do
+              k=${pair%%:*}; n=${pair##*:}
+              r=$(curl -fsS --retry 3 -H "X-Api-Key: $API_NINJAS_KEY" "https://api.api-ninjas.com/v1/commodityprice?name=$n") || { echo "Błąd pobierania: $n"; continue; }
+              echo "$n: $(echo "$r" | jq -c '{price,unit,currency_unit,updated}')"
+              jq --arg k "$k" --argjson r "$r" --argjson usd "${usd:-null}" '
+                ($r.price) as $p | ($r.unit // "" | ascii_downcase) as $u | ($r.currency_unit // "USD") as $c
+                | (if $c == "USX" then $p/100 else $p end) as $usdp
+                | (if ($u|test("troy|oz|ounce")) then 31.1034768 elif ($u|test("lb|pound")) then 453.59237 else null end) as $g
+                | if $usd != null and $g != null and $p != null
+                  then .[$k] = {pln_g: (($usdp*$usd/$g*10000|round)/10000), data: (($r.updated // now)|todate|.[0:10]), zrodlo: "API Ninjas / NBP"}
+                  else . end' "$f" > /tmp/n.json && mv /tmp/n.json "$f"
+            done
+          else
+            echo "Brak API_NINJAS_KEY - pomijam srebro i miedź"
+          fi
+          cat "$f"
       - name: Zapisz zmiany
         run: |
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
