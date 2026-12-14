@@ -4,6 +4,14 @@
     "data": "2026-12-14",
     "zrodlo": "NBP"
   },
-  "srebro": null,
-  "miedz": null
+  "srebro": {
+    "pln_g": 5.8037,
+    "data": "2026-12-11",
+    "zrodlo": "API Ninjas / NBP"
+  },
+  "miedz": {
+    "pln_g": 0.0498,
+    "data": "2026-12-11",
+    "zrodlo": "API Ninjas / NBP"
+  }
 }
