@@ -1101,14 +1101,22 @@ I18N.on(() => {
     ['calc_g1', [['kor', 220, 'l'], ['bat', 22, 'l'], ['hin', 3.67, 'l'], ['log', 0.31, 'l']]],
     ['calc_g2', [['chomer', 220, 'l'], ['efa', 22, 'l'], ['sea', 7.33, 'l'], ['omer', 2.2, 'l'], ['kab', 1.22, 'l'], ['kwarta', 1.08, 'l']]],
     ['calc_g3', [['grubość palca', 1.85, 'cm'], ['szerokość dłoni', 7.4, 'cm'], ['piędź', 22.2, 'cm'], ['krótki łokieć', 38, 'cm'], ['łokieć', 44.5, 'cm'], ['długi łokieć', 51.8, 'cm'], ['sążeń', 1.8, 'm'], ['trzcina', 2.67, 'm'], ['długa trzcina', 3.11, 'm'], ['stadium', 185, 'm'], ['mila rzymska', 1479.5, 'm']]]];
-  const cn = $('pic-n'), cu = $('pic-u'), cr = $('pic-res');
+  const cn = $('pic-n'), cu = $('pic-u'), cl = $('pic-ul'), cr = $('pic-res'); let cval = '';
+  const setUnit = v => { cval = v; $('pic-uv').textContent = v || T('calc_pick'); cl.querySelectorAll('.po').forEach(o => o.classList.toggle('on', o.dataset.v === v)); calcRun(); };
+  const cOpen = o => { cl.hidden = !o; cu.setAttribute('aria-expanded', o); if (o) { const s = cl.querySelector('.po.on'); if (s) s.scrollIntoView({ block: 'nearest' }); } };
   const calcInit = () => {
-    cu.textContent = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = T('calc_pick'); cu.append(o0);
-    UNITS.forEach(([g, list]) => { const og = document.createElement('optgroup'); og.label = T(g); list.forEach(u => { const o = document.createElement('option'); o.value = u[0]; o.textContent = u[0]; og.append(o); }); cu.append(og); });
+    cl.textContent = '';
+    const mk = (v, t) => { const d = document.createElement('div'); d.className = 'po'; d.dataset.v = v; d.setAttribute('role', 'option'); d.textContent = t; d.onclick = () => { setUnit(v); cOpen(false); }; return d; };
+    cl.append(mk('', T('calc_pick')));
+    UNITS.forEach(([g, list]) => { const h = document.createElement('div'); h.className = 'pg'; h.textContent = T(g); cl.append(h); list.forEach(u => cl.append(mk(u[0], u[0]))); });
+    cOpen(false); setUnit('');
   };
+  cu.addEventListener('click', () => cOpen(cl.hidden));
+  document.addEventListener('pointerdown', e => { if (!cl.hidden && !e.target.closest('.pcsel')) cOpen(false); });
+  cu.addEventListener('keydown', e => { if (e.key === 'Escape' && !cl.hidden) { e.stopPropagation(); cOpen(false); } });
   const fmt = v => { const r = Math.round(v * 1000) / 1000; return r.toLocaleString('pl-PL', { maximumFractionDigits: r < 1 ? 3 : 2 }); };
   const calcRun = () => {
-    cr.textContent = ''; const s = cn.value.replace(',', '.'); const n = parseFloat(s), u = UNITS.flatMap(g => g[1]).find(x => x[0] === cu.value);
+    cr.textContent = ''; const s = cn.value.replace(',', '.'); const n = parseFloat(s), u = UNITS.flatMap(g => g[1]).find(x => x[0] === cval);
     if (!u || !s || isNaN(n)) return;
     const b = document.createElement('b'); b.textContent = fmt(n * u[1]) + ' ' + u[2];
     cr.append(document.createTextNode(fmt(n) + ' × ' + u[0] + ' = '), b);
@@ -1116,7 +1124,6 @@ I18N.on(() => {
   cn.addEventListener('input', () => {
     let v = cn.value.replace(/[^0-9.,]/g, ''); const m = v.match(/^(\d*)([.,]?)(\d?)/); v = m ? m[1] + m[2] + m[3] : ''; if (v !== cn.value) cn.value = v; calcRun();
   });
-  cu.addEventListener('change', calcRun);
   const PICS = [['B14-A', 'Handel', 'maps/b14a.jpg?v=1', 1800, 1300], ['B14-B', 'Pieniądze i wagi', 'maps/b14b.jpg?v=1', 1800, 1300], ['B15', 'Kalendarz hebrajski', 'maps/b15.jpg?v=1', 1200, 1733]];
   const pc = $('pic'), pv = $('pic-view'), pin = $('pic-inner'), pim = $('pic-img'); let PV = { s: 1, x: 0, y: 0 }, pmin = 0.2, pcur = null;
   const pApply = () => { pin.style.transform = 'translate(' + PV.x + 'px,' + PV.y + 'px) scale(' + PV.s + ')'; };

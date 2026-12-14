@@ -243,6 +243,16 @@ h1{font-size:18px;margin:0;font-weight:700}
 #pic .pcf input:focus,#pic .pcf select:focus{outline:none;border-color:var(--accent)}
 #pic #pic-res{grid-column:1/-1;font-size:14px;min-height:20px;padding:2px 2px 10px}
 #pic #pic-res b{color:var(--accent)}
+#pic .pcf select{display:none}
+#pic .pcsel{position:relative;min-width:0}
+#pic #pic-u{font:inherit;font-size:14px;padding:7px 28px 7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);width:100%;box-sizing:border-box;text-align:left;cursor:pointer;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#pic #pic-u::after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--muted)}
+#pic #pic-u:focus-visible,#pic #pic-u[aria-expanded=true]{outline:none;border-color:var(--accent)}
+#pic #pic-ul{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:6;max-height:min(55vh,420px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:2px}
+#pic #pic-ul[hidden]{display:none}
+#pic #pic-ul .pg{padding:5px 8px 2px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+#pic #pic-ul .po{padding:4px 8px 4px 14px;font-size:14px;line-height:1.25;border-radius:5px;cursor:pointer}
+#pic #pic-ul .po:hover,#pic #pic-ul .po.on{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 #extra .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 #extra .tabs button{padding:6px 9px;font-size:13px;min-width:0;white-space:normal;line-height:1.2}
 .tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -417,7 +427,7 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="ghead"><h2 id="pic-h"></h2><button id="pic-x" type="button" data-i18n-title="close" data-i18n-aria="close" title="Zamknij" aria-label="Zamknij">×</button></div>
     <div id="pic-calc" hidden>
       <div class="pcf"><label for="pic-n" data-i18n="calc_n">Liczba jednostek</label><input id="pic-n" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-      <div class="pcf"><label for="pic-u" data-i18n="calc_u">Jednostka miary</label><select id="pic-u"></select></div>
+      <div class="pcf"><label for="pic-u" data-i18n="calc_u">Jednostka miary</label><div class="pcsel"><button id="pic-u" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="pic-uv"></span></button><div id="pic-ul" role="listbox" hidden></div></div></div>
       <div id="pic-res" role="status" aria-live="polite"></div>
     </div>
     <div id="pic-view"><div id="pic-inner"><img id="pic-img" alt="" draggable="false"></div>
@@ -494,6 +504,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=35"></script>
+<script type="module" src="auth.js?v=36"></script>
 </body>
 </html>
