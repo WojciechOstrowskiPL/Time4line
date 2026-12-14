@@ -1097,10 +1097,14 @@ I18N.on(() => {
   // ---- grafiki z dodatku B: Miary, pieniądze i czas ----
 
   // kalkulator miar (B14-A): [nazwa, współczynnik, jednostka wyniku]
-  const UNITS = [
+  const UNITS_A = [
     ['calc_g1', [['kor', 220, 'l'], ['bat', 22, 'l'], ['hin', 3.67, 'l'], ['log', 0.31, 'l']]],
     ['calc_g2', [['chomer', 220, 'l'], ['efa', 22, 'l'], ['sea', 7.33, 'l'], ['omer', 2.2, 'l'], ['kab', 1.22, 'l'], ['kwarta', 1.08, 'l']]],
     ['calc_g3', [['grubość palca', 1.85, 'cm'], ['szerokość dłoni', 7.4, 'cm'], ['piędź', 22.2, 'cm'], ['krótki łokieć', 38, 'cm'], ['łokieć', 44.5, 'cm'], ['długi łokieć', 51.8, 'cm'], ['sążeń', 1.8, 'm'], ['trzcina', 2.67, 'm'], ['długa trzcina', 3.11, 'm'], ['stadium', 185, 'm'], ['mila rzymska', 1479.5, 'm']]]];
+  const UNITS_B = [
+    ['calc_g4', [['gera', 0.57, 'g'], ['beka', 5.7, 'g'], ['fim', 7.8, 'g'], ['sykl', 11.4, 'g'], ['darejek (moneta perska)', 8.4, 'g'], ['mina hebrajska', 570, 'g'], ['talent hebrajski', 34.2, 'kg']]],
+    ['calc_g5', [['drachma', 3.4, 'g'], ['didrachma', 6.8, 'g'], ['denar', 3.85, 'g'], ['tetradrachma (stater)', 13.6, 'g'], ['funt (rzymski)', 327, 'g'], ['mina grecka', 340, 'g'], ['talent grecki', 20.4, 'kg']]]];
+  let UNITS = UNITS_A;
   const cn = $('pic-n'), cu = $('pic-u'), cl = $('pic-ul'), cr = $('pic-res'); let cval = '';
   const setUnit = v => { cval = v; $('pic-uv').textContent = v || T('calc_pick'); cl.querySelectorAll('.po').forEach(o => o.classList.toggle('on', o.dataset.v === v)); calcRun(); };
   const cOpen = o => { cl.hidden = !o; cu.setAttribute('aria-expanded', o); if (o) { const s = cl.querySelector('.po.on'); if (s) s.scrollIntoView({ block: 'nearest' }); } };
@@ -1129,7 +1133,7 @@ I18N.on(() => {
   const pApply = () => { pin.style.transform = 'translate(' + PV.x + 'px,' + PV.y + 'px) scale(' + PV.s + ')'; };
   const pFit = () => { if (!pcur) return; const W = pv.clientWidth, H = pv.clientHeight; PV.s = pmin = Math.min(W / pcur[3], H / pcur[4]); PV.x = (W - pcur[3] * PV.s) / 2; PV.y = (H - pcur[4] * PV.s) / 2; pApply(); };
   const pZoom = (s, cx, cy) => { s = Math.max(pmin, Math.min(5, s)); PV.x = cx - (cx - PV.x) * s / PV.s; PV.y = cy - (cy - PV.y) * s / PV.s; PV.s = s; pApply(); };
-  const openPic = p => { pcur = p; $('pic-calc').hidden = p[0] !== 'B14-A'; if (p[0] === 'B14-A') { calcInit(); cn.value = ''; calcRun(); } $('pic-h').textContent = p[0] + ' · ' + p[1]; pim.style.width = p[3] + 'px'; pim.style.height = p[4] + 'px'; pim.src = p[2]; ex.hidden = true; pc.hidden = false; requestAnimationFrame(pFit); };
+  const openPic = p => { pcur = p; $('pic-calc').hidden = p[0] !== 'B14-A' && p[0] !== 'B14-B'; if (!$('pic-calc').hidden) { UNITS = p[0] === 'B14-A' ? UNITS_A : UNITS_B; calcInit(); cn.value = ''; calcRun(); } $('pic-h').textContent = p[0] + ' · ' + p[1]; pim.style.width = p[3] + 'px'; pim.style.height = p[4] + 'px'; pim.src = p[2]; ex.hidden = true; pc.hidden = false; requestAnimationFrame(pFit); };
   const closePic = () => { pc.hidden = true; xTab('misc'); ex.hidden = false; };
   $('pic-x').onclick = closePic; pc.addEventListener('click', e => { if (e.target === pc) closePic(); });
   $('pic-zi').onclick = () => pZoom(PV.s * 1.4, pv.clientWidth / 2, pv.clientHeight / 2);
