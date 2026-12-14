@@ -121,6 +121,11 @@ $('settingsBtn').addEventListener('click', () => { modal.hidden = false; openTab
 $('st-close').addEventListener('click', () => { modal.hidden = true; });
 $('st-x').addEventListener('click', () => { modal.hidden = true; });
 modal.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
+const pwd = $('pwd');
+$('st-pw').addEventListener('click', () => { modal.hidden = true; pwd.hidden = false; $('c-old').focus(); });
+const pwdOff = () => { pwd.hidden = true; $('t-pass').reset(); say($('t-pass'), ''); };
+$('pwd-close').addEventListener('click', pwdOff); $('pwd-x').addEventListener('click', pwdOff);
+pwd.addEventListener('click', e => { if (e.target === pwd) pwdOff(); });
 $('st-logout').addEventListener('click', async () => { dropCache(); await signOut(auth); location.reload(); });
 modal.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
 
