@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rodzina Dawida</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Paleta i zmienne wzięte z Time4line (index.html), żeby strona dała się wstawić do Dodatków bez zmian wyglądu */
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --text:#1d1d1b; --muted:#6b6a65; --line:#c4c2ba; --grid:#e7e5de;
+  --accent:#2f5d8a; --navy:#14306c; --hi:#2f7fd8; --shadow:0 1px 3px rgba(0,0,0,.12);
+  --ab:#2f6db5; --na:#2e8b57; --ha:#8e44ad; --an:#5b6b7a; --sv:#c77c0e; --mar:#c0392b; --ok:#2e8b57; --add:#c77c0e;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+    --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+    --ab:#6ea8ea; --na:#5cc08a; --ha:#b88ad8; --an:#9fb0c0; --sv:#f0ac45; --mar:#e8796d; --ok:#5cc08a; --add:#f0ac45;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+  --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+  --ab:#6ea8ea; --na:#5cc08a; --ha:#b88ad8; --an:#9fb0c0; --sv:#f0ac45; --mar:#e8796d; --ok:#5cc08a; --add:#f0ac45;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font);
+  padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(26px,5.5vw,38px);font-weight:700;color:var(--navy);letter-spacing:-.01em}
+h2{font-size:19px;font-weight:700;color:var(--navy)}
+h3{font-size:15px;font-weight:700}
+.kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.lead{color:var(--muted);margin:8px 0 0;max-width:70ch}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,.node:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.pad{padding:16px}
+
+/* wynik weryfikacji */
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.vstat{padding:12px 14px;border-top:4px solid var(--c);min-width:0}
+.vstat b{display:block;font-size:30px;line-height:1.1;color:var(--c);font-variant-numeric:tabular-nums}
+.vstat span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+
+/* drzewo */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.legend svg{width:30px;height:10px;overflow:visible}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none}
+.sw input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.zb{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:600 18px/1 var(--font);cursor:pointer}
+.zb:hover{border-color:var(--accent)}
+.tree{overflow:auto;max-height:78vh;padding:6px 10px 14px;touch-action:pan-x pan-y;position:relative;background:
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 130px}
+.tree svg{display:block}
+.gen{font-size:11px;fill:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.node{cursor:pointer;outline:none}
+.node rect.bx{fill:var(--surface);stroke:var(--c);stroke-width:1.6;transition:opacity .15s}
+.node rect.st{fill:var(--c)}
+.node.add rect.bx{stroke-dasharray:4 3}
+.node text.nm{font:600 13.5px var(--font);fill:var(--text)}
+.node text.sb{font:400 10.5px var(--font);fill:var(--muted)}
+.node.sel rect.bx{stroke-width:3;fill:color-mix(in srgb,var(--c) 14%,var(--surface))}
+.node:hover rect.bx{stroke-width:2.6}
+.node,.edge{transition:opacity .15s}
+.dim{opacity:.22}
+.edge{fill:none;stroke:var(--an);stroke-width:1.6}
+.edge.sp{stroke:var(--mar);stroke-width:2;stroke-dasharray:6 4}
+.edge.hl{stroke-width:2.8;stroke:var(--navy)}
+.edge.sp.hl{stroke:var(--mar);stroke-width:3.2}
+.hint{padding:0 16px 12px;font-size:12.5px;color:var(--muted)}
+
+/* karta osoby */
+.pcard{padding:18px 18px 16px;border-left:6px solid var(--c)}
+.pcard .top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.pcard h2{color:var(--text);font-size:24px}
+.tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--c);color:var(--c)}
+.tag.add{--c:var(--add)}
+.role{color:var(--muted);margin:4px 0 12px}
+.rel{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px;font-size:13px}
+.rel b{color:var(--muted);font-weight:600}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:3px 10px;font:500 13px var(--font);cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.facts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.facts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding-top:8px;border-top:1px solid var(--grid)}
+.facts li:first-child{border-top:0;padding-top:0}
+.ref{font-size:12px;white-space:nowrap}
+.note{margin-top:12px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--add) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--add) 45%,var(--line));font-size:13.5px}
+
+/* tabela weryfikacji */
+details.card>summary{cursor:pointer;padding:14px 16px;font-weight:700;color:var(--navy);list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"▾";color:var(--muted)}
+details.card[open]>summary::after{content:"▴"}
+.tw{overflow-x:auto;padding:0 6px 10px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+th,td{text-align:left;padding:7px 10px;border-top:1px solid var(--grid);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
+td.ok{color:var(--ok);font-weight:700;width:34px}
+td small{color:var(--muted)}
+
+/* uwagi / propozycje */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.nt{padding:14px 16px;border-top:4px solid var(--c);display:flex;flex-direction:column;gap:6px}
+.nt p{margin:0;font-size:14px}
+.nt .tg{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.src{font-size:13px;color:var(--muted)}
+.src ul{margin:6px 0 0;padding-left:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:560px){.facts li{grid-template-columns:1fr}.pcard h2{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="lead">Powiązania rodzinne od Salmona i Boaza przez Dawida do Rechoboama (Rut 4, 1 i 2 Sm, 1 Kron 2–3, Mt 1, Łk 3; Biblia w przekładzie Nowego Świata). Kliknij osobę, aby zobaczyć jej krewnych i szczegóły.</p>
+</header>
+
+<section class="card" aria-label="Schemat rodziny">
+  <div class="toolbar">
+    <div class="legend" aria-label="Legenda">
+      <span style="--c:var(--an)"><i></i>Przodkowie Dawida</span>
+      <span style="--c:var(--ab)"><i></i>Dawid i jego potomkowie</span>
+      <span style="--c:var(--na)"><i></i>Żony Dawida</span>
+      <span style="--c:var(--ha)"><i></i>Rodzeństwo Dawida i ich synowie</span>
+      <span><svg viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5H30" stroke="var(--an)" stroke-width="2"/></svg>rodzic → dziecko</span>
+      <span><svg viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5H30" stroke="var(--mar)" stroke-width="2" stroke-dasharray="6 4"/></svg>małżeństwo</span>
+      <span>▭ mężczyzna &nbsp;◖◗ kobieta</span>
+    </div>
+    <div class="ctl">
+      <button class="zb" id="zo" type="button" aria-label="Pomniejsz">−</button>
+      <button class="zb" id="zi" type="button" aria-label="Powiększ">+</button>
+      <button class="zb" id="zf" type="button" aria-label="Dopasuj do szerokości" title="Dopasuj">⟲</button>
+    </div>
+  </div>
+  <div class="tree" id="tree" tabindex="-1"><svg id="svg" role="group" aria-label="Drzewo rodzinne"></svg></div>
+  <div class="hint">Wskaż osobę, aby podświetlić jej przodków, potomków i małżonków. Przerywane obramowanie oznacza dalszą rodzinę.</div>
+</section>
+
+<section id="detail" class="card pcard" aria-live="polite"></section>
+
+</div>
+
+<script>
+(function(){
+const BK = {'Rut':8,'1 Sm':9,'2 Sm':10,'1 Król':11,'1 Kron':13,'Mt':40,'Łk':42};
+const REF = (r) => { const m = r.match(/^(.+?) (\d+):/); return 'https://wol.jw.org/pl/wol/b/r12/lp-p/nwtsty/' + BK[m[1]] + '/' + m[2]; };
+
+/* gałęzie: an = przodkowie Dawida, ab = Dawid i jego potomkowie, na = żony Dawida, ha = rodzeństwo Dawida i ich synowie */
+const P = {
+ salmon:{n:'Salmon',s:'syn Nachszona',x:600,r:0,b:'an',g:'m',role:'Przodek Dawida, ojciec Boaza.',
+  f:[['Rodowód Dawida: Perec, Checron, Ram, Amminadab, Nachszon, Salmon, Boaz, Obed, Jesse, Dawid.','Rut 4:18-22'],['Został ojcem Boaza z Rachab.','Mt 1:5']]},
+ rachab:{n:'Rachab',s:'żona Salmona',x:750,r:0,b:'an',g:'f',add:1,role:'Żona Salmona, matka Boaza.',
+  f:[['Salmon był ojcem Boaza z Rachab.','Mt 1:5']]},
+ boaz:{n:'Boaz',s:'mąż Rut',x:675,r:1,b:'an',g:'m',role:'Syn Salmona i Rachab, mąż Rut, dziadek Jessego.',
+  f:[['Wziął Rut za żonę.','Rut 4:13'],['Był ojcem Obeda z Rut.','Mt 1:5']]},
+ rut:{n:'Rut',s:'żona Boaza',x:840,r:1,b:'an',g:'f',role:'Żona Boaza, prababka Dawida.',
+  f:[['Jehowa pobłogosławił jej małżeństwo z Boazem i urodziła syna. Kobiety z Betlejem mówiły Noemi, że dziecko będzie dla niej lepsze niż siedmiu synów.','Rut 4:13-15'],['Noemi opiekowała się dzieckiem, a sąsiadki nazwały je Obed.','Rut 4:16-17']]},
+ obed:{n:'Obed',s:'syn Boaza i Rut',x:757,r:2,b:'an',g:'m',role:'Syn Boaza i Rut, ojciec Jessego, dziadek Dawida.',
+  f:[['Sąsiadki nazwały chłopca Obed. Był ojcem Jessego, a Jesse Dawida.','Rut 4:17, 22'],['Boaz był ojcem Obeda z Rut, a Obed Jessego.','Mt 1:5']]},
+ jesse:{n:'Jesse',s:'z Betlejem',x:757,r:3,b:'an',g:'m',role:'Efratejczyk z Betlejem, ojciec Dawida.',
+  f:[['Miał ośmiu synów. Trzej najstarsi (Eliab, Abinadab i Szamma) poszli z Saulem na wojnę, a Dawid był najmłodszy.','1 Sm 17:12-14'],['Jehowa posłał Samuela do Jessego w Betlejem, bo spośród jego synów wybrał króla.','1 Sm 16:1']],
+  note:'1 Kron 2:13-15 wymienia siedmiu synów Jessego (Dawid jest siódmy), a 1 Sm 17:12 mówi o ośmiu. Imię ósmego syna nie jest podane. 1 Kron 2:16 dodaje dwie siostry Dawida: Cerujię i Abigail.'},
+ ceruja:{n:'Ceruja',s:'siostra Dawida',x:130,r:4,b:'ha',g:'f',add:1,role:'Siostra Dawida, matka Abiszaja, Joaba i Asahela.',
+  f:[['Siostrami Dawida były Ceruja i Abigail.','1 Kron 2:16'],['Jej trzej synowie to Abiszaj, Joab i Asahel.','1 Kron 2:16']]},
+ abigailS:{n:'Abigail',s:'siostra Dawida',x:290,r:4,b:'ha',g:'f',add:1,role:'Siostra Dawida, matka Amasy. Nie mylić z Abigail, żoną Dawida.',
+  f:[['Jej synem był Amasa, a jego ojcem Jeter Izmaelita.','1 Kron 2:17']]},
+ eliab:{n:'Eliab',s:'najstarszy brat',x:440,r:4,b:'ha',g:'m',role:'Najstarszy syn Jessego, brat Dawida.',
+  f:[['Pierwszy z synów Jessego wymienionych w Kronikach.','1 Kron 2:13'],['Samuel przyjrzał się Eliabowi, ale Jehowa go nie wybrał.','1 Sm 16:6-7']]},
+ abinadab:{n:'Abinadab',s:'brat Dawida',x:580,r:4,b:'ha',g:'m',role:'Drugi syn Jessego.',
+  f:[['Przeszedł przed Samuelem, ale nie został wybrany.','1 Sm 16:8'],['Poszedł z Saulem na wojnę.','1 Sm 17:13']]},
+ szamma:{n:'Szamma',s:'brat Dawida',x:720,r:4,b:'ha',g:'m',role:'Trzeci syn Jessego.',
+  f:[['Przeszedł przed Samuelem, ale nie został wybrany.','1 Sm 16:9'],['Poszedł z Saulem na wojnę.','1 Sm 17:13']],
+  note:'W 1 Kron 2:13 trzeci syn Jessego nazywa się Szimea. Ta zbieżność kolejności wskazuje, że to ta sama osoba, ale tekst tego nie mówi wprost.'},
+ bracia:{n:'Netanel, Raddaj, Ocem',s:'trzej bracia Dawida',x:900,r:4,b:'ha',g:'m',add:1,w:200,role:'Pozostali synowie Jessego wymienieni w Kronikach.',
+  f:[['Czwarty, piąty i szósty syn Jessego: Netanel, Raddaj i Ocem. Siódmy był Dawid.','1 Kron 2:14-15']]},
+ david:{n:'Dawid',s:'król Izraela',x:1180,r:4,b:'ab',g:'m',w:150,role:'Najmłodszy syn Jessego, namaszczony na króla Izraela przez Samuela.',
+  f:[['Jesse zawołał go z pasących się owiec. Jehowa kazał Samuelowi go namaścić, a od tego dnia działał na niego duch Jehowy.','1 Sm 16:11-13'],['Został królem w wieku 30 lat i panował 40 lat: 7 lat i 6 miesięcy w Hebronie nad Judą, potem 33 lata w Jerozolimie nad całym Izraelem.','2 Sm 5:4-5'],['Wziął za żonę Michal, córkę Saula, gdy zabił dwustu Filistynów.','1 Sm 18:20-27'],['Ożenił się z Achinoam z Jizreelu i z Abigail, wdową po Nabalu.','1 Sm 25:39-44'],['W Hebronie urodziło mu się sześciu synów z sześciu żon.','2 Sm 3:2-5'],['W Jerozolimie wziął kolejne żony i nałożnice. Urodziło mu się jedenaście synów, w tym Salomon.','2 Sm 5:13-16'],['Miał też córkę Tamar.','1 Kron 3:9']],
+  note:'Rodowód Jezusa prowadzi od Dawida przez Salomona (Mateusz) i przez Natana (Łukasz). Przypisy do Łk 3:31 wyjaśniają, że Łukasz podaje linię Marii.'},
+ michal:{n:'Michal',s:'córka Saula',x:1330,r:6,b:'na',g:'f',role:'Córka króla Saula, pierwsza żona Dawida.',
+  f:[['Zakochała się w Dawidzie. Saul liczył, że Dawid zginie z rąk Filistynów, ale gdy Dawid przyniósł dwieście napletków, oddał mu Michal za żonę.','1 Sm 18:20-27'],['Saul oddał ją potem Paltiemu, synowi Laisza.','1 Sm 25:44']],
+  note:'Biblia nie wymienia w tych wersetach dzieci Michal.'},
+ achinoam:{n:'Achinoam',s:'z Jizreelu',x:110,r:6,b:'na',g:'f',role:'Żona Dawida, matka Amnona.',
+  f:[['Dawid poślubił ją przed Abigail.','1 Sm 25:43'],['Urodziła Amnona, pierworodnego Dawida.','2 Sm 3:2']]},
+ abigailD:{n:'Abigail',s:'wdowa po Nabalu',x:240,r:6,b:'na',g:'f',role:'Wdowa po Nabalu, żona Dawida. Nie mylić z Abigail, siostrą Dawida.',
+  f:[['Była rozważna i piękna, a jej mąż Nabal z Karmelu zły i bezwzględny.','1 Sm 25:2-3'],['Po śmierci Nabala Dawid poprosił ją o rękę. Zgodziła się i została jego żoną.','1 Sm 25:39-42'],['Urodziła Kileaba, w Kronikach nazwanego Danielem.','2 Sm 3:3; 1 Kron 3:1']]},
+ maaka:{n:'Maaka',s:'córka Talmaja',x:480,r:6,b:'na',g:'f',role:'Córka Talmaja, króla Geszuru, żona Dawida, matka Absaloma.',
+  f:[['Urodziła Absaloma.','2 Sm 3:3']]},
+ chaggita:{n:'Chaggita',s:'żona Dawida',x:620,r:6,b:'na',g:'f',role:'Żona Dawida, matka Adoniasza.',
+  f:[['Urodziła Adoniasza.','2 Sm 3:4']]},
+ abital:{n:'Abital',s:'żona Dawida',x:750,r:6,b:'na',g:'f',role:'Żona Dawida, matka Szefatiasza.',
+  f:[['Urodziła Szefatiasza.','2 Sm 3:4']]},
+ egla:{n:'Egla',s:'żona Dawida',x:880,r:6,b:'na',g:'f',role:'Żona Dawida, matka Jitreama.',
+  f:[['Urodziła Jitreama.','2 Sm 3:5']]},
+ batszeba:{n:'Batszeba',s:'córka Ammiela',x:1150,r:6,b:'na',g:'f',role:'Żona Dawida, matka Salomona. Wcześniej była żoną Uriasza.',
+  f:[['Była córką Ammiela.','1 Kron 3:5'],['Wymieniana jest jako żona Uriasza, zanim została żoną Dawida.','2 Sm 12:9, 15'],['Urodziła Dawidowi czterech synów: Szimeę, Szobaba, Natana i Salomona.','1 Kron 3:5'],['Urodziła Salomona. Jehowa go pokochał, a prorok Natan przekazał, by nazwać go też Jedidiasz.','2 Sm 12:24-25']]},
+ sonsZ:{n:'Abiszaj, Joab i Asahel',s:'synowie Cerui',x:130,r:5,b:'ha',g:'m',add:1,w:210,role:'Trzej synowie siostry Dawida, Cerui. Siostrzeńcy Dawida.',
+  f:[['Synowie Cerui: Abiszaj, Joab i Asahel.','1 Kron 2:16'],['Joab wbił w serce Absaloma trzy szpikulce, a dziesięciu jego giermków dobiło go.','2 Sm 18:14-15']]},
+ amasa:{n:'Amasa',s:'syn Abigail',x:340,r:5,b:'ha',g:'m',add:1,role:'Syn Abigail, siostry Dawida, i Jetera Izmaelity.',
+  f:[['Jego ojcem był Jeter Izmaelita.','1 Kron 2:17']]},
+ amnon:{n:'Amnon',s:'pierworodny Dawida',x:110,r:7,b:'ab',g:'m',role:'Najstarszy syn Dawida, syn Achinoam.',
+  f:[['Urodził się w Hebronie jako pierworodny Dawida.','2 Sm 3:2'],['Zakochał się w przyrodniej siostrze Tamar i dopuścił się na niej gwałtu. Dawid się rozgniewał, ale go nie ukarał. Absalom znienawidził Amnona.','2 Sm 13:1-22']]},
+ kileab:{n:'Kileab',s:'zwany też Danielem',x:240,r:7,b:'ab',g:'m',role:'Syn Dawida i Abigail.',
+  f:[['Urodził się w Hebronie. W 1 Kron 3:1 nazwany jest Danielem.','2 Sm 3:3; 1 Kron 3:1']]},
+ absalom:{n:'Absalom',s:'syn Maaki',x:370,r:7,b:'ab',g:'m',role:'Syn Dawida i Maaki, brat Tamar.',
+  f:[['Urodził się w Hebronie jako syn Maaki, córki Talmaja.','2 Sm 3:3'],['Zamieszkała u niego skrzywdzona Tamar. Absalom radził jej milczeć i nienawidził Amnona.','2 Sm 13:20, 22'],['Zginął w lesie: zaplątał się włosami w gałęzie drzewa, a Joab i jego giermkowie go dobili.','2 Sm 18:9-15']]},
+ tamar:{n:'Tamar',s:'córka Dawida',x:500,r:7,b:'ab',g:'f',role:'Córka Dawida, siostra Absaloma i przyrodnia siostra Amnona.',
+  f:[['Określona jest jako siostra synów Dawida.','1 Kron 3:9'],['Została skrzywdzona przez Amnona i zamieszkała w domu brata Absaloma.','2 Sm 13:1-22']],
+  note:'Tekst nazywa ją „siostrą Absaloma”. Nie podaje jednak wprost, że jej matką była Maaka.'},
+ adoniasz:{n:'Adoniasz',s:'syn Chaggity',x:630,r:7,b:'ab',g:'m',role:'Syn Dawida i Chaggity.',
+  f:[['Urodził się w Hebronie.','2 Sm 3:4'],['Był bardzo przystojny i urodził się po Absalomie. Zdobył rydwan, jeźdźców i 50 biegaczy i przechwalał się, że zostanie królem. Dawid nigdy mu się nie sprzeciwiał.','1 Król 1:5-6']]},
+ szefatiasz:{n:'Szefatiasz',s:'syn Abital',x:760,r:7,b:'ab',g:'m',role:'Syn Dawida i Abital.',
+  f:[['Urodził się w Hebronie.','2 Sm 3:4']]},
+ jitream:{n:'Jitream',s:'syn Egli',x:890,r:7,b:'ab',g:'m',role:'Syn Dawida i Egli.',
+  f:[['Urodził się w Hebronie.','2 Sm 3:5']]},
+ szammua:{n:'Szimea',s:'zwany też Szammuą',x:1020,r:7,b:'ab',g:'m',role:'Pierwszy z synów Dawida i Batszeby.',
+  f:[['W 2 Sm 5:14 jest nazwany Szammuą. W Kronikach nazywa się Szimea i jest wymieniony jako pierwszy z czterech synów Batszeby.','2 Sm 5:14; 1 Kron 3:5']]},
+ szobab:{n:'Szobab',s:'syn Batszeby',x:1150,r:7,b:'ab',g:'m',role:'Syn Dawida i Batszeby.',
+  f:[['Urodził się w Jerozolimie.','2 Sm 5:14'],['Jest drugim z czterech synów Batszeby.','1 Kron 3:5']]},
+ natan:{n:'Natan',s:'syn Batszeby',x:1280,r:7,b:'ab',g:'m',role:'Syn Dawida i Batszeby, przodek Jezusa w linii Łukasza.',
+  f:[['Urodził się w Jerozolimie.','2 Sm 5:14'],['Łukasz prowadzi rodowód Jezusa od Dawida przez Natana, syna Dawida i Batszeby.','Łk 3:31']],
+  note:'Nie mylić z prorokiem Natanem, który przekazał Dawidowi imię Jedidiasz dla Salomona (2 Sm 12:25).'},
+ salomon:{n:'Salomon',s:'następca Dawida',x:1410,r:7,b:'ab',g:'m',role:'Syn Dawida i Batszeby, przodek Jezusa w linii Mateusza.',
+  f:[['Urodził się, gdy Dawid pocieszał Batszebę. Jehowa go pokochał, a Dawid przez proroka Natana dał mu też imię Jedidiasz.','2 Sm 12:24-25'],['Był czwartym synem Batszeby.','1 Kron 3:5'],['Mateusz: Dawid był ojcem Salomona z żony Uriasza, a Salomon ojcem Rechoboama.','Mt 1:6-7']]},
+ naama:{n:'Naama',s:'Ammonitka',x:1190,r:8,b:'na',g:'f',role:'Żona Salomona, matka Rechoboama.',
+  f:[['Rechoboam był synem Naamy, Ammonitki.','1 Król 14:21']]},
+ rechoboam:{n:'Rechoboam',s:'syn Salomona',x:1340,r:8,b:'ab',g:'m',role:'Syn Salomona, wnuk Dawida.',
+  f:[['Objął władzę w Judzie w wieku 41 lat i panował 17 lat w Jerozolimie.','1 Król 14:21'],['Mateusz: Salomon był ojcem Rechoboama, Rechoboam Abiasza, a Abiasz Asy.','Mt 1:7']]}
+};
+const SP = [['salmon','rachab',1],['boaz','rut'],['david','michal'],['david','achinoam'],['david','abigailD'],['david','maaka'],['david','chaggita'],['david','abital'],['david','egla'],['david','batszeba'],['salomon','naama']];
+const FM = [
+ [['salmon','rachab'],['boaz']],
+ [['boaz','rut'],['obed']],
+ [['obed'],['jesse']],
+ [['jesse'],['ceruja','abigailS','eliab','abinadab','szamma','bracia','david']],
+ [['ceruja'],['sonsZ']],[['abigailS'],['amasa']],
+ [['david','achinoam'],['amnon']],
+ [['david','abigailD'],['kileab']],
+ [['david','maaka'],['absalom','tamar']],
+ [['david','chaggita'],['adoniasz']],
+ [['david','abital'],['szefatiasz']],
+ [['david','egla'],['jitream']],
+ [['david','batszeba'],['szammua','szobab','natan','salomon']],
+ [['salomon','naama'],['rechoboam']]
+];
+
+const W=1500, NH=48, ROWS=[60,175,295,425,555,685,815,945,1075], H=ROWS[8]+60;
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e;};
+const COL={an:'var(--an)',ab:'var(--ab)',na:'var(--na)',ha:'var(--ha)',sv:'var(--sv)'};
+const GL=['Pokolenie 0','Pokolenie 1','Pokolenie 2','Pokolenie 3','Pokolenie 4','Pokolenie 5','Pokolenie 6','Pokolenie 7','Pokolenie 8'];
+const nw=id=>P[id].w||124;
+const ctr=id=>[P[id].x,ROWS[P[id].r]];
+let showExt=true, sel='david', zoom=1;
+const svg=$('svg'), tree=$('tree');
+const dup=id=>Object.keys(P).filter(k=>P[k].n===P[id].n).length>1;
+const vis=id=>showExt||!P[id].add;
+
+function rel(id){
+  const par=[],chi=[],sp=[];
+  FM.forEach(([ps,cs])=>{ if(cs.includes(id)) ps.forEach(p=>vis(p)&&par.push(p)); if(ps.includes(id)) cs.forEach(c=>vis(c)&&chi.push(c)); });
+  SP.forEach(([a,b,e])=>{ if(e&&!showExt) return; if(a===id&&vis(b))sp.push(b); if(b===id&&vis(a))sp.push(a); });
+  return {par:[...new Set(par)],chi:[...new Set(chi)],sp:[...new Set(sp)]};
+}
+function lineage(id){
+  const set=new Set([id]);
+  (function up(i){ rel(i).par.forEach(p=>{ if(!set.has(p)){set.add(p);up(p);} }); })(id);
+  (function down(i){ rel(i).chi.forEach(c=>{ if(!set.has(c)){set.add(c);down(c);} }); })(id);
+  rel(id).sp.forEach(s=>set.add(s));
+  return set;
+}
+
+function draw(){
+  svg.textContent='';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.style.width=(W*zoom)+'px'; svg.style.height=(H*zoom)+'px';
+  const L=lineage(sel), edges=[], layerE=el('g',{},svg), layerN=el('g',{},svg);
+  ROWS.forEach((y,i)=>{ if(i===6&&!showExt) return; const t=el('text',{x:6,y:y-30,class:'gen'},svg); t.textContent=GL[i]; });
+  /* małżeństwa */
+  SP.forEach(([a,b,e])=>{
+    if(e&&!showExt) return; if(!vis(a)||!vis(b)) return;
+    const A=ctr(a),B=ctr(b); let d;
+    if(A[1]===B[1]&&Math.abs(A[0]-B[0])>200){ const my=A[1]-NH/2-34; d='M'+A[0]+' '+(A[1]-NH/2)+' Q'+((A[0]+B[0])/2)+' '+my+' '+B[0]+' '+(B[1]-NH/2); }
+    else d='M'+A[0]+' '+A[1]+' L'+B[0]+' '+B[1];
+    edges.push({d,ids:[a,b],cls:'edge sp',key:a+'-'+b});
+  });
+  /* rodzice → dzieci */
+  FM.forEach(([ps,cs])=>{
+    const pv=ps.filter(vis); if(!pv.length) return;
+    cs.filter(vis).forEach(c=>{
+      const C=ctr(c); let sx,sy;
+      if(pv.length===2){ const A=ctr(pv[0]),B=ctr(pv[1]); sx=(A[0]+B[0])/2; sy=(A[1]+B[1])/2; }
+      else { const A=ctr(pv[0]); sx=A[0]; sy=A[1]+NH/2; }
+      const ty=C[1]-NH/2, my=(sy+ty)/2;
+      edges.push({d:'M'+sx+' '+sy+' C'+sx+' '+my+' '+C[0]+' '+my+' '+C[0]+' '+ty,ids:[...pv,c],cls:'edge'});
+    });
+  });
+  edges.forEach(e=>{ const p=el('path',{d:e.d,class:e.cls+(e.ids.every(i=>L.has(i))?' hl':'')+(e.ids.every(i=>L.has(i))?'':' dim')},layerE); });
+  /* osoby */
+  Object.keys(P).forEach(id=>{
+    if(!vis(id)) return; const p=P[id], w=nw(id), [cx,cy]=ctr(id), g=el('g',{class:'node'+(p.add?' add':'')+(id===sel?' sel':'')+(L.has(id)?'':' dim'),tabindex:0,role:'button','aria-label':p.n+(p.s?', '+p.s:''),'aria-pressed':id===sel,style:'--c:'+COL[p.b]},layerN);
+    const rx=p.g==='f'?NH/2:8;
+    el('rect',{class:'bx',x:cx-w/2,y:cy-NH/2,width:w,height:NH,rx},g);
+    if(p.g!=='f') el('rect',{class:'st',x:cx-w/2,y:cy-NH/2+8,width:4,height:NH-16,rx:2},g);
+    const t=el('text',{class:'nm',x:cx+(p.g==='f'?0:2),y:cy-(p.s?2:-5),'text-anchor':'middle'},g); t.textContent=p.n;
+    if(p.s){ const s=el('text',{class:'sb',x:cx+(p.g==='f'?0:2),y:cy+13,'text-anchor':'middle'},g); s.textContent=p.s.length>22?p.s.slice(0,21)+'…':p.s; }
+    g.addEventListener('click',()=>pick(id)); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(id);} });
+  });
+}
+
+function pick(id,scroll){
+  sel=id; draw(); detail();
+  if(scroll){ const [cx,cy]=ctr(id); tree.scrollTo({left:cx*zoom-tree.clientWidth/2,top:cy*zoom-tree.clientHeight/2,behavior:'smooth'}); }
+}
+function chip(id){ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=P[id].n+(dup(id)?' ('+P[id].s+')':''); b.onclick=()=>pick(id,true); return b; }
+function detail(){
+  const p=P[sel], d=$('detail'), r=rel(sel); d.textContent=''; d.style.setProperty('--c',COL[p.b]);
+  const top=document.createElement('div'); top.className='top';
+  const h=document.createElement('h2'); h.textContent=p.n+(dup(sel)?' ('+p.s+')':''); top.append(h);
+  if(p.add){ const t=document.createElement('span'); t.className='tag add'; t.textContent='dalsza rodzina'; top.append(t); }
+  d.append(top);
+  const ro=document.createElement('p'); ro.className='role'; ro.textContent=p.role; d.append(ro);
+  [['Rodzice',r.par],['Małżonkowie',r.sp],['Dzieci',r.chi]].forEach(([lab,ids])=>{
+    if(!ids.length) return; const row=document.createElement('div'); row.className='rel'; const b=document.createElement('b'); b.textContent=lab+':'; row.append(b); ids.forEach(i=>row.append(chip(i))); d.append(row);
+  });
+  const ul=document.createElement('ul'); ul.className='facts';
+  p.f.forEach(([t,ref])=>{ const li=document.createElement('li'); const s=document.createElement('span'); s.textContent=t; const a=document.createElement('a'); a.className='ref'; a.href=REF(ref); a.target='_blank'; a.rel='noopener'; a.textContent=ref; li.append(s,a); ul.append(li); });
+  d.append(ul);
+  if(p.note){ const n=document.createElement('div'); n.className='note'; n.textContent=p.note; d.append(n); }
+}
+
+/* zoom */
+const fit=()=>{ const f=Math.max(0.7,Math.min(1,(tree.clientWidth-20)/W)); zoom=f; draw(); };
+$('zi').onclick=()=>{ zoom=Math.min(1.6,zoom*1.2); draw(); };
+$('zo').onclick=()=>{ zoom=Math.max(0.4,zoom/1.2); draw(); };
+$('zf').onclick=fit;
+fit(); detail();
+})();
+</script>
+</body>
+</html>
