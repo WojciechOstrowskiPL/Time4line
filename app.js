@@ -883,7 +883,7 @@ I18N.on(() => {
   const closeGen = () => { gen.hidden = true; xTab('topics'); ex.hidden = false; $(genBtn).focus(); };
   fr.addEventListener('load', syncGen);
   $('theme').addEventListener('click', () => setTimeout(syncGen, 0));
-  $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('extra-x').onclick = closeX; $('x-gen').onclick = () => openGen('rodowody.html', 'x_gen', 'x-gen'); $('x-fam').onclick = () => openGen('rodzina.html', 'x_fam', 'x-fam'); $('gen-close').onclick = closeGen;
+  $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('extra-x').onclick = closeX; $('x-gen').onclick = () => openGen('rodowody.html', 'x_gen', 'x-gen'); $('x-fam').onclick = () => openGen('rodzina.html?v=2', 'x_fam', 'x-fam'); $('gen-close').onclick = closeGen;
   ex.addEventListener('click', e => { if (e.target === ex) closeX(); });
   gen.addEventListener('click', e => { if (e.target === gen) closeGen(); });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!mp.hidden) { if (e.target && e.target.closest && e.target.closest('.mcombo') && !e.target.closest('.mcombo').querySelector('.mlist').hidden) return; closeMap(); } else if (!gen.hidden) closeGen(); else if (!ex.hidden) closeX(); });

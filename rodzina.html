@@ -139,7 +139,6 @@ td small{color:var(--muted)}
       <span>▭ mężczyzna &nbsp;◖◗ kobieta</span>
     </div>
     <div class="ctl">
-      <label class="sw"><input type="checkbox" id="ext"> Dodatkowe osoby</label>
       <button class="zb" id="zo" type="button" aria-label="Pomniejsz">−</button>
       <button class="zb" id="zi" type="button" aria-label="Powiększ">+</button>
       <button class="zb" id="zf" type="button" aria-label="Dopasuj do szerokości" title="Dopasuj">⟲</button>
@@ -239,7 +238,7 @@ const COL={an:'var(--an)',ab:'var(--ab)',na:'var(--na)',ha:'var(--ha)',sv:'var(-
 const GL=['Pokolenie 0','Pokolenie 1','Pokolenie 2','Pokolenie 3','Pokolenie 4','Pokolenie 5','Pokolenie 6'];
 const nw=id=>P[id].w||124;
 const ctr=id=>[P[id].x,ROWS[P[id].r]];
-let showExt=false, sel='abraham', zoom=1;
+let showExt=true, sel='abraham', zoom=1;
 const svg=$('svg'), tree=$('tree');
 const vis=id=>showExt||!P[id].add;
 
@@ -312,7 +311,6 @@ function detail(){
   });
   if(sel==='sara'){ const row=document.createElement('div'); row.className='rel'; const b=document.createElement('b'); b.textContent='Ojciec:'; row.append(b,chip('terach')); const s=document.createElement('span'); s.textContent='(matka inna niż matka Abrahama, nieznana z imienia)'; row.append(s); d.append(row); }
   if(sel==='moab'||sel==='benammi'){ const row=document.createElement('div'); row.className='rel'; const b=document.createElement('b'); b.textContent='Matka:'; row.append(b); const s=document.createElement('span'); s.textContent=sel==='moab'?'starsza córka Lota (bez imienia)':'młodsza córka Lota (bez imienia)'; row.append(s); d.append(row); }
-  if(sel==='ismael'){ const row=document.createElement('div'); row.className='rel'; const b=document.createElement('b'); b.textContent='Matka:'; row.append(b); const s=document.createElement('span'); s.textContent='Hagar, egipska służąca (włącz „Dodatkowe osoby”, aby ją zobaczyć na schemacie)'; row.append(s); d.append(row); }
   const ul=document.createElement('ul'); ul.className='facts';
   p.f.forEach(([t,ref])=>{ const li=document.createElement('li'); const s=document.createElement('span'); s.textContent=t; const a=document.createElement('a'); a.className='ref'; a.href=REF(ref); a.target='_blank'; a.rel='noopener'; a.textContent='Rdz '+ref; li.append(s,a); ul.append(li); });
   d.append(ul);
@@ -324,7 +322,6 @@ const fit=()=>{ const f=Math.max(0.7,Math.min(1,(tree.clientWidth-20)/W)); zoom=
 $('zi').onclick=()=>{ zoom=Math.min(1.6,zoom*1.2); draw(); };
 $('zo').onclick=()=>{ zoom=Math.max(0.4,zoom/1.2); draw(); };
 $('zf').onclick=fit;
-$('ext').onchange=e=>{ showExt=e.target.checked; if(!vis(sel)) sel='abraham'; draw(); detail(); };
 fit(); detail();
 })();
 </script>
