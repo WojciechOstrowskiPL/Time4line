@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rodzina Abrahama, Izaaka i Jakuba</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Paleta i zmienne wzięte z Time4line (index.html), żeby strona dała się wstawić do Dodatków bez zmian wyglądu */
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --text:#1d1d1b; --muted:#6b6a65; --line:#c4c2ba; --grid:#e7e5de;
+  --accent:#2f5d8a; --navy:#14306c; --hi:#2f7fd8; --shadow:0 1px 3px rgba(0,0,0,.12);
+  --ab:#2f6db5; --na:#2e8b57; --ha:#8e44ad; --an:#5b6b7a; --sv:#c77c0e; --mar:#c0392b; --ok:#2e8b57; --add:#c77c0e;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+    --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+    --ab:#6ea8ea; --na:#5cc08a; --ha:#b88ad8; --an:#9fb0c0; --sv:#f0ac45; --mar:#e8796d; --ok:#5cc08a; --add:#f0ac45;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+  --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+  --ab:#6ea8ea; --na:#5cc08a; --ha:#b88ad8; --an:#9fb0c0; --sv:#f0ac45; --mar:#e8796d; --ok:#5cc08a; --add:#f0ac45;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font);
+  padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(26px,5.5vw,38px);font-weight:700;color:var(--navy);letter-spacing:-.01em}
+h2{font-size:19px;font-weight:700;color:var(--navy)}
+h3{font-size:15px;font-weight:700}
+.kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.lead{color:var(--muted);margin:8px 0 0;max-width:70ch}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,.node:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.pad{padding:16px}
+
+/* wynik weryfikacji */
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.vstat{padding:12px 14px;border-top:4px solid var(--c);min-width:0}
+.vstat b{display:block;font-size:30px;line-height:1.1;color:var(--c);font-variant-numeric:tabular-nums}
+.vstat span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+
+/* drzewo */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.legend svg{width:30px;height:10px;overflow:visible}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none}
+.sw input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.zb{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:600 18px/1 var(--font);cursor:pointer}
+.zb:hover{border-color:var(--accent)}
+.tree{overflow:auto;max-height:78vh;padding:6px 10px 14px;touch-action:pan-x pan-y;position:relative;background:
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 130px}
+.tree svg{display:block}
+.gen{font-size:11px;fill:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.node{cursor:pointer;outline:none}
+.node rect.bx{fill:var(--surface);stroke:var(--c);stroke-width:1.6;transition:opacity .15s}
+.node rect.st{fill:var(--c)}
+.node.add rect.bx{stroke-dasharray:4 3}
+.node text.nm{font:600 13.5px var(--font);fill:var(--text)}
+.node text.sb{font:400 10.5px var(--font);fill:var(--muted)}
+.node.sel rect.bx{stroke-width:3;fill:color-mix(in srgb,var(--c) 14%,var(--surface))}
+.node:hover rect.bx{stroke-width:2.6}
+.node,.edge{transition:opacity .15s}
+.dim{opacity:.22}
+.edge{fill:none;stroke:var(--an);stroke-width:1.6}
+.edge.sp{stroke:var(--mar);stroke-width:2;stroke-dasharray:6 4}
+.edge.hl{stroke-width:2.8;stroke:var(--navy)}
+.edge.sp.hl{stroke:var(--mar);stroke-width:3.2}
+.hint{padding:0 16px 12px;font-size:12.5px;color:var(--muted)}
+
+/* karta osoby */
+.pcard{padding:18px 18px 16px;border-left:6px solid var(--c)}
+.pcard .top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.pcard h2{color:var(--text);font-size:24px}
+.tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--c);color:var(--c)}
+.tag.add{--c:var(--add)}
+.role{color:var(--muted);margin:4px 0 12px}
+.rel{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px;font-size:13px}
+.rel b{color:var(--muted);font-weight:600}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:3px 10px;font:500 13px var(--font);cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.facts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.facts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding-top:8px;border-top:1px solid var(--grid)}
+.facts li:first-child{border-top:0;padding-top:0}
+.ref{font-size:12px;white-space:nowrap}
+.note{margin-top:12px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--add) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--add) 45%,var(--line));font-size:13.5px}
+
+/* tabela weryfikacji */
+details.card>summary{cursor:pointer;padding:14px 16px;font-weight:700;color:var(--navy);list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"▾";color:var(--muted)}
+details.card[open]>summary::after{content:"▴"}
+.tw{overflow-x:auto;padding:0 6px 10px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+th,td{text-align:left;padding:7px 10px;border-top:1px solid var(--grid);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
+td.ok{color:var(--ok);font-weight:700;width:34px}
+td small{color:var(--muted)}
+
+/* uwagi / propozycje */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.nt{padding:14px 16px;border-top:4px solid var(--c);display:flex;flex-direction:column;gap:6px}
+.nt p{margin:0;font-size:14px}
+.nt .tg{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.src{font-size:13px;color:var(--muted)}
+.src ul{margin:6px 0 0;padding-left:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:560px){.facts li{grid-template-columns:1fr}.pcard h2{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="lead">Powiązania rodzinne od Nachora i Teracha do dwunastu synów Jakuba (Rdz 11–35, Biblia w przekładzie Nowego Świata). Kliknij osobę, aby zobaczyć jej krewnych i szczegóły.</p>
+</header>
+
+<section class="card" aria-label="Schemat rodziny">
+  <div class="toolbar">
+    <div class="legend" aria-label="Legenda">
+      <span style="--c:var(--an)"><i></i>Terach i jego ojciec</span>
+      <span style="--c:var(--ab)"><i></i>Linia Abrahama</span>
+      <span style="--c:var(--na)"><i></i>Linia Nachora</span>
+      <span style="--c:var(--ha)"><i></i>Linia Harana</span>
+      <span><svg viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5H30" stroke="var(--an)" stroke-width="2"/></svg>rodzic → dziecko</span>
+      <span><svg viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5H30" stroke="var(--mar)" stroke-width="2" stroke-dasharray="6 4"/></svg>małżeństwo</span>
+      <span>▭ mężczyzna &nbsp;◖◗ kobieta</span>
+    </div>
+    <div class="ctl">
+      <label class="sw"><input type="checkbox" id="ext"> Dodatkowe osoby</label>
+      <button class="zb" id="zo" type="button" aria-label="Pomniejsz">−</button>
+      <button class="zb" id="zi" type="button" aria-label="Powiększ">+</button>
+      <button class="zb" id="zf" type="button" aria-label="Dopasuj do szerokości" title="Dopasuj">⟲</button>
+    </div>
+  </div>
+  <div class="tree" id="tree" tabindex="-1"><svg id="svg" role="group" aria-label="Drzewo rodzinne"></svg></div>
+  <div class="hint">Wskaż osobę, aby podświetlić jej przodków, potomków i małżonków. Linie przerywane na obramowaniu oznaczają osoby dodane do pierwotnego schematu.</div>
+</section>
+
+<section id="detail" class="card pcard" aria-live="polite"></section>
+
+</div>
+
+<script>
+(function(){
+const REF = (r) => { const ch = r.split(':')[0]; return 'https://wol.jw.org/pl/wol/b/r12/lp-p/nwtsty/1/' + ch; };
+
+/* kolor gałęzi: an = Terach i jego ojciec, ab = Abraham, na = Nachor, ha = Haran, sv = służące */
+const P = {
+ nachor1:{n:'Nachor',s:'dziadek Abrahama',x:430,r:0,b:'an',g:'m',role:'Ojciec Teracha, dziadek Abrahama.',
+  f:[['Miał 29 lat, gdy został ojcem Teracha.','11:24'],['Po urodzeniu Teracha żył jeszcze 119 lat i miał synów i córki (razem 148 lat, to wyliczenie).','11:25']]},
+ terach:{n:'Terach',s:'zm. w Charanie',x:430,r:1,b:'an',g:'m',role:'Ojciec Abrahama, Nachora i Harana oraz przyrodni ojciec Sary.',
+  f:[['Miał 70 lat, gdy zaczął mieć synów: Abrama, Nachora i Harana.','11:26'],['Wyruszył z chaldejskiego Ur do Kanaanu z Abramem, Lotem i Saraj. Doszli do Charanu i tam się osiedlili.','11:31'],['Umarł w Charanie, mając 205 lat.','11:32']]},
+ haran:{n:'Haran',s:'zm. w Ur',x:110,r:2,b:'ha',g:'m',role:'Syn Teracha, brat Abrahama i Nachora, ojciec Lota, Milki i Jiski.',
+  f:[['Został ojcem Lota.','11:27'],['Zmarł za życia ojca, Teracha, w chaldejskim Ur, w ziemi swego urodzenia.','11:28'],['Był ojcem Milki i Jiski.','11:29']],
+  note:'Haran to imię mężczyzny. Miasto, do którego dotarł Terach, nazywa się w przekładzie Charan, choć w innych językach oba słowa piszą się podobnie.'},
+ nachor2:{n:'Nachor',s:'brat Abrahama',x:330,r:2,b:'na',g:'m',role:'Syn Teracha, brat Abrahama, mąż Milki, dziadek Rebeki i Labana.',
+  f:[['Ożenił się z Milką, córką swego brata Harana, czyli ze swoją bratanicą.','11:29'],['Milka urodziła mu ośmiu synów: Uca, Buza, Kemuela (ojca Arama), Chesed, Chaza, Pildasza, Jidlafa i Betuela.','22:20-23'],['Nałożnica Reuma urodziła mu Tebacha, Gachama, Tachasza i Maakę.','22:24']]},
+ sara:{n:'Sara',s:'zm. w Hebronie',x:510,r:2,b:'ab',g:'f',role:'Żona Abrahama i jego przyrodnia siostra (córka Teracha). Wcześniej nosiła imię Saraj.',
+  f:[['Była niepłodna.','11:30'],['Abraham powiedział o niej: „córka mojego ojca, tylko z innej matki”. Miała więc z nim wspólnego ojca, Teracha.','20:12'],['Urodziła Izaaka, gdy Abraham miał 100 lat.','21:5'],['Umarła w Kiriat-Arbie, czyli w Hebronie, mając 127 lat.','23:1-2']]},
+ abraham:{n:'Abraham',s:'wcześniej Abram',x:680,r:2,b:'ab',g:'m',role:'Syn Teracha, ojciec Izaaka i Ismaela oraz sześciu synów Ketury.',
+  f:[['Miał 75 lat, gdy wyruszył z Charanu z Saraj i Lotem.','12:4'],['Miał 86 lat, gdy Hagar urodziła Ismaela.','16:16'],['Miał 100 lat, gdy urodził się Izaak.','21:5'],['Po śmierci Sary ożenił się z Keturą, która urodziła mu sześciu synów.','25:1-4'],['Umarł w wieku 175 lat. Pochowali go Izaak i Ismael w jaskini Machpela.','25:7-11']]},
+ hagar:{n:'Hagar',s:'Egipcjanka',x:840,r:2,b:'ab',g:'f',add:1,role:'Egipska służąca Saraj, dana Abramowi za żonę. Matka Ismaela.',
+  f:[['Saraj dała ją Abramowi po 10 latach jego pobytu w Kanaanie.','16:3'],['Gdy zaszła w ciążę, zaczęła pogardzać swoją panią. Później uciekła, a anioł Jehowy kazał jej wrócić.','16:4-9'],['Została wypędzona z Ismaelem po tym, jak Ismael wyśmiewał się z Izaaka. Bóg usłyszał chłopca.','21:9-19']]},
+ ketura:{n:'Ketura',s:'druga żona',x:990,r:2,b:'ab',g:'f',add:1,role:'Żona, którą Abraham wziął po śmierci Sary.',
+  f:[['Urodziła Zimrana, Jokszana, Medana, Midiana, Jiszbaka i Szuacha.','25:1-2'],['Jokszan był ojcem Szeby i Dedana, a Midian miał synów Efę, Efera, Chanocha, Abidę i Eldaę.','25:3-4']]},
+ lot:{n:'Lot',s:'syn Harana',x:60,r:3,b:'ha',g:'m',role:'Bratanek Abrahama, ojciec Moaba i Ben-Ammiego.',
+  f:[['Poszedł z Abramem z Charanu.','12:4-5'],['Po zniszczeniu Sodomy opuścił Coar i zamieszkał z dwiema córkami w jaskini w górach.','19:30']]},
+ jiska:{n:'Jiska',s:'córka Harana',x:185,r:3,b:'ha',g:'f',add:1,role:'Córka Harana, siostra Milki i Lota.',
+  f:[['Rdz 11:29 wymienia ją tylko z imienia jako córkę Harana.','11:29']],
+  note:'Niektóre tradycje żydowskie utożsamiają Jiskę z Sarą, ale tekst biblijny tego nie mówi. Według Rdz 20:12 Sara była córką ojca Abrahama, czyli Teracha.'},
+ milka:{n:'Milka',s:'córka Harana',x:310,r:3,b:'ha',g:'f',role:'Córka Harana, siostra Lota, żona swego stryja Nachora.',
+  f:[['Była córką Harana, który był też ojcem Jiski.','11:29'],['Urodziła Nachorowi ośmiu synów, wśród nich Betuela.','22:20-23']]},
+ betuel:{n:'Betuel',s:'Aramejczyk',x:450,r:3,b:'na',g:'m',role:'Syn Nachora i Milki, ojciec Rebeki i Labana.',
+  f:[['Był jednym z ośmiu synów Milki.','22:22-23'],['Rebeka była jego córką, a Laban synem.','24:15, 24:29'],['Nazwany jest Aramejczykiem.','25:20']]},
+ izaak:{n:'Izaak',s:'syn Abrahama i Sary',x:595,r:3,b:'ab',g:'m',role:'Jedyny syn Sary, mąż Rebeki, ojciec Ezawa i Jakuba.',
+  f:[['Abraham miał 100 lat, gdy się urodził.','21:5'],['Miał 40 lat, gdy ożenił się z Rebeką.','25:20'],['Wprowadził Rebekę do namiotu swojej matki Sary, pokochał ją i znalazł pocieszenie po jej śmierci.','24:67'],['Miał 60 lat, gdy urodziły się bliźnięta Ezaw i Jakub.','25:26']],
+  note:'Rebeka była córką kuzyna Izaaka (Betuel był synem Nachora, brata Abrahama).'},
+ ismael:{n:'Ismael',s:'syn Abrahama i Hagar',x:760,r:3,b:'ab',g:'m',role:'Pierworodny syn Abrahama, syn Hagar. Imię znaczy „Bóg słyszy”.',
+  f:[['Abram miał 86 lat, gdy się urodził.','16:15-16'],['Został wypędzony z matką. Wyrósł na łucznika i zamieszkał na pustkowiu Paran.','21:14-21'],['Jego matka wzięła mu żonę z Egiptu.','21:21'],['Miał dwunastu synów, naczelników rodów. Umarł, mając 137 lat.','25:12-17']]},
+ moab:{n:'Moab',s:'syn Lota',x:60,r:4,b:'ha',g:'m',role:'Syn Lota i jego starszej córki. Praojciec Moabitów.',
+  f:[['Starsza córka Lota urodziła syna Moaba.','19:37']]},
+ benammi:{n:'Ben-Ammi',s:'syn Lota',x:190,r:4,b:'ha',g:'m',role:'Syn Lota i jego młodszej córki. Praojciec Ammonitów.',
+  f:[['Młodsza córka urodziła Ben-Ammiego, który jest ojcem Ammonitów.','19:38']]},
+ laban:{n:'Laban',s:'brat Rebeki',x:330,r:4,b:'na',g:'m',role:'Syn Betuela, brat Rebeki, wuj Jakuba, ojciec Lei i Racheli.',
+  f:[['Był bratem Rebeki.','24:29'],['Był wnukiem Nachora.','29:5'],['Miał starszą córkę Leę i młodszą Rachelę.','29:16']]},
+ rebeka:{n:'Rebeka',s:'córka Betuela',x:470,r:4,b:'na',g:'f',role:'Córka Betuela, żona Izaaka, matka Ezawa i Jakuba.',
+  f:[['Była córką Betuela, syna Milki i Nachora.','24:15'],['Była niepłodna. Izaak modlił się za nią, a Jehowa wysłuchał prośby.','25:21'],['Bliźnięta walczyły w jej łonie. Jehowa zapowiedział, że z niej wyjdą dwa narody.','25:22-23']]},
+ ezaw:{n:'Ezaw',s:'starszy z bliźniaków',x:625,r:4,b:'ab',g:'m',role:'Pierworodny syn Izaaka i Rebeki, brat bliźniak Jakuba.',
+  f:[['Urodził się pierwszy, cały czerwony i owłosiony.','25:25']]},
+ jakub:{n:'Jakub',s:'młodszy z bliźniaków',x:780,r:4,b:'ab',g:'m',role:'Syn Izaaka i Rebeki, mąż Lei i Racheli, ojciec dwunastu synów.',
+  f:[['Urodził się zaraz po Ezawie, trzymając brata za piętę.','25:26'],['Służył siedem lat za Rachelę, ale dostał najpierw Leę. Potem poślubił też Rachelę.','29:18-30']],
+  note:'Obie żony były jego kuzynkami: córkami Labana, brata jego matki.'},
+ lea:{n:'Lea',s:'starsza córka Labana',x:520,r:5,b:'na',g:'f',role:'Starsza córka Labana, pierwsza żona Jakuba.',
+  f:[['Miała oczy pozbawione blasku.','29:17'],['Urodziła Rubena, Symeona, Lewiego i Judę.','29:32-35'],['Urodziła też Issachara, Zebulona i córkę Dinę.','30:17-21']]},
+ rachela:{n:'Rachela',s:'młodsza córka Labana',x:670,r:5,b:'na',g:'f',role:'Młodsza córka Labana, ukochana żona Jakuba.',
+  f:[['Była bardzo piękna.','29:17'],['Urodziła Józefa.','30:22-24'],['Urodziła Beniamina w drodze, niedaleko Efraty, i zmarła przy porodzie. Pochowano ją przy drodze do Efraty, czyli Betlejem.','35:16-19']]},
+ zilpa:{n:'Zilpa',s:'służąca Lei',x:820,r:5,b:'sv',g:'f',add:1,role:'Służąca, którą Laban dał Lei.',
+  f:[['Laban dał ją Lei.','29:24'],['Urodziła Jakubowi Gada i Asera.','30:9-13']]},
+ bilha:{n:'Bilha',s:'służąca Racheli',x:970,r:5,b:'sv',g:'f',add:1,role:'Służąca, którą Laban dał Racheli.',
+  f:[['Laban dał ją Racheli.','29:29'],['Urodziła Jakubowi Dana i Naftalego.','30:1-8']]},
+ synowie:{n:'Dwunastu synów',s:'przodkowie dwunastu plemion',x:745,r:6,b:'ab',g:'m',add:1,w:230,role:'Synowie Jakuba, urodzeni czterem kobietom.',
+  f:[['Lea: Ruben, Symeon, Lewi, Juda, Issachar, Zebulon.','35:23'],['Rachela: Józef i Beniamin.','35:24'],['Bilha: Dan i Naftali.','35:25'],['Zilpa: Gad i Aszer.','35:26'],['Dina była córką Lei.','30:21']]}
+};
+/* małżeństwa */
+const SP = [['abraham','sara'],['abraham','hagar',1],['abraham','ketura',1],['nachor2','milka'],['izaak','rebeka'],['jakub','lea'],['jakub','rachela'],['jakub','zilpa',1],['jakub','bilha',1]];
+/* rodzic(e) → dzieci; 2 rodziców = punkt na linii małżeństwa */
+const FM = [
+ [['nachor1'],['terach']],
+ [['terach'],['haran','nachor2','sara','abraham']],
+ [['haran'],['lot','jiska','milka']],
+ [['nachor2','milka'],['betuel']],
+ [['abraham','sara'],['izaak']],
+ [['abraham','hagar'],['ismael']],
+ [['betuel'],['rebeka','laban']],
+ [['izaak','rebeka'],['ezaw','jakub']],
+ [['laban'],['lea','rachela']],
+ [['lot'],['moab','benammi']],
+ [['lea'],['synowie']],[['rachela'],['synowie']],[['zilpa'],['synowie']],[['bilha'],['synowie']]
+];
+
+const W=1180, NH=48, ROWS=[60,175,295,425,555,685,815], H=ROWS[6]+60;
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e;};
+const COL={an:'var(--an)',ab:'var(--ab)',na:'var(--na)',ha:'var(--ha)',sv:'var(--sv)'};
+const GL=['Pokolenie 0','Pokolenie 1','Pokolenie 2','Pokolenie 3','Pokolenie 4','Pokolenie 5','Pokolenie 6'];
+const nw=id=>P[id].w||124;
+const ctr=id=>[P[id].x,ROWS[P[id].r]];
+let showExt=false, sel='abraham', zoom=1;
+const svg=$('svg'), tree=$('tree');
+const vis=id=>showExt||!P[id].add;
+
+function rel(id){
+  const par=[],chi=[],sp=[];
+  FM.forEach(([ps,cs])=>{ if(cs.includes(id)) ps.forEach(p=>vis(p)&&par.push(p)); if(ps.includes(id)) cs.forEach(c=>vis(c)&&chi.push(c)); });
+  SP.forEach(([a,b,e])=>{ if(e&&!showExt) return; if(a===id&&vis(b))sp.push(b); if(b===id&&vis(a))sp.push(a); });
+  if(id==='jakub'&&showExt) chi.push('synowie');
+  return {par:[...new Set(par)],chi:[...new Set(chi)],sp:[...new Set(sp)]};
+}
+function lineage(id){
+  const set=new Set([id]);
+  (function up(i){ rel(i).par.forEach(p=>{ if(!set.has(p)){set.add(p);up(p);} }); })(id);
+  (function down(i){ rel(i).chi.forEach(c=>{ if(!set.has(c)){set.add(c);down(c);} }); })(id);
+  rel(id).sp.forEach(s=>set.add(s));
+  return set;
+}
+
+function draw(){
+  svg.textContent='';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.style.width=(W*zoom)+'px'; svg.style.height=(H*zoom)+'px';
+  const L=lineage(sel), edges=[], layerE=el('g',{},svg), layerN=el('g',{},svg);
+  ROWS.forEach((y,i)=>{ if(i===6&&!showExt) return; const t=el('text',{x:6,y:y-30,class:'gen'},svg); t.textContent=GL[i]; });
+  /* małżeństwa */
+  SP.forEach(([a,b,e])=>{
+    if(e&&!showExt) return; if(!vis(a)||!vis(b)) return;
+    const A=ctr(a),B=ctr(b); let d;
+    if(A[1]===B[1]&&Math.abs(A[0]-B[0])>200){ const my=A[1]-NH/2-34; d='M'+A[0]+' '+(A[1]-NH/2)+' Q'+((A[0]+B[0])/2)+' '+my+' '+B[0]+' '+(B[1]-NH/2); }
+    else d='M'+A[0]+' '+A[1]+' L'+B[0]+' '+B[1];
+    edges.push({d,ids:[a,b],cls:'edge sp',key:a+'-'+b});
+  });
+  /* rodzice → dzieci */
+  FM.forEach(([ps,cs])=>{
+    const pv=ps.filter(vis); if(!pv.length) return;
+    cs.filter(vis).forEach(c=>{
+      const C=ctr(c); let sx,sy;
+      if(pv.length===2){ const A=ctr(pv[0]),B=ctr(pv[1]); sx=(A[0]+B[0])/2; sy=(A[1]+B[1])/2; }
+      else { const A=ctr(pv[0]); sx=A[0]; sy=A[1]+NH/2; }
+      const ty=C[1]-NH/2, my=(sy+ty)/2;
+      edges.push({d:'M'+sx+' '+sy+' C'+sx+' '+my+' '+C[0]+' '+my+' '+C[0]+' '+ty,ids:[...pv,c],cls:'edge'});
+    });
+  });
+  edges.forEach(e=>{ const p=el('path',{d:e.d,class:e.cls+(e.ids.every(i=>L.has(i))?' hl':'')+(e.ids.every(i=>L.has(i))?'':' dim')},layerE); });
+  /* osoby */
+  Object.keys(P).forEach(id=>{
+    if(!vis(id)) return; const p=P[id], w=nw(id), [cx,cy]=ctr(id), g=el('g',{class:'node'+(p.add?' add':'')+(id===sel?' sel':'')+(L.has(id)?'':' dim'),tabindex:0,role:'button','aria-label':p.n+(p.s?', '+p.s:''),'aria-pressed':id===sel,style:'--c:'+COL[p.b]},layerN);
+    const rx=p.g==='f'?NH/2:8;
+    el('rect',{class:'bx',x:cx-w/2,y:cy-NH/2,width:w,height:NH,rx},g);
+    if(p.g!=='f') el('rect',{class:'st',x:cx-w/2,y:cy-NH/2+8,width:4,height:NH-16,rx:2},g);
+    const t=el('text',{class:'nm',x:cx+(p.g==='f'?0:2),y:cy-(p.s?2:-5),'text-anchor':'middle'},g); t.textContent=p.n;
+    if(p.s){ const s=el('text',{class:'sb',x:cx+(p.g==='f'?0:2),y:cy+13,'text-anchor':'middle'},g); s.textContent=p.s.length>22?p.s.slice(0,21)+'…':p.s; }
+    g.addEventListener('click',()=>pick(id)); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(id);} });
+  });
+}
+
+function pick(id,scroll){
+  sel=id; draw(); detail();
+  if(scroll){ const [cx,cy]=ctr(id); tree.scrollTo({left:cx*zoom-tree.clientWidth/2,top:cy*zoom-tree.clientHeight/2,behavior:'smooth'}); }
+}
+function chip(id){ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=P[id].n+(P[id].s&&P[id].n==='Nachor'?' ('+P[id].s+')':''); b.onclick=()=>pick(id,true); return b; }
+function detail(){
+  const p=P[sel], d=$('detail'), r=rel(sel); d.textContent=''; d.style.setProperty('--c',COL[p.b]);
+  const top=document.createElement('div'); top.className='top';
+  const h=document.createElement('h2'); h.textContent=p.n+(p.s&&p.n==='Nachor'?' ('+p.s+')':''); top.append(h);
+  if(p.add){ const t=document.createElement('span'); t.className='tag add'; t.textContent='dodana osoba'; top.append(t); }
+  d.append(top);
+  const ro=document.createElement('p'); ro.className='role'; ro.textContent=p.role; d.append(ro);
+  [['Rodzice',r.par],['Małżonkowie',r.sp],['Dzieci',r.chi]].forEach(([lab,ids])=>{
+    if(!ids.length) return; const row=document.createElement('div'); row.className='rel'; const b=document.createElement('b'); b.textContent=lab+':'; row.append(b); ids.forEach(i=>row.append(chip(i))); d.append(row);
+  });
+  if(sel==='sara'){ const row=document.createElement('div'); row.className='rel'; const b=document.createElement('b'); b.textContent='Ojciec:'; row.append(b,chip('terach')); const s=document.createElement('span'); s.textContent='(matka inna niż matka Abrahama, nieznana z imienia)'; row.append(s); d.append(row); }
+  if(sel==='moab'||sel==='benammi'){ const row=document.createElement('div'); row.className='rel'; const b=document.createElement('b'); b.textContent='Matka:'; row.append(b); const s=document.createElement('span'); s.textContent=sel==='moab'?'starsza córka Lota (bez imienia)':'młodsza córka Lota (bez imienia)'; row.append(s); d.append(row); }
+  if(sel==='ismael'){ const row=document.createElement('div'); row.className='rel'; const b=document.createElement('b'); b.textContent='Matka:'; row.append(b); const s=document.createElement('span'); s.textContent='Hagar, egipska służąca (włącz „Dodatkowe osoby”, aby ją zobaczyć na schemacie)'; row.append(s); d.append(row); }
+  const ul=document.createElement('ul'); ul.className='facts';
+  p.f.forEach(([t,ref])=>{ const li=document.createElement('li'); const s=document.createElement('span'); s.textContent=t; const a=document.createElement('a'); a.className='ref'; a.href=REF(ref); a.target='_blank'; a.rel='noopener'; a.textContent='Rdz '+ref; li.append(s,a); ul.append(li); });
+  d.append(ul);
+  if(p.note){ const n=document.createElement('div'); n.className='note'; n.textContent=p.note; d.append(n); }
+}
+
+/* zoom */
+const fit=()=>{ const f=Math.max(0.7,Math.min(1,(tree.clientWidth-20)/W)); zoom=f; draw(); };
+$('zi').onclick=()=>{ zoom=Math.min(1.6,zoom*1.2); draw(); };
+$('zo').onclick=()=>{ zoom=Math.max(0.4,zoom/1.2); draw(); };
+$('zf').onclick=fit;
+$('ext').onchange=e=>{ showExt=e.target.checked; if(!vis(sel)) sel='abraham'; draw(); detail(); };
+fit(); detail();
+})();
+</script>
+</body>
+</html>

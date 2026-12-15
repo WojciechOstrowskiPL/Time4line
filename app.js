@@ -873,11 +873,17 @@ I18N.on(() => {
   ex.querySelectorAll('[data-xtab]').forEach(b => b.addEventListener('click', () => xTab(b.dataset.xtab)));
   const openX = () => { ex.hidden = false; (ex.querySelector('.xlist:not([hidden]) button') || $('extra-close')).focus(); };
   const closeX = () => { ex.hidden = true; $('extraBtn').focus(); };
-  const openGen = () => { ex.hidden = true; gen.hidden = false; if (!fr.getAttribute('src')) fr.src = fr.dataset.src; else syncGen(); $('gen-close').focus(); };
-  const closeGen = () => { gen.hidden = true; xTab('topics'); ex.hidden = false; $('x-gen').focus(); };
+  let genBtn = 'x-gen';
+  const openGen = (src, key, btn) => {   // to samo okno i ramka dla różnych stron z Zagadnień
+    genBtn = btn; ex.hidden = true; gen.hidden = false;
+    const h = $('gen-h'); h.dataset.i18n = key; h.textContent = T(key); fr.title = h.textContent;
+    if (fr.getAttribute('src') !== src) fr.src = src; else syncGen();
+    $('gen-close').focus();
+  };
+  const closeGen = () => { gen.hidden = true; xTab('topics'); ex.hidden = false; $(genBtn).focus(); };
   fr.addEventListener('load', syncGen);
   $('theme').addEventListener('click', () => setTimeout(syncGen, 0));
-  $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('extra-x').onclick = closeX; $('x-gen').onclick = openGen; $('gen-close').onclick = closeGen;
+  $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('extra-x').onclick = closeX; $('x-gen').onclick = () => openGen('rodowody.html', 'x_gen', 'x-gen'); $('x-fam').onclick = () => openGen('rodzina.html', 'x_fam', 'x-fam'); $('gen-close').onclick = closeGen;
   ex.addEventListener('click', e => { if (e.target === ex) closeX(); });
   gen.addEventListener('click', e => { if (e.target === gen) closeGen(); });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!mp.hidden) { if (e.target && e.target.closest && e.target.closest('.mcombo') && !e.target.closest('.mcombo').querySelector('.mlist').hidden) return; closeMap(); } else if (!gen.hidden) closeGen(); else if (!ex.hidden) closeX(); });
