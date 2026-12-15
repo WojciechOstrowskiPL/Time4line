@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dwunastu apostołów</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+/* Paleta i zmienne wzięte z Time4line (index.html), żeby strona dała się wstawić do Dodatków bez zmian wyglądu */
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --text:#1d1d1b; --muted:#6b6a65; --line:#c4c2ba; --grid:#e7e5de;
+  --accent:#2f5d8a; --navy:#14306c; --hi:#2f7fd8; --shadow:0 1px 3px rgba(0,0,0,.12);
+  --ab:#2f6db5; --na:#2e8b57; --ha:#8e44ad; --an:#5b6b7a; --sv:#c77c0e; --mar:#c0392b; --ok:#2e8b57; --add:#c77c0e;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+    --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+    --ab:#6ea8ea; --na:#5cc08a; --ha:#b88ad8; --an:#9fb0c0; --sv:#f0ac45; --mar:#e8796d; --ok:#5cc08a; --add:#f0ac45;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+  --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+  --ab:#6ea8ea; --na:#5cc08a; --ha:#b88ad8; --an:#9fb0c0; --sv:#f0ac45; --mar:#e8796d; --ok:#5cc08a; --add:#f0ac45;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font);
+  padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(26px,5.5vw,38px);font-weight:700;color:var(--navy);letter-spacing:-.01em}
+h2{font-size:19px;font-weight:700;color:var(--navy)}
+h3{font-size:15px;font-weight:700}
+.kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.lead{color:var(--muted);margin:8px 0 0;max-width:70ch}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,.node:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.pad{padding:16px}
+
+/* drzewo */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.legend svg{width:30px;height:10px;overflow:visible}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none}
+.sw input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.zb{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:600 18px/1 var(--font);cursor:pointer}
+.zb:hover{border-color:var(--accent)}
+.tree{overflow:auto;max-height:78vh;padding:6px 10px 14px;touch-action:pan-x pan-y;position:relative;background:
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 130px}
+.tree svg{display:block}
+.gen{font-size:11px;fill:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.node{cursor:pointer;outline:none}
+.node rect.bx{fill:var(--surface);stroke:var(--c);stroke-width:1.6;transition:opacity .15s}
+.node rect.st{fill:var(--c)}
+.node.add rect.bx{stroke-dasharray:4 3}
+.node text.nm{font:600 13.5px var(--font);fill:var(--text)}
+.node text.sb{font:400 10.5px var(--font);fill:var(--muted)}
+.node.sel rect.bx{stroke-width:3;fill:color-mix(in srgb,var(--c) 14%,var(--surface))}
+.node:hover rect.bx{stroke-width:2.6}
+.node,.edge{transition:opacity .15s}
+.dim{opacity:.22}
+.edge{fill:none;stroke:var(--an);stroke-width:1.6}
+.edge.sp{stroke:var(--mar);stroke-width:2;stroke-dasharray:6 4}
+.edge.hl{stroke-width:2.8;stroke:var(--navy)}
+.edge.sp.hl{stroke:var(--mar);stroke-width:3.2}
+.hint{padding:0 16px 12px;font-size:12.5px;color:var(--muted)}
+
+/* karta osoby */
+.pcard{padding:18px 18px 16px;border-left:6px solid var(--c)}
+.pcard .top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.pcard h2{color:var(--text);font-size:24px}
+.tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--c);color:var(--c)}
+.tag.add{--c:var(--add)}
+.role{color:var(--muted);margin:4px 0 12px}
+.rel{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px;font-size:13px}
+.rel b{color:var(--muted);font-weight:600}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:3px 10px;font:500 13px var(--font);cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.facts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.facts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding-top:8px;border-top:1px solid var(--grid)}
+.facts li:first-child{border-top:0;padding-top:0}
+.ref{font-size:12px;white-space:nowrap}
+.note{margin-top:12px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--add) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--add) 45%,var(--line));font-size:13.5px}
+
+/* tabela weryfikacji */
+details.card>summary{cursor:pointer;padding:14px 16px;font-weight:700;color:var(--navy);list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"▾";color:var(--muted)}
+details.card[open]>summary::after{content:"▴"}
+.tw{overflow-x:auto;padding:0 6px 10px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+th,td{text-align:left;padding:7px 10px;border-top:1px solid var(--grid);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
+td.ok{color:var(--ok);font-weight:700;width:34px}
+td small{color:var(--muted)}
+
+/* uwagi / propozycje */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.nt{padding:14px 16px;border-top:4px solid var(--c);display:flex;flex-direction:column;gap:6px}
+.nt p{margin:0;font-size:14px}
+.nt .tg{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.src{font-size:13px;color:var(--muted)}
+.src ul{margin:6px 0 0;padding-left:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:560px){.facts li{grid-template-columns:1fr}.pcard h2{font-size:21px}}
+
+/* apostołowie */
+.steps{margin:0;padding:12px 16px 16px;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.steps li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);min-width:0;display:flex;flex-direction:column;gap:4px}
+.steps .num{font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.steps b{font-size:14px}
+.steps p{margin:0;font-size:13px;color:var(--muted)}
+.steps a{font-size:12.5px;margin-top:auto}
+.sechead{padding:14px 16px 0}
+.sechead p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:12px 16px 16px}
+.pk{border:1.5px solid var(--c);border-left-width:6px;border-radius:10px;background:var(--surface);color:var(--text);padding:8px 10px;text-align:left;font:inherit;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pk b{font-size:14px;line-height:1.25}
+.pk small{font-size:11.5px;color:var(--muted);line-height:1.25}
+.pk:hover{border-color:var(--hi)}
+.pk[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 15%,var(--surface));box-shadow:0 0 0 2px var(--c)}
+.pk.add{border-style:dashed}
+.sec{margin:14px 0 0}
+.sec h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.fun{margin-top:14px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line))}
+.fun b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--c);margin-bottom:2px}
+.fun span{display:block}
+.note{margin-top:10px;font-size:13px;color:var(--muted);border-left:3px solid var(--add);padding-left:10px}
+.ref{font-size:12.5px;white-space:nowrap}
+.gridc{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;padding:12px 16px 16px}
+.gridc div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);min-width:0}
+.gridc h3{font-size:14px;margin-bottom:4px}
+.gridc p{margin:0;font-size:13.5px}
+.gridc a{font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="lead">Dwunastu apostołów Jezusa: imiona, krewni, moment wyboru i ciekawostki (Mt 10, Mk 3, Łk 6, J 1, Dz 1; Biblia w przekładzie Nowego Świata). Wybierz apostoła, aby zobaczyć jego kartę.</p>
+</header>
+
+<section class="card" aria-label="Jak byli powoływani">
+  <div class="sechead"><h2>Jak Jezus ich powoływał</h2><p>Etapy powołania. Ewangelie nie podają dat, więc to nie jest ścisła chronologia.</p></div>
+  <ol class="steps pad" id="steps"></ol>
+</section>
+
+<section class="card" aria-label="Wybór apostoła">
+  <div class="sechead"><h2>Dwunastu</h2><p>Kolejność jak w Łk 6:14-16. Kolor lewego paska oznacza czwórkę, w jakiej apostołowie występują w listach. Przerywane obramowanie: Maciej, wybrany później.</p></div>
+  <div class="picker" id="picker"></div>
+  <div class="legend pad" style="padding-top:0">
+    <span style="--c:var(--ab)"><i></i>Czwórka 1: Piotr, Andrzej, Jakub, Jan</span>
+    <span style="--c:var(--na)"><i></i>Czwórka 2: Filip, Bartłomiej, Mateusz, Tomasz</span>
+    <span style="--c:var(--ha)"><i></i>Czwórka 3: Jakub, Szymon, Judas, Judasz Iskariot</span>
+  </div>
+</section>
+
+<section id="detail" class="card pcard" aria-live="polite"></section>
+
+<section class="card" aria-label="Ciekawostki">
+  <div class="sechead"><h2>Ciekawostki o całej Dwunastce</h2></div>
+  <div class="gridc" id="trivia"></div>
+</section>
+
+</div>
+
+<script>
+(function(){
+const BK={'Mt':40,'Mk':41,'Łk':42,'J':43,'Dz':44,'1 Kor':46};
+const REF=r=>{const m=r.match(/^(.+?) (\d+):/);return 'https://wol.jw.org/pl/wol/b/r12/lp-p/nwtsty/'+BK[m[1]]+'/'+m[2];};
+const $=id=>document.getElementById(id);
+const COL={1:'var(--ab)',2:'var(--na)',3:'var(--ha)',4:'var(--sv)'};
+
+/* etapy powołania */
+const STEPS=[
+ ['Pierwsi uczniowie','Andrzej i drugi uczeń (według komentarza prawdopodobnie Jan) idą za Jezusem. Andrzej przyprowadza Piotra, potem Jezus zaprasza Filipa, a Filip mówi o Jezusie Natanaelowi.','J 1:40'],
+ ['Czterech rybaków','Nad Jeziorem Galilejskim Jezus woła Szymona i Andrzeja, a dalej Jakuba i Jana. Zostawiają sieci, łódź i ojca.','Mt 4:18'],
+ ['Celnik Lewi','Jezus widzi Lewiego, syna Alfeusza, przy urzędzie celnym i mówi: „Bądź moim naśladowcą”. Lewi robi ucztę w swoim domu.','Mk 2:14'],
+ ['Wybór Dwunastu','Jezus spędza noc na górze na modlitwie. Gdy nastaje dzień, wybiera z uczniów dwunastu i nazywa ich apostołami.','Łk 6:12'],
+ ['Wysłani po dwóch','Jezus wzywa Dwunastu, daje im władzę nad nieczystymi duchami i zaczyna ich wysyłać po dwóch.','Mk 6:7'],
+ ['Maciej po Judaszu','Po wniebowstąpieniu zbór wskazuje dwóch kandydatów, modli się i rzuca losy. Los pada na Macieja.','Dz 1:26']
+];
+
+/* g: czwórka (1-3), 4 = Maciej. rel: [etykieta, tekst, id lub null] */
+const A=[
+{id:'piotr',n:'Szymon Piotr',g:1,sb:'rybak, brat Andrzeja',names:'Szymon, Kefas (semickie), Piotr (greckie), Bar-Jonasz („syn Jonasza”)',
+ role:'Rybak, który dzielił dom z bratem Andrzejem. Na wszystkich listach apostołów jest pierwszy.',
+ rel:[['Brat','Andrzej','andrzej'],['Ojciec','Jan lub Jona (Jonasz)',null],['Żona','wspomina o niej 1 Kor 9:5; towarzyszyła mu czasem w służbie',null],['Teściowa','uzdrowiona z gorączki w jego domu',null]],
+ ch:[['Andrzej przyprowadził go do Jezusa, a Jezus nadał mu imię Kefas.','J 1:40'],['Nad Jeziorem Galilejskim usłyszał: „Chodźcie za mną, a uczynię was rybakami ludzi”. Od razu zostawił sieci.','Mt 4:19'],['Po cudownym połowie Jezus powiedział mu: „Od tej pory będziesz łowił ludzi”. Piotr zostawił wszystko.','Łk 5:10'],['Znalazł się w gronie dwunastu wybranych po nocy modlitwy Jezusa.','Łk 6:12']],
+ f:[['Wyznał: „Ty jesteś Chrystus, Syn Boga żywego”. Jezus obiecał mu klucze Królestwa Niebios.','Mt 16:16'],['Jezus polecił mu zapłacić podatek świątynny za siebie i za Jezusa monetą znalezioną w pysku ryby.','Mt 17:24'],['Trzy razy zaparł się Jezusa i gorzko zapłakał.','Mt 26:69'],['Po zmartwychwstaniu Jezus trzy razy zapytał go, czy go kocha, i polecił: „Karm moje owieczki”.','J 21:15'],['W Pięćdziesiątnicę przemówił do tłumu, a tego dnia przyłączyło się do uczniów około 3000 osób.','Dz 2:41'],['Herod uwięził go w czasie Święta Przaśników.','Dz 12:3']],
+ fun:'Kefas i Piotr znaczą mniej więcej „odłam skalny”. Przypis do Mt 16:18 wyjaśnia, że skałą w słowach Jezusa jest Chrystus, a nie sam Piotr.',
+ note:'Rękopisy podają ojca Piotra raz jako Jana (J 1:42), raz jako Jonę (Mt 16:17).'},
+
+{id:'andrzej',n:'Andrzej',g:1,sb:'brat Piotra',names:'Andrzej',
+ role:'Brat Szymona Piotra. Najpierw uczeń Jana Chrzciciela.',
+ rel:[['Brat','Szymon Piotr','piotr']],
+ ch:[['Jako jeden z dwóch uczniów Jana Chrzciciela poszedł za Jezusem, a potem przyprowadził do niego brata.','J 1:40'],['Nad Jeziorem Galilejskim Jezus zawołał go razem z Piotrem. Byli rybakami.','Mt 4:18'],['Został wybrany do Dwunastu. Na liście w Łk 6:14 stoi zaraz po Piotrze.','Łk 6:14']],
+ f:[['Przy cudzie z chlebami wskazał chłopca z pięcioma chlebami jęczmiennymi i dwiema rybkami, ale wątpił, czy to wystarczy.','J 6:8'],['Razem z Filipem przekazał Jezusowi prośbę Greków, którzy chcieli go zobaczyć.','J 12:22']],
+ fun:'Trzy razy Jan pokazuje go, jak komuś kogoś przedstawia: Piotra (J 1:42), chłopca z chlebami (J 6:8) i Greków (J 12:22).',
+ note:'Drugim uczniem Jana Chrzciciela w J 1:35-40 jest według komentarza prawdopodobnie apostoł Jan.'},
+
+{id:'jakub',n:'Jakub, syn Zebedeusza',g:1,sb:'brat Jana, „syn gromu”',names:'Jakub, Boanerges („synowie gromu”, przydomek wspólny z Janem)',
+ role:'Rybak, brat Jana, jeden z trzech uczniów najbliższych Jezusowi. Pierwszy z Dwunastu, który zginął jako męczennik.',
+ rel:[['Ojciec','Zebedeusz, rybak z łodzią i robotnikami',null],['Brat','Jan','jan'],['Matka','Salome (możliwe, według przypisów)',null],['Wspólnicy w połowach','Piotr i Andrzej','piotr']],
+ ch:[['Jezus zobaczył go w łodzi z ojcem, gdy naprawiał sieci. Zawołał go, a Jakub zostawił łódź i ojca.','Mt 4:21'],['Był wspólnikiem Szymona w połowie, w którym sieci zaczęły się rwać.','Łk 5:10'],['Został wybrany do Dwunastu po nocy modlitwy Jezusa.','Łk 6:14']],
+ f:[['Razem z Piotrem i Janem był z Jezusem na górze przemienienia.','Mt 17:1'],['Jego matka poprosiła Jezusa o miejsca w Królestwie dla obu synów. Pozostałych dziesięciu oburzyło się na braci.','Mt 20:20'],['W Getsemani Jezus zabrał ze sobą Piotra i dwóch synów Zebedeusza.','Mt 26:37'],['Herod kazał go ściąć mieczem. Stało się to przypuszczalnie około 44 r. n.e.','Dz 12:2']],
+ fun:'Boanerges znaczy „synowie gromu”. Komentarz łączy ten przydomek z płomiennym entuzjazmem braci.',
+ note:'Przypisy zakładają, że Salome była matką Jakuba i Jana. J 19:25 sugeruje, że mogła być siostrą Marii, matki Jezusa, a wtedy bracia byliby kuzynami Jezusa. To możliwość, nie pewnik.'},
+
+{id:'jan',n:'Jan, syn Zebedeusza',g:1,sb:'brat Jakuba, „syn gromu”',names:'Jan, Boanerges („synowie gromu”)',
+ role:'Rybak, brat Jakuba. Powszechnie uważa się, że to „uczeń, którego Jezus szczególnie kochał”.',
+ rel:[['Ojciec','Zebedeusz',null],['Brat','Jakub','jakub'],['Matka','Salome (możliwe)',null]],
+ ch:[['Prawdopodobnie to bezimienny uczeń Jana Chrzciciela, który razem z Andrzejem poszedł za Jezusem.','J 1:35'],['Zostawił łódź i ojca, gdy Jezus go zawołał.','Mt 4:21'],['Został wybrany do Dwunastu po nocy modlitwy Jezusa.','Łk 6:14']],
+ f:[['Był na górze przemienienia razem z Piotrem i Jakubem.','Mt 17:1'],['Pod palem męki Jezus powierzył mu opiekę nad swoją matką Marią. Uczeń od razu zabrał ją do siebie.','J 19:26'],['Piotr zapytał o niego: „Panie, a co z nim?”. Jezus odpowiedział, że to nie sprawa Piotra.','J 21:21']],
+ fun:'Przypis wyjaśnia, że Jezus powierzył Marię właśnie Janowi, bo ten już okazał wiarę, a przyrodni bracia Jezusa wtedy jeszcze nie byli jego uczniami.',
+ note:'Utożsamienie z umiłowanym uczniem jest powszechne, ale Biblia nie wymienia imienia wprost.'},
+
+{id:'filip',n:'Filip',g:2,sb:'z Betsaidy w Galilei',names:'Filip',
+ role:'Pochodził z Betsaidy w Galilei. Do Jezusa przyprowadził Natanaela.',
+ rel:[['Znajomy','Natanael (Bartłomiej)','bart']],
+ ch:[['Jezus sam go zaprosił, aby został jego uczniem. Filip od razu powiedział o tym Natanaelowi.','J 1:43'],['Został wybrany do Dwunastu. W liście stoi obok Bartłomieja.','Łk 6:14']],
+ f:[['Jezus wypróbował go pytaniem, skąd kupić chleb dla tłumu. Filip odpowiedział, że nawet 200 denarów nie wystarczy.','J 6:5'],['Greccy goście święta podeszli do niego z prośbą: „Panie, chcielibyśmy zobaczyć Jezusa”. Filip powiedział o tym Andrzejowi.','J 12:21'],['W ostatni wieczór poprosił: „Panie, pokaż nam Ojca i to nam wystarczy”. Jezus odpowiedział: „Filipie, tyle czasu jestem z wami, a nie poznałeś mnie?”.','J 14:8']],
+ fun:'Jan zaznacza, że Jezus pytał go o chleb, aby go wypróbować. Filip policzył koszt, a cud nakarmił tłum.'},
+
+{id:'bart',n:'Bartłomiej (Natanael)',g:2,sb:'z Kany Galilejskiej',names:'Bartłomiej, Natanael („Bóg dał”)',
+ role:'Według komentarza prawdopodobnie ten sam człowiek co Natanael. Pochodził z Kany Galilejskiej.',
+ rel:[['Znajomy','Filip','filip']],
+ ch:[['Filip rozmawiał z nim o Jezusie, a Natanael poszedł zobaczyć.','J 1:45'],['Został wybrany do Dwunastu po nocy modlitwy Jezusa.','Łk 6:14']],
+ f:[['Zapytał: „Z Nazaretu może być coś dobrego?”. Przypis mówi, że zdziwienie mogło wynikać z proroctwa o Betlejem jako miejscu pochodzenia Mesjasza.','J 1:46'],['Jezus nazwał go: „To naprawdę Izraelita, w którym nie ma fałszu”.','J 1:47'],['Po zmartwychwstaniu był nad Jeziorem Tyberiadzkim razem z Piotrem, Tomaszem i innymi.','J 21:2']],
+ fun:'Jezus pochwalił jego szczerość. Przypis zauważa, że imię Izrael przypomina Jakuba, który walczył z aniołem.',
+ note:'Tożsamość Natanaela z Bartłomiejem jest prawdopodobna, ale nie pewna. Przemawia za nią to, że w listach Bartłomiej stoi obok Filipa, a Natanael w J 1 występuje razem z Filipem.'},
+
+{id:'mateusz',n:'Mateusz (Lewi)',g:2,sb:'celnik, syn Alfeusza',names:'Lewi (Mk 2:14; Łk 5:27), Mateusz (w listach apostołów)',
+ role:'Celnik przy urzędzie celnym w okolicy Kafarnaum.',
+ rel:[['Ojciec','Alfeusz (prawdopodobnie nie ten sam co ojciec Jakuba)',null]],
+ ch:[['Jezus zobaczył go przy urzędzie celnym i powiedział: „Bądź moim naśladowcą”.','Mk 2:14'],['Mateusz nazywa go w swojej relacji Mateuszem.','Mt 9:9'],['Został wybrany do Dwunastu po nocy modlitwy Jezusa.','Łk 6:15']],
+ f:[['W swoim domu wydał ucztę, na której byli też liczni celnicy i grzesznicy.','Mk 2:15'],['Jezus odpowiedział krytykom, że zdrowi nie potrzebują lekarza, i że przyszedł wzywać grzeszników.','Mk 2:17']],
+ fun:'Dwa imiona jednego człowieka: Marek i Łukasz piszą o celniku Lewim, a w listach apostołów występuje Mateusz. Biblia nie mówi, czy miał imię Mateusz już przed powołaniem.',
+ note:'Mk 2:14 jako jedyny podaje, że Lewi był synem Alfeusza.'},
+
+{id:'tomasz',n:'Tomasz',g:2,sb:'zwany Bliźniakiem',names:'Tomasz (z aramejskiego „bliźniak”), Dídymos (greckie „bliźniak”)',
+ role:'Jeden z Dwunastu, znany z odwagi i z wątpliwości.',
+ rel:[],
+ ch:[['Został wybrany do Dwunastu po nocy modlitwy Jezusa.','Łk 6:15']],
+ f:[['Powiedział do pozostałych uczniów: „Tak, chodźmy i my, żeby z nim umrzeć”.','J 11:16'],['W ostatni wieczór zapytał: „Panie, nie wiemy, dokąd idziesz. Jak więc możemy znać drogę?”.','J 14:5'],['Nie był z uczniami, gdy ukazał się im zmartwychwstały Jezus, i oświadczył, że nie uwierzy bez dotknięcia śladów gwoździ.','J 20:24'],['Osiem dni później zawołał: „Mój Pan i mój Bóg!”.','J 20:28'],['Był wśród uczniów nad Jeziorem Tyberiadzkim.','J 21:2']],
+ fun:'Komentarz do J 20:28 wyjaśnia, że Tomasz nazwał Jezusa Bogiem w sensie przedstawiciela prawdziwego Boga, nie Boga Wszechmocnego (por. J 20:17).',
+ note:'Biblia nie podaje jego rodziny.'},
+
+{id:'jakuba',n:'Jakub, syn Alfeusza',g:3,sb:'prawdopodobnie „Mniejszy”',names:'Jakub, prawdopodobnie „Jakub Mniejszy” (Mk 15:40)',
+ role:'O tym apostole Biblia mówi niewiele. Prawdopodobnie to ten sam, którego Mk 15:40 nazywa Jakubem Mniejszym.',
+ rel:[['Ojciec','Alfeusz (według niektórych to samo co Klopas)',null],['Matka','Maria (Mk 15:40; możliwe, że żona Klopasa z J 19:25)',null],['Brat','Joses (Jozes)',null]],
+ ch:[['Występuje w każdej liście Dwunastu jako syn Alfeusza.','Łk 6:15']],
+ f:[['Jego matka Maria obserwowała ukrzyżowanie z oddali. Wcześniej wraz z innymi kobietami towarzyszyła Jezusowi w Galilei i mu usługiwała.','Mk 15:40'],['Maria, żona Klopasa, stała pod palem męki. Komentarz uznaje za możliwe, że była żoną Alfeusza.','J 19:25']],
+ fun:'Przydomek „Mniejszy” może oznaczać, że był młodszy albo niższy od Jakuba, syna Zebedeusza.',
+ note:'Utożsamienie z Jakubem Mniejszym i matki z Marią z Mk 15:40 to wnioski z komentarzy, nie wprost z tekstu. Lewi z Mk 2:14 jest synem innego Alfeusza.'},
+
+{id:'szymonz',n:'Szymon Gorliwy',g:3,sb:'zwany też Kananejczykiem',names:'Szymon Gorliwy (Łk 6:15), Szymon Kananejczyk (Mt 10:4; Mk 3:18)',
+ role:'Drugi Szymon w gronie Dwunastu. Przydomek odróżnia go od Szymona Piotra.',
+ rel:[],
+ ch:[['Łukasz wymienia go po Jakubie, synu Alfeusza, jako Szymona zwanego Gorliwym.','Łk 6:15']],
+ f:[['Marek i Mateusz piszą „Kananejczyk”, Łukasz oddaje to greckim słowem zelotés, „gorliwy”.','Mk 3:18'],['Po wniebowstąpieniu jest wśród jedenastu apostołów wymienionych w Dz 1:13.','Dz 1:13']],
+ fun:'Przypis dopuszcza, że należał do zelotów, żydowskiego ugrupowania sprzeciwiającego się Rzymowi. Może też chodzić po prostu o jego gorliwość.',
+ note:'Biblia nie podaje jego rodziny ani okoliczności powołania.'},
+
+{id:'juda',n:'Judas, syn Jakuba',g:3,sb:'prawdopodobnie Tadeusz',names:'Judas, syn Jakuba (Łk 6:16; Dz 1:13), prawdopodobnie Tadeusz (Mt 10:3; Mk 3:18)',
+ role:'Jan pisze o nim jako o Judasie, który nie jest Iskariotem. Imię Tadeusz mogło go odróżniać od zdrajcy.',
+ rel:[['Ojciec','Jakub',null]],
+ ch:[['Łukasz i Dzieje wymieniają go jako Judasa, syna Jakuba. Mateusz i Marek w tym miejscu mają Tadeusza.','Łk 6:16']],
+ f:[['W ostatni wieczór zapytał: „Panie, co się stało? Czemu chcesz wyraźnie pokazać się nam, a nie światu?”.','J 14:22'],['Po wniebowstąpieniu był wśród jedenastu apostołów wymienionych w Dz 1:13.','Dz 1:13']],
+ fun:'Trzy imiona się powtarzają: Szymon (Piotr i Gorliwy), Jakub (Zebedeusza i Alfeusza) i Judas (syn Jakuba i Iskariot). Dlatego przy każdym jest dopisek.',
+ note:'Tożsamość Tadeusza z Judasem, synem Jakuba, jest prawdopodobna według komentarza, ale Biblia jej wprost nie stwierdza.'},
+
+{id:'judasz',n:'Judasz Iskariot',g:3,sb:'zdrajca',names:'Judasz Iskariot („człowiek z Keriot”, możliwe znaczenie)',
+ role:'Na każdej liście wymieniany jako ostatni. Łukasz pisze o nim, że „stał się zdrajcą”.',
+ rel:[['Ojciec','Szymon Iskariot',null]],
+ ch:[['Łukasz pisze, że „stał się zdrajcą”, czyli nie był nim, gdy go wybrano.','Łk 6:16']],
+ f:[['Jezus powiedział, że jeden z Dwunastu jest oszczercą. Jan wyjaśnia, że chodzi o Judasza, syna Szymona Iskarioty.','J 6:70'],['Pod opieką miał szkatułkę z pieniędzmi i kradł z niej.','J 12:6'],['Zapytał, co mu dadzą za wydanie Jezusa. Obiecali mu 30 srebrników.','Mt 26:15'],['Przypis do Mt 26:49 mówi, że „czule” pocałował Jezusa, co świadczyło o podstępie i obłudzie.','Mt 26:49'],['Odczuł wyrzuty sumienia, zwrócił srebrniki i odebrał sobie życie. Za te pieniądze kupiono pole garncarza, zwane Polem Krwi.','Mt 27:3'],['Piotr w Dz 1:16-19 wspomina jego los i pole Akeldama.','Dz 1:16']],
+ fun:'Przypis do Łk 6:16: gdy Judasz został uczniem i apostołem, nie był zdrajcą. Stał się nim później z własnego wyboru, a Jezus wiedział o tej zmianie od chwili, gdy nastąpiła (J 6:64).'},
+
+{id:'maciej',n:'Maciej',g:4,sb:'zamiast Judasza',names:'Maciej',add:1,
+ role:'Wybrany na miejsce Judasza Iskarioty, gdy apostołowie byli już tylko jedenastu.',
+ rel:[['Drugi kandydat','Józef zwany Barsabbasem, czyli Justusem',null]],
+ ch:[['Piotr przemówił do około 120 braci. Miejsce mógł zająć ten, kto towarzyszył apostołom od chrztu Jana aż do wniebowstąpienia i mógł świadczyć o zmartwychwstaniu.','Dz 1:21'],['Wskazano dwóch: Józefa Barsabbasa i Macieja.','Dz 1:23'],['Zebrani modlili się do Jehowy, by wskazał wybranego, i rzucili losy. Los padł na Macieja, którego dołączono do jedenastu.','Dz 1:24']],
+ f:[['W Pięćdziesiątnicę Piotr stanął „razem z Jedenastoma”, czyli w gronie, w którym był już Maciej.','Dz 2:14']],
+ fun:'Jedyny z apostołów wybrany losem po modlitwie zboru, a nie bezpośrednio przez Jezusa.',
+ note:'Poza tym wyborem w tym fragmencie Dziejów nie ma o Macieju więcej szczegółów.'}
+];
+const BYID=Object.fromEntries(A.map(a=>[a.id,a]));
+
+const TRIVIA=[
+ ['Piotr pierwszy, Judasz ostatni','Piotr jest pierwszy w każdej liście: Mt 10:2, Mk 3:16, Łk 6:14 i Dz 1:13. Judasz Iskariot zamyka listy w Ewangeliach.','Mt 10:2'],
+ ['Trzy powtarzające się imiona','Szymon (Piotr i Gorliwy), Jakub (Zebedeusza i Alfeusza) i Judas (syn Jakuba i Iskariot). Dlatego przy każdym jest dopisek.','Łk 6:14'],
+ ['Czterech rybaków i celnik','Szymon, Andrzej, Jakub i Jan łowili ryby, a Lewi (Mateusz) był celnikiem. O zajęciu pozostałych te fragmenty nic nie mówią.','Mt 4:18'],
+ ['Wspólnicy w połowach','Piotr i Andrzej byli wspólnikami w rybołówstwie z Jakubem i Janem. W łodzi Szymona Jakub i Jan pomagali przy połowie, w którym sieci się rwały.','Łk 5:7'],
+ ['Wewnętrzny krąg','Piotr, Jakub i Jan byli z Jezusem na górze przemienienia, a w Getsemani Jezus zabrał ich ze sobą.','Mt 17:1'],
+ ['Dwie pary braci','Piotr i Andrzej oraz Jakub i Jan. Dwaj synowie Zebedeusza dostali od Jezusa wspólny przydomek Boanerges.','Mk 3:17'],
+ ['Pytania z ostatniego wieczoru','Tomasz zapytał o drogę, Filip prosił, by Jezus pokazał Ojca, a Judas (nie Iskariot) pytał, czemu Jezus objawi się tylko uczniom.','J 14:5'],
+ ['Kobiety w tle','Wśród kobiet, które towarzyszyły Jezusowi w Galilei i mu usługiwały, były Maria, matka Jakuba Mniejszego, i Salome, prawdopodobnie matka Jakuba i Jana.','Mk 15:40'],
+ ['Wysyłani po dwóch','Jezus wysyłał Dwunastu po dwóch. Mieli zabrać tylko laskę i sandały, bez chleba, torby i pieniędzy.','Mk 6:7']
+];
+
+let sel='piotr';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const link=(txt,ref)=>{const a=el('a','ref',txt);a.href=REF(ref);a.target='_blank';a.rel='noopener';return a;};
+
+function steps(){const ol=$('steps');STEPS.forEach(([t,d,ref],i)=>{const li=el('li');li.appendChild(el('span','num','ETAP '+(i+1)));li.appendChild(el('b','',t));li.appendChild(el('p','',d));li.appendChild(link(ref,ref));ol.appendChild(li);});}
+function picker(){const p=$('picker');p.textContent='';A.forEach(a=>{const b=el('button','pk'+(a.add?' add':''));b.type='button';b.style.setProperty('--c',COL[a.g]);b.setAttribute('aria-pressed',String(a.id===sel));b.appendChild(el('b','',a.n));b.appendChild(el('small','',a.sb));b.onclick=()=>pick(a.id,true);p.appendChild(b);});}
+function pick(id,scroll){sel=id;picker();detail();if(scroll)$('detail').scrollIntoView({block:'nearest',behavior:'smooth'});}
+function sec(d,title){const s=el('div','sec');s.appendChild(el('h3','',title));d.appendChild(s);return s;}
+function list(items){const ul=el('ul','facts');items.forEach(([t,ref])=>{const li=el('li');li.appendChild(el('span','',t));li.appendChild(link(ref,ref));ul.appendChild(li);});return ul;}
+function detail(){
+ const a=BYID[sel],d=$('detail');d.textContent='';d.style.setProperty('--c',COL[a.g]);
+ const top=el('div','top');top.appendChild(el('h2','',a.n));
+ const tag=el('span','tag'+(a.add?' add':''),a.g===4?'wybrany później':'czwórka '+a.g);top.appendChild(tag);d.appendChild(top);
+ d.appendChild(el('p','role',a.role));
+ let s=sec(d,'Imiona');s.appendChild(el('div','',a.names));
+ s=sec(d,'Krewni i bliscy');
+ if(a.rel.length){const r=el('div','rel');a.rel.forEach(([lab,txt,id])=>{const g=el('span');g.appendChild(el('b','',lab+': '));if(id){const c=el('button','chip',txt);c.type='button';c.onclick=()=>pick(id,false);g.appendChild(c);}else g.appendChild(document.createTextNode(txt));r.appendChild(g);});s.appendChild(r);}
+ else s.appendChild(el('div','', 'Biblia nie wymienia jego krewnych.'));
+ s=sec(d,a.g===4?'Jak został wybrany':'Kiedy i jak został wybrany');s.appendChild(list(a.ch));
+ s=sec(d,'Co o nim wiemy');s.appendChild(list(a.f));
+ const fun=el('div','fun');fun.appendChild(el('b','','Ciekawostka'));fun.appendChild(el('span','',a.fun));d.appendChild(fun);
+ if(a.note)d.appendChild(el('div','note',a.note));
+}
+function trivia(){const g=$('trivia');TRIVIA.forEach(([t,x,ref])=>{const c=el('div');c.appendChild(el('h3','',t));c.appendChild(el('p','',x));c.appendChild(link(ref,ref));g.appendChild(c);});}
+steps();picker();detail();trivia();
+})();
+</script>
+</body>
+</html>
