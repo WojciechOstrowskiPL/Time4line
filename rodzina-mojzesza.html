@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rodzina Mojżesza</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Paleta i zmienne wzięte z Time4line (index.html), żeby strona dała się wstawić do Dodatków bez zmian wyglądu */
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --text:#1d1d1b; --muted:#6b6a65; --line:#c4c2ba; --grid:#e7e5de;
+  --accent:#2f5d8a; --navy:#14306c; --hi:#2f7fd8; --shadow:0 1px 3px rgba(0,0,0,.12);
+  --ab:#2f6db5; --na:#2e8b57; --ha:#8e44ad; --an:#5b6b7a; --sv:#c77c0e; --mar:#c0392b; --ok:#2e8b57; --add:#c77c0e;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+    --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+    --ab:#6ea8ea; --na:#5cc08a; --ha:#b88ad8; --an:#9fb0c0; --sv:#f0ac45; --mar:#e8796d; --ok:#5cc08a; --add:#f0ac45;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+  --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+  --ab:#6ea8ea; --na:#5cc08a; --ha:#b88ad8; --an:#9fb0c0; --sv:#f0ac45; --mar:#e8796d; --ok:#5cc08a; --add:#f0ac45;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font);
+  padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(26px,5.5vw,38px);font-weight:700;color:var(--navy);letter-spacing:-.01em}
+h2{font-size:19px;font-weight:700;color:var(--navy)}
+h3{font-size:15px;font-weight:700}
+.kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.lead{color:var(--muted);margin:8px 0 0;max-width:70ch}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,.node:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.pad{padding:16px}
+
+/* wynik weryfikacji */
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.vstat{padding:12px 14px;border-top:4px solid var(--c);min-width:0}
+.vstat b{display:block;font-size:30px;line-height:1.1;color:var(--c);font-variant-numeric:tabular-nums}
+.vstat span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+
+/* drzewo */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.legend svg{width:30px;height:10px;overflow:visible}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none}
+.sw input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.zb{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:600 18px/1 var(--font);cursor:pointer}
+.zb:hover{border-color:var(--accent)}
+.tree{overflow:auto;max-height:78vh;padding:6px 10px 14px;touch-action:pan-x pan-y;position:relative;background:
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 130px}
+.tree svg{display:block}
+.gen{font-size:11px;fill:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.node{cursor:pointer;outline:none}
+.node rect.bx{fill:var(--surface);stroke:var(--c);stroke-width:1.6;transition:opacity .15s}
+.node rect.st{fill:var(--c)}
+.node.add rect.bx{stroke-dasharray:4 3}
+.node text.nm{font:600 13.5px var(--font);fill:var(--text)}
+.node text.sb{font:400 10.5px var(--font);fill:var(--muted)}
+.node.sel rect.bx{stroke-width:3;fill:color-mix(in srgb,var(--c) 14%,var(--surface))}
+.node:hover rect.bx{stroke-width:2.6}
+.node,.edge{transition:opacity .15s}
+.dim{opacity:.22}
+.edge{fill:none;stroke:var(--an);stroke-width:1.6}
+.edge.sp{stroke:var(--mar);stroke-width:2;stroke-dasharray:6 4}
+.edge.hl{stroke-width:2.8;stroke:var(--navy)}
+.edge.sp.hl{stroke:var(--mar);stroke-width:3.2}
+.hint{padding:0 16px 12px;font-size:12.5px;color:var(--muted)}
+
+/* karta osoby */
+.pcard{padding:18px 18px 16px;border-left:6px solid var(--c)}
+.pcard .top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.pcard h2{color:var(--text);font-size:24px}
+.tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--c);color:var(--c)}
+.tag.add{--c:var(--add)}
+.role{color:var(--muted);margin:4px 0 12px}
+.rel{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px;font-size:13px}
+.rel b{color:var(--muted);font-weight:600}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:3px 10px;font:500 13px var(--font);cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.facts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.facts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding-top:8px;border-top:1px solid var(--grid)}
+.facts li:first-child{border-top:0;padding-top:0}
+.ref{font-size:12px;white-space:nowrap}
+.note{margin-top:12px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--add) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--add) 45%,var(--line));font-size:13.5px}
+
+/* tabela weryfikacji */
+details.card>summary{cursor:pointer;padding:14px 16px;font-weight:700;color:var(--navy);list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"▾";color:var(--muted)}
+details.card[open]>summary::after{content:"▴"}
+.tw{overflow-x:auto;padding:0 6px 10px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+th,td{text-align:left;padding:7px 10px;border-top:1px solid var(--grid);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
+td.ok{color:var(--ok);font-weight:700;width:34px}
+td small{color:var(--muted)}
+
+/* uwagi / propozycje */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.nt{padding:14px 16px;border-top:4px solid var(--c);display:flex;flex-direction:column;gap:6px}
+.nt p{margin:0;font-size:14px}
+.nt .tg{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.src{font-size:13px;color:var(--muted)}
+.src ul{margin:6px 0 0;padding-left:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:560px){.facts li{grid-template-columns:1fr}.pcard h2{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="lead">Powiązania rodzinne od Lewiego do wnuków Mojżesza (Wj 6, Lb 3 i 26, 1 Kron 23, Biblia w przekładzie Nowego Świata). Kliknij osobę, aby zobaczyć jej krewnych i szczegóły.</p>
+</header>
+
+<section class="card" aria-label="Schemat rodziny">
+  <div class="toolbar">
+    <div class="legend" aria-label="Legenda">
+      <span style="--c:var(--an)"><i></i>Lewi i Kehat</span>
+      <span style="--c:var(--ab)"><i></i>Rodzina Amrama</span>
+      <span style="--c:var(--na)"><i></i>Rodziny żon</span>
+      <span style="--c:var(--ha)"><i></i>Inne rody lewickie</span>
+      <span><svg viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5H30" stroke="var(--an)" stroke-width="2"/></svg>rodzic → dziecko</span>
+      <span><svg viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5H30" stroke="var(--mar)" stroke-width="2" stroke-dasharray="6 4"/></svg>małżeństwo</span>
+      <span>▭ mężczyzna &nbsp;◖◗ kobieta</span>
+    </div>
+    <div class="ctl">
+      <button class="zb" id="zo" type="button" aria-label="Pomniejsz">−</button>
+      <button class="zb" id="zi" type="button" aria-label="Powiększ">+</button>
+      <button class="zb" id="zf" type="button" aria-label="Dopasuj do szerokości" title="Dopasuj">⟲</button>
+    </div>
+  </div>
+  <div class="tree" id="tree" tabindex="-1"><svg id="svg" role="group" aria-label="Drzewo rodzinne"></svg></div>
+  <div class="hint">Wskaż osobę, aby podświetlić jej przodków, potomków i małżonków. Przerywane obramowanie oznacza dalszą rodzinę.</div>
+</section>
+
+<section id="detail" class="card pcard" aria-live="polite"></section>
+
+</div>
+
+<script>
+(function(){
+const BK = {'Rdz':1,'Wj':2,'Kpł':3,'Lb':4,'Pwt':5,'1 Kron':13};
+const REF = (r) => { const m = r.match(/^(.+?) (\d+):/); return 'https://wol.jw.org/pl/wol/b/r12/lp-p/nwtsty/' + BK[m[1]] + '/' + m[2]; };
+
+/* gałęzie: an = Lewi i jego rodzeństwo z linii Kehata, ab = rodzina Amrama (Mojżesz, Aaron, Miriam), ha = inne rody lewickie, na = rodziny żon */
+const P = {
+ lewi:{n:'Lewi',s:'syn Jakuba, 137 lat',x:580,r:0,b:'an',g:'m',role:'Syn Jakuba i Lei, praojciec plemienia Lewiego.',
+  f:[['Był jednym z dwunastu synów Jakuba, synem Lei.','Rdz 35:23'],['Miał trzech synów: Gerszona, Kehata i Merariego. Żył 137 lat.','Wj 6:16'],['Jego córka Jochebed urodziła się w Egipcie.','Lb 26:59']]},
+ gerszon:{n:'Gerszon',s:'syn Lewiego',x:150,r:1,b:'ha',g:'m',add:1,role:'Najstarszy syn Lewiego, protoplasta Gerszonitów.',
+  f:[['Jego synami byli Libni i Szimej.','Wj 6:17']]},
+ kehat:{n:'Kehat',s:'syn Lewiego, 133 lata',x:390,r:1,b:'an',g:'m',role:'Syn Lewiego, dziadek Mojżesza.',
+  f:[['Miał czterech synów: Amrama, Icchara, Hebrona i Uzziela. Żył 133 lata.','Wj 6:18']],
+  note:'Z synów Kehata na schemacie jest Amram (ojciec Mojżesza) i Icchar (ojciec Koracha). Hebron i Uzziel założyli osobne rodziny: wśród synów Uzziela byli Miszael, Elcafan i Sitri (Wj 6:22).'},
+ jochebed:{n:'Jochebed',s:'córka Lewiego',x:580,r:1,b:'ab',g:'f',role:'Córka Lewiego, żona Amrama, matka Mojżesza, Aarona i Miriam.',
+  f:[['Urodziła się w Egipcie jako córka Lewiego.','Lb 26:59'],['Była siostrą ojca Amrama, czyli jego ciotką, i ożenił się z nią Amram.','Wj 6:20'],['Urodziła Amramowi Aarona i Mojżesza oraz siostrę Miriam.','Wj 6:20; Lb 26:59'],['Ukrywała małego Mojżesza przez trzy miesiące, a potem ułożyła go w koszu z papirusu wśród trzcin. Została jego mamką za wynagrodzeniem od córki faraona.','Wj 2:2-9']],
+  note:'W Wj 2:1-2 jest mowa o rodzicach Mojżesza jako o mężczyźnie i kobiecie z rodu Lewiego. Imiona Amrama i Jochebed podaje rodowód.'},
+ merari:{n:'Merari',s:'syn Lewiego',x:1010,r:1,b:'ha',g:'m',add:1,role:'Najmłodszy syn Lewiego, protoplasta Merarytów.',
+  f:[['Jego synami byli Machli i Muszi.','Wj 6:19']]},
+ amram:{n:'Amram',s:'syn Kehata, 137 lat',x:480,r:2,b:'ab',g:'m',role:'Syn Kehata, ojciec Mojżesza, Aarona i Miriam.',
+  f:[['Ożenił się z Jochebed, siostrą swojego ojca.','Wj 6:20'],['Urodziła mu Aarona i Mojżesza. Żył 137 lat.','Wj 6:20'],['Jego dziećmi były Aaron, Mojżesz i Miriam.','Lb 26:59']]},
+ icchar:{n:'Icchar',s:'syn Kehata',x:790,r:2,b:'ha',g:'m',add:1,role:'Syn Kehata, brat Amrama, ojciec Koracha.',
+  f:[['Jego synami byli Korach, Nefeg i Zikri.','Wj 6:21']]},
+ jetro:{n:'Jetro',s:'zwany też Reuelem',x:1160,r:2,b:'na',g:'m',add:1,role:'Midianicki kapłan, teść Mojżesza i ojciec Cyppory.',
+  f:[['Miał siedem córek, które przyszły napoić trzodę przy studni. Mojżesz stanął w ich obronie.','Wj 2:16-17'],['Ojciec dziewcząt nazwany jest w jednym miejscu Reuelem, a w innym Jetro (według przypisu to ta sama osoba).','Wj 2:16-18; Lb 10:29'],['Dał Mojżeszowi za żonę córkę Cypporę.','Wj 2:21'],['Gdy usłyszał, że Jehowa wyprowadził Izraela z Egiptu, przyprowadził do Mojżesza jego żonę i dwóch synów. Potem wrócił do swojej krainy.','Wj 18:1-6, 27']]},
+ eliszeba:{n:'Eliszeba',s:'córka Amminadaba',x:180,r:3,b:'na',g:'f',role:'Żona Aarona, matka Nadaba, Abihu, Eleazara i Itamara.',
+  f:[['Była córką Amminadaba i siostrą Nachszona.','Wj 6:23'],['Urodziła Aaronowi czterech synów.','Wj 6:23']]},
+ aaron:{n:'Aaron',s:'brat Mojżesza',x:330,r:3,b:'ab',g:'m',role:'Starszy brat Mojżesza, kapłan z plemienia Lewiego.',
+  f:[['Jehowa powiedział Mojżeszowi, że jego brat Aaron, Lewita, dobrze mówi.','Wj 4:14'],['Miał 83 lata, gdy razem z Mojżeszem (80 lat) rozmawiał z faraonem.','Wj 7:7'],['Ożenił się z Eliszebą, córką Amminadaba. Miał synów Nadaba, Abihu, Eleazara i Itamara.','Wj 6:23'],['Razem z Mojżeszem nie wszedł do ziemi obiecanej, bo obaj zbuntowali się przy wodach Meriba.','Lb 20:24'],['Umarł na górze Hor w 40. roku po wyjściu z Egiptu, mając 123 lata. Jego szaty przejął Eleazar, a lud opłakiwał go 30 dni.','Lb 33:38-39; 20:25-29']]},
+ miriam:{n:'Miriam',s:'siostra, prorokini',x:490,r:3,b:'ab',g:'f',role:'Siostra Mojżesza i Aarona, prorokini.',
+  f:[['Była córką Amrama i Jochebed.','Lb 26:59'],['Siostra niemowlęcia obserwowała z oddali kosz wśród trzcin i zaproponowała córce faraona sprowadzenie mamki.','Wj 2:4-8'],['Po przejściu przez morze wzięła tamburyn, a za nią poszły wszystkie kobiety. Zaśpiewała odpowiedź na pieśń mężczyzn.','Wj 15:20-21'],['Razem z Aaronem skrytykowała Mojżesza z powodu jego żony Kuszytki. Dotknął ją trąd i musiała siedem dni przebywać poza obozem.','Lb 12:1-15'],['Zmarła i została pochowana w Kadeszu.','Lb 20:1']],
+  note:'Wj 2:4 nie podaje imienia siostry. Wszystko wskazuje, że chodzi o Miriam, bo jest jedyną znaną siostrą Mojżesza.'},
+ mojzesz:{n:'Mojżesz',s:'wódz i prorok, 120 lat',x:640,r:3,b:'ab',g:'m',role:'Młodszy brat Aarona, prorok i wódz, który wyprowadził Izraelitów z Egiptu.',
+  f:[['Syn Amrama i Jochebed. Matka ukrywała go trzy miesiące, a potem wychowała go córka faraona, która nadała mu imię Mojżesz.','Wj 2:1-10; 6:20'],['Uciekł do Midianu, gdzie Jetro dał mu za żonę Cypporę.','Wj 2:15-21'],['Miał 80 lat, gdy razem z Aaronem stanął przed faraonem.','Wj 7:7'],['Miał dwóch synów: Gerszoma i Eliezera.','Wj 18:3-4'],['Jego bliscy skrytykowali go za to, że ożenił się z Kuszytką.','Lb 12:1'],['Umarł w ziemi moabskiej w wieku 120 lat. Jego wzrok nie osłabł. Pochowano go w dolinie naprzeciw Bet-Peor, a jego grobu nikt nie zna.','Pwt 34:5-8'],['Jego synowie zostali zaliczeni do plemienia Lewiego.','1 Kron 23:14-15']]},
+ korach:{n:'Korach',s:'syn Icchara',x:790,r:3,b:'ha',g:'m',add:1,role:'Kuzyn Mojżesza i Aarona, praojciec Korachitów.',
+  f:[['Był synem Icchara, wnukiem Kehata.','Wj 6:21'],['Jego synami byli Assir, Elkana i Abiasaf. Są to rodziny Korachitów.','Wj 6:24']]},
+ kuszytka:{n:'Kuszytka',s:'żona Mojżesza',x:960,r:3,b:'na',g:'f',add:1,role:'Kobieta, z którą ożenił się Mojżesz.',
+  f:[['Miriam i Aaron skrytykowali Mojżesza za to, że ożenił się z Kuszytką.','Lb 12:1']],
+  note:'Tekst nie podaje jej imienia i nie wyjaśnia, czy to inna kobieta niż Cyppora.'},
+ cyppora:{n:'Cyppora',s:'córka Jetro',x:1090,r:3,b:'na',g:'f',role:'Midianitka, żona Mojżesza i matka Gerszoma i Eliezera.',
+  f:[['Jetro dał ją Mojżeszowi za żonę. Urodziła syna Gerszoma.','Wj 2:21-22'],['W czasie nocnego postoju wzięła krzemień i obrzezała swego syna. Wtedy Jehowa dał spokój Mojżeszowi.','Wj 4:24-26'],['Mojżesz ją odesłał, a Jetro przyprowadził ją z dwoma synami do Mojżesza na pustkowiu.','Wj 18:2-6']]},
+ chobab:{n:'Chobab',s:'syn Reuela',x:1240,r:3,b:'na',g:'m',add:1,role:'Midianita, syn Reuela (Jetro).',
+  f:[['Mojżesz zaprosił Chobaba, syna Reuela Midianity, aby poszedł z Izraelem do obiecanej ziemi.','Lb 10:29']],
+  note:'Tekst nie rozstrzyga, w jakim stosunku do Mojżesza był Chobab: jeśli Reuel to Jetro, byłby bratem Cyppory, czyli szwagrem Mojżesza. Hebrajskie słowo użyte w Lb 10:29 może jednak oznaczać też teścia.'},
+ nadab:{n:'Nadab',s:'pierworodny Aarona',x:110,r:4,b:'ab',g:'m',role:'Najstarszy syn Aarona, namaszczony na kapłana.',
+  f:[['Był pierworodnym synem Aarona.','Lb 3:2'],['Wraz z Abihu zginął przed Jehową, gdy na pustkowiu Synaj złożyli niedozwoloną ofiarę. Nie mieli synów.','Lb 3:4; 26:61']]},
+ abihu:{n:'Abihu',s:'syn Aarona',x:260,r:4,b:'ab',g:'m',role:'Drugi syn Aarona, namaszczony na kapłana.',
+  f:[['Zginął razem z Nadabem za złożenie niedozwolonej ofiary. Nie miał synów.','Lb 3:4']]},
+ eleazar:{n:'Eleazar',s:'następca Aarona',x:410,r:4,b:'ab',g:'m',role:'Syn Aarona, który przejął po nim szaty kapłańskie.',
+  f:[['Ożenił się z jedną z córek Putiela, która urodziła mu Pinechasa.','Wj 6:25'],['Mojżesz zdjął szaty z Aarona i włożył je Eleazarowi na górze Hor.','Lb 20:25-28'],['Razem z Mojżeszem dokonał spisu ludu na równinach Moabu.','Lb 26:63']],
+  note:'Żona Eleazara jest tylko określona jako córka Putiela. Jej imienia Biblia nie podaje.'},
+ itamar:{n:'Itamar',s:'syn Aarona',x:560,r:4,b:'ab',g:'m',role:'Najmłodszy syn Aarona, kapłan.',
+  f:[['Razem z Eleazarem pełnił służbę kapłańską za życia ojca.','Lb 3:4']]},
+ gerszom:{n:'Gerszom',s:'syn Mojżesza',x:800,r:4,b:'ab',g:'m',role:'Starszy syn Mojżesza i Cyppory.',
+  f:[['Mojżesz dał mu imię, mówiąc: „Mieszkam w obcej ziemi”. Imię znaczy „mieszkający tam cudzoziemiec”.','Wj 18:3'],['Pierwszym z jego synów był Szebuel.','1 Kron 23:16']]},
+ eliezer:{n:'Eliezer',s:'syn Mojżesza',x:930,r:4,b:'ab',g:'m',role:'Młodszy syn Mojżesza i Cyppory.',
+  f:[['Imię znaczy „mój Bóg przychodzi z pomocą”. Mojżesz powiedział: „Bóg mojego ojca przyszedł mi z pomocą, ocalił mnie od miecza faraona”.','Wj 18:4'],['Eliezer miał jednego syna, Rechabiasza.','1 Kron 23:17']]},
+ pinechas:{n:'Pinechas',s:'syn Eleazara',x:410,r:5,b:'ab',g:'m',role:'Wnuk Aarona, syn Eleazara.',
+  f:[['Urodziła go córka Putiela.','Wj 6:25'],['Gdy Izraelita przyprowadził do obozu Midianitkę, Pinechas przebił ich oboje włócznią i plaga ustała.','Lb 25:6-8'],['Jehowa zawarł z nim przymierze pokoju, czyli trwałe przymierze kapłaństwa dla niego i jego potomków.','Lb 25:11-13']]},
+ szebuel:{n:'Szebuel',s:'syn Gerszoma',x:800,r:5,b:'ha',g:'m',add:1,role:'Pierwszy z synów Gerszoma, wnuk Mojżesza.',
+  f:[['Z synów Gerszoma pierwszym był Szebuel.','1 Kron 23:16']]},
+ rechabiasz:{n:'Rechabiasz',s:'syn Eliezera',x:930,r:5,b:'ha',g:'m',add:1,role:'Jedyny syn Eliezera, wnuk Mojżesza.',
+  f:[['Eliezer nie miał więcej synów, ale Rechabiasz miał ich bardzo wielu.','1 Kron 23:17']]}
+};
+const SP = [['amram','jochebed'],['aaron','eliszeba'],['mojzesz','cyppora'],['mojzesz','kuszytka',1]];
+const FM = [
+ [['lewi'],['gerszon','kehat','jochebed','merari']],
+ [['kehat'],['amram','icchar']],
+ [['icchar'],['korach']],
+ [['amram','jochebed'],['aaron','miriam','mojzesz']],
+ [['aaron','eliszeba'],['nadab','abihu','eleazar','itamar']],
+ [['eleazar'],['pinechas']],
+ [['mojzesz','cyppora'],['gerszom','eliezer']],
+ [['gerszom'],['szebuel']],[['eliezer'],['rechabiasz']],
+ [['jetro'],['cyppora','chobab']]
+];
+
+const W=1330, NH=48, ROWS=[60,175,295,425,555,685], H=ROWS[5]+60;
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e;};
+const COL={an:'var(--an)',ab:'var(--ab)',na:'var(--na)',ha:'var(--ha)',sv:'var(--sv)'};
+const GL=['Pokolenie 0','Pokolenie 1','Pokolenie 2','Pokolenie 3','Pokolenie 4','Pokolenie 5'];
+const nw=id=>P[id].w||124;
+const ctr=id=>[P[id].x,ROWS[P[id].r]];
+let showExt=true, sel='mojzesz', zoom=1;
+const svg=$('svg'), tree=$('tree');
+const vis=id=>showExt||!P[id].add;
+
+function rel(id){
+  const par=[],chi=[],sp=[];
+  FM.forEach(([ps,cs])=>{ if(cs.includes(id)) ps.forEach(p=>vis(p)&&par.push(p)); if(ps.includes(id)) cs.forEach(c=>vis(c)&&chi.push(c)); });
+  SP.forEach(([a,b,e])=>{ if(e&&!showExt) return; if(a===id&&vis(b))sp.push(b); if(b===id&&vis(a))sp.push(a); });
+  return {par:[...new Set(par)],chi:[...new Set(chi)],sp:[...new Set(sp)]};
+}
+function lineage(id){
+  const set=new Set([id]);
+  (function up(i){ rel(i).par.forEach(p=>{ if(!set.has(p)){set.add(p);up(p);} }); })(id);
+  (function down(i){ rel(i).chi.forEach(c=>{ if(!set.has(c)){set.add(c);down(c);} }); })(id);
+  rel(id).sp.forEach(s=>set.add(s));
+  return set;
+}
+
+function draw(){
+  svg.textContent='';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.style.width=(W*zoom)+'px'; svg.style.height=(H*zoom)+'px';
+  const L=lineage(sel), edges=[], layerE=el('g',{},svg), layerN=el('g',{},svg);
+  ROWS.forEach((y,i)=>{ if(i===6&&!showExt) return; const t=el('text',{x:6,y:y-30,class:'gen'},svg); t.textContent=GL[i]; });
+  /* małżeństwa */
+  SP.forEach(([a,b,e])=>{
+    if(e&&!showExt) return; if(!vis(a)||!vis(b)) return;
+    const A=ctr(a),B=ctr(b); let d;
+    if(A[1]===B[1]&&Math.abs(A[0]-B[0])>200){ const my=A[1]-NH/2-34; d='M'+A[0]+' '+(A[1]-NH/2)+' Q'+((A[0]+B[0])/2)+' '+my+' '+B[0]+' '+(B[1]-NH/2); }
+    else d='M'+A[0]+' '+A[1]+' L'+B[0]+' '+B[1];
+    edges.push({d,ids:[a,b],cls:'edge sp',key:a+'-'+b});
+  });
+  /* rodzice → dzieci */
+  FM.forEach(([ps,cs])=>{
+    const pv=ps.filter(vis); if(!pv.length) return;
+    cs.filter(vis).forEach(c=>{
+      const C=ctr(c); let sx,sy;
+      if(pv.length===2){ const A=ctr(pv[0]),B=ctr(pv[1]); sx=(A[0]+B[0])/2; sy=(A[1]+B[1])/2; }
+      else { const A=ctr(pv[0]); sx=A[0]; sy=A[1]+NH/2; }
+      const ty=C[1]-NH/2, my=(sy+ty)/2;
+      edges.push({d:'M'+sx+' '+sy+' C'+sx+' '+my+' '+C[0]+' '+my+' '+C[0]+' '+ty,ids:[...pv,c],cls:'edge'});
+    });
+  });
+  edges.forEach(e=>{ const p=el('path',{d:e.d,class:e.cls+(e.ids.every(i=>L.has(i))?' hl':'')+(e.ids.every(i=>L.has(i))?'':' dim')},layerE); });
+  /* osoby */
+  Object.keys(P).forEach(id=>{
+    if(!vis(id)) return; const p=P[id], w=nw(id), [cx,cy]=ctr(id), g=el('g',{class:'node'+(p.add?' add':'')+(id===sel?' sel':'')+(L.has(id)?'':' dim'),tabindex:0,role:'button','aria-label':p.n+(p.s?', '+p.s:''),'aria-pressed':id===sel,style:'--c:'+COL[p.b]},layerN);
+    const rx=p.g==='f'?NH/2:8;
+    el('rect',{class:'bx',x:cx-w/2,y:cy-NH/2,width:w,height:NH,rx},g);
+    if(p.g!=='f') el('rect',{class:'st',x:cx-w/2,y:cy-NH/2+8,width:4,height:NH-16,rx:2},g);
+    const t=el('text',{class:'nm',x:cx+(p.g==='f'?0:2),y:cy-(p.s?2:-5),'text-anchor':'middle'},g); t.textContent=p.n;
+    if(p.s){ const s=el('text',{class:'sb',x:cx+(p.g==='f'?0:2),y:cy+13,'text-anchor':'middle'},g); s.textContent=p.s.length>22?p.s.slice(0,21)+'…':p.s; }
+    g.addEventListener('click',()=>pick(id)); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(id);} });
+  });
+}
+
+function pick(id,scroll){
+  sel=id; draw(); detail();
+  if(scroll){ const [cx,cy]=ctr(id); tree.scrollTo({left:cx*zoom-tree.clientWidth/2,top:cy*zoom-tree.clientHeight/2,behavior:'smooth'}); }
+}
+function chip(id){ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=P[id].n+(P[id].s&&P[id].n==='Nachor'?' ('+P[id].s+')':''); b.onclick=()=>pick(id,true); return b; }
+function detail(){
+  const p=P[sel], d=$('detail'), r=rel(sel); d.textContent=''; d.style.setProperty('--c',COL[p.b]);
+  const top=document.createElement('div'); top.className='top';
+  const h=document.createElement('h2'); h.textContent=p.n+(p.s&&p.n==='Nachor'?' ('+p.s+')':''); top.append(h);
+  if(p.add){ const t=document.createElement('span'); t.className='tag add'; t.textContent='dalsza rodzina'; top.append(t); }
+  d.append(top);
+  const ro=document.createElement('p'); ro.className='role'; ro.textContent=p.role; d.append(ro);
+  [['Rodzice',r.par],['Małżonkowie',r.sp],['Dzieci',r.chi]].forEach(([lab,ids])=>{
+    if(!ids.length) return; const row=document.createElement('div'); row.className='rel'; const b=document.createElement('b'); b.textContent=lab+':'; row.append(b); ids.forEach(i=>row.append(chip(i))); d.append(row);
+  });
+  const ul=document.createElement('ul'); ul.className='facts';
+  p.f.forEach(([t,ref])=>{ const li=document.createElement('li'); const s=document.createElement('span'); s.textContent=t; const a=document.createElement('a'); a.className='ref'; a.href=REF(ref); a.target='_blank'; a.rel='noopener'; a.textContent=ref; li.append(s,a); ul.append(li); });
+  d.append(ul);
+  if(p.note){ const n=document.createElement('div'); n.className='note'; n.textContent=p.note; d.append(n); }
+}
+
+/* zoom */
+const fit=()=>{ const f=Math.max(0.7,Math.min(1,(tree.clientWidth-20)/W)); zoom=f; draw(); };
+$('zi').onclick=()=>{ zoom=Math.min(1.6,zoom*1.2); draw(); };
+$('zo').onclick=()=>{ zoom=Math.max(0.4,zoom/1.2); draw(); };
+$('zf').onclick=fit;
+fit(); detail();
+})();
+</script>
+</body>
+</html>
