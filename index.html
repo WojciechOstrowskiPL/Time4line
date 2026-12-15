@@ -155,12 +155,15 @@ h1{font-size:18px;margin:0;font-weight:700}
 #extraBtn svg{width:22px;height:22px}
 #extra,#gen,#map,#pic{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:63}
 #extra[hidden],#gen[hidden],#map[hidden],#pic[hidden]{display:none}
-#extra .acard{max-width:460px;max-height:90vh;overflow:auto;position:relative}
+#extra{align-items:flex-start}
+#extra .acard{max-width:460px;width:100%;height:calc(100vh - 32px);height:calc(100dvh - 32px);max-height:760px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#extra .acard>h1,#extra .acard>.tabs,#extra .acard>.closebtn{flex:none}
+#extra .acard>.closebtn{margin-top:12px}
 #extra h1{padding-right:40px}
 #extra #extra-x{position:absolute;top:12px;right:12px;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:#c62828;color:#fff;font:600 20px/1 var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center}
 #extra #extra-x:hover,#extra #extra-x:focus-visible{background:#a31f1f}
 #extra .xlist[hidden]{display:none}
-#extra .xlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#extra .xlist{display:flex;flex-direction:column;gap:8px;margin-top:12px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:2px}
 #extra .xitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;cursor:pointer}
 #extra .xitem:hover,#extra .xitem:focus-visible{border-color:var(--accent)}
 #extra .xitem svg{flex:none;width:20px;height:20px;color:var(--accent)}
@@ -537,6 +540,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=42"></script>
+<script type="module" src="auth.js?v=43"></script>
 </body>
 </html>
