@@ -580,8 +580,12 @@ $('pzoom').onclick = () => {
 // ---- księgi biblijne spisane przed / w trakcie / po wybranym punkcie ----
 const bk = $('bk');
 const bkUnit = n => I18N.lang === 'en' ? (n === 1 ? 'book' : 'books') : (n === 1 ? 'księga' : (n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'księgi' : 'ksiąg'));
+const bkIdx = t => BIBLE_BOOKS.findIndex(b => t === b || t.startsWith(b));
 function renderBk() {
   const it = selected; if (!it) return;
+  const bkAll = items.filter(b => b.cat === 'ksiegi');
+  const bkHeb = bkAll.filter(b => { const i = bkIdx(b.title); return i >= 0 && i < 39; });
+  const bkGreek = bkAll.filter(b => bkIdx(b.title) >= 39);
   const T2 = (k, v) => I18N.t(k, v);
   const books = items.filter(b => b.cat === 'ksiegi' && b !== it).map(b => ({ b, t: b.isBar ? b.e : b.t })).sort((x, y) => x.t - y.t);
   const sub = bk.querySelector('.bk-sub'); sub.textContent = ''; const nm = document.createElement('b'); nm.textContent = it.title;
@@ -598,7 +602,12 @@ function renderBk() {
     const d = document.createElement('div'); d.className = 'bk-sec';
     const h = document.createElement('h2'); h.append(T2(key) + ' '); const c = document.createElement('span'); c.textContent = '(' + arr.length + ' ' + bkUnit(arr.length) + ')'; h.appendChild(c);
     const l = document.createElement('div'); l.className = 'bk-list';
-    for (const x of arr) { const sp = document.createElement('span'); sp.style.setProperty('--col', x.b.color); sp.textContent = x.b.title; l.appendChild(sp); }
+    // grupa zawierająca wszystkie księgi Pism Hebrajskich (już spisane) albo wszystkie Pism Greckich (jeszcze niespisane) – zamiast listy jedna etykieta
+    const grp = key === 'bk_after' ? [bkGreek, 'bk_all_gr'] : [bkHeb, 'bk_all_he'];
+    const full = grp[0].length && grp[0].every(b => arr.some(x => x.b === b));
+    const hide = new Set(full ? grp[0] : []);
+    if (full) { const sp = document.createElement('span'); sp.style.setProperty('--col', arr[0].b.color); sp.style.fontWeight = '600'; sp.textContent = T2(grp[1]); l.appendChild(sp); }
+    for (const x of arr) { if (hide.has(x.b)) continue; const sp = document.createElement('span'); sp.style.setProperty('--col', x.b.color); sp.textContent = x.b.title; l.appendChild(sp); }
     d.append(h, l); body.appendChild(d);
   };
   sec('bk_before', before);
