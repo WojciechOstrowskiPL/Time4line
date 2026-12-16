@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Przybytek i świątynia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+/* Paleta i zmienne wzięte z Time4line (index.html), żeby strona dała się wstawić do Dodatków bez zmian wyglądu */
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --text:#1d1d1b; --muted:#6b6a65; --line:#c4c2ba; --grid:#e7e5de;
+  --accent:#2f5d8a; --navy:#14306c; --hi:#2f7fd8; --shadow:0 1px 3px rgba(0,0,0,.12);
+  --ab:#2f6db5; --na:#2e8b57; --ha:#8e44ad; --an:#5b6b7a; --sv:#c77c0e; --mar:#c0392b; --ok:#2e8b57; --add:#c77c0e;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+    --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+    --ab:#6ea8ea; --na:#5cc08a; --ha:#b88ad8; --an:#9fb0c0; --sv:#f0ac45; --mar:#e8796d; --ok:#5cc08a; --add:#f0ac45;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+  --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+  --ab:#6ea8ea; --na:#5cc08a; --ha:#b88ad8; --an:#9fb0c0; --sv:#f0ac45; --mar:#e8796d; --ok:#5cc08a; --add:#f0ac45;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font);
+  padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(26px,5.5vw,38px);font-weight:700;color:var(--navy);letter-spacing:-.01em}
+h2{font-size:19px;font-weight:700;color:var(--navy)}
+h3{font-size:15px;font-weight:700}
+.kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.lead{color:var(--muted);margin:8px 0 0;max-width:70ch}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,.node:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.pad{padding:16px}
+
+
+.fig{padding:0;overflow:hidden}
+.fig figcaption{padding:12px 16px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:baseline}
+.fig .sc{overflow-x:auto;background:#fff;border-bottom:1px solid var(--line)}
+.fig img{display:block;width:100%;min-width:640px;height:auto;aspect-ratio:648/468;background:#fff}
+.sechead{padding:14px 16px 0}
+.sechead p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.cmp{padding:8px 16px 16px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:4px 16px;padding:10px 0;border-top:1px solid var(--grid)}
+.row.h{border-top:0;position:sticky;top:0;background:var(--surface);z-index:1;font-weight:700;padding:8px 0}
+.row.h .a{color:var(--sv)}.row.h .b{color:var(--ab)}
+.row .k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding-top:2px}
+.row .a,.row .b{min-width:0;font-size:14px}
+.row .a{border-left:3px solid var(--sv);padding-left:10px}
+.row .b{border-left:3px solid var(--ab);padding-left:10px}
+.r{font-size:12.5px;white-space:nowrap}
+@media (max-width:640px){
+  .row{grid-template-columns:1fr}
+  .row.h{display:none}
+  .row .a::before{content:"Przybytek";display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sv)}
+  .row .b::before{content:"Świątynia Salomona";display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ab)}
+}
+.same{margin:0;padding:12px 16px 16px;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.same li{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);font-size:13.5px}
+.src{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="lead">Namiot, który Izraelici nosili przez pustkowie, i świątynia, którą zbudował Salomon w Jerozolimie. Najpierw dwie ilustracje z Biblii w przekładzie Nowego Świata (wydanie do studium), potem zestawienie różnic i podobieństw. Przy wersetach są linki do tekstu.</p>
+</header>
+
+<figure class="card fig" style="margin:0">
+  <div class="sc"><img src="https://cms-imgp.jw-cdn.org/img/p/1001070225/P/wpub/1001070225_P_sub.svg" alt="Dodatek B5: Przybytek i arcykapłan. Przekrój przybytku z ponumerowanymi elementami, dziedziniec i strój arcykapłana." referrerpolicy="no-referrer" loading="lazy"></div>
+  <figcaption><span><b>B5. Przybytek i arcykapłan</b> (ukończony w 1512 p.n.e.). Na wąskim ekranie przesuń obraz w bok.</span><a href="https://www.jw.org/pl/biblioteka/biblia/biblia-wydanie-do-studium/dodatek-b/schemat-przybytek-i-arcykaplan/" target="_blank" rel="noopener">Źródło na jw.org</a></figcaption>
+</figure>
+
+<figure class="card fig" style="margin:0">
+  <div class="sc"><img src="https://cms-imgp.jw-cdn.org/img/p/1001070228/P/wpub/1001070228_P_sub.svg" alt="Dodatek B8: Świątynia Salomona. Przekrój świątyni z ponumerowanymi elementami i plan dziedzińców." referrerpolicy="no-referrer" loading="lazy"></div>
+  <figcaption><span><b>B8. Świątynia Salomona</b> (oddana do użytku w 1026 p.n.e., zburzona w 607 p.n.e.).</span><a href="https://www.jw.org/pl/biblioteka/biblia/biblia-wydanie-do-studium/dodatek-b/swiatynia-salomona/" target="_blank" rel="noopener">Źródło na jw.org</a></figcaption>
+</figure>
+
+<section class="card" aria-label="Porównanie">
+  <div class="sechead"><h2>Porównanie</h2><p>Wymiary w łokciach. Wymiary Miejsca Najświętszego w przybytku są przybliżone (wynikają z rozmiarów ram).</p></div>
+  <div class="cmp" id="cmp"></div>
+</section>
+
+<section class="card" aria-label="Co mają wspólnego">
+  <div class="sechead"><h2>Co mają wspólnego</h2></div>
+  <ul class="same" id="same"></ul>
+</section>
+
+<p class="src">Ilustracje: © Watch Tower Bible and Tract Society of Pennsylvania, wyświetlane bezpośrednio z jw.org. Dane: Biblia w przekładzie Nowego Świata (wydanie do studium), dodatek B5 i B8.</p>
+
+</div>
+<script>
+(function(){
+const BK={'Wj':2,'Lb':4,'1Kl':11,'2Kl':12,'1Kn':13,'2Kn':14,'Hbr':58};
+const link=r=>{const m=r.match(/^(\S+) (\d+):/);return '<a class="r" target="_blank" rel="noopener" href="https://wol.jw.org/pl/wol/b/r12/lp-p/nwtsty/'+BK[m[1]]+'/'+m[2]+'">'+r+'</a>';};
+const cell=(t,refs)=>t+(refs&&refs.length?' ('+refs.map(link).join('; ')+')':'');
+const ROWS=[
+ ['Czas','Ukończony w 1512 p.n.e., w pierwszym miesiącu drugiego roku po wyjściu z Egiptu.',['Wj 40:17'],
+  'Budowa ruszyła w 1034 p.n.e., poświęcenie nastąpiło w 1026 p.n.e.',['1Kl 6:1','1Kl 8:1-11']],
+ ['Jak długo','Służył do czasu zbudowania świątyni (przez wieki stawał w różnych miejscach).','',
+  'Do zburzenia w 607 p.n.e.',['2Kl 25:8,9']],
+ ['Charakter','Przenośny namiot. Lewici go rozbierali i nosili w drodze.',['Lb 4:4-15'],
+  'Stały budynek z kamienia, cedru i cyprysu, na górze Moria w Jerozolimie.',['2Kn 3:1','1Kl 6:7,15']],
+ ['Plan','Bóg dał wzór Mojżeszowi.',['Wj 25:9,40'],
+  'Bóg dał wzór Dawidowi, a ten przekazał go Salomonowi.',['1Kn 28:11,12,19']],
+ ['Wykonawcy','Becalel i Oholiab, napełnieni duchem Bożym.',['Wj 31:1-6'],
+  'Salomon, robotnicy z Izraela i Tyru oraz rzemieślnik Hiram z Tyru.',['1Kl 5:6,13-18','1Kl 7:13,14']],
+ ['Materiały','Dobrowolne dary Izraelitów: drewno akacjowe, złoto, srebro, miedź, tkaniny, skóry.',['Wj 35:5-9','Wj 36:5-7'],
+  'Cedr z Libanu, drewno cyprysowe, kamień, złoto, miedź. Wiele przygotował Dawid.',['1Kl 5:8-10','1Kn 22:14-16']],
+ ['Wymiary całości','Namiot ok. 30 × 10 łokci, wysokość ok. 10. Dziedziniec 100 × 50 łokci.',['Wj 26:15-18','Wj 27:18'],
+  'Dom 60 × 20 łokci, wysokość 30. Portyk 20 × 10 łokci.',['1Kl 6:2,3']],
+ ['Miejsce Najświętsze','Ok. 10 × 10 × 10 łokci, oddzielone zasłoną.',['Wj 26:31-33'],
+  '20 × 20 × 20 łokci, oddzielone zasłoną i drzwiami.',['1Kl 6:16,20','2Kn 3:14']],
+ ['Wejście','Kotara na pięciu słupach.',['Wj 26:36,37'],
+  'Portyk z dwoma wolnostojącymi filarami: Jachin i Boaz.',['1Kl 7:21','2Kn 3:17']],
+ ['Ołtarz całopalny','5 × 5 × 3 łokcie.',['Wj 27:1'],
+  '20 × 20 × 10 łokci.',['2Kn 4:1']],
+ ['Miejsce Święte','Jeden świecznik, jeden stół na chleby pokładne, ołtarz kadzielny.',['Wj 25:23-40','Wj 30:1-6'],
+  'Dziesięć świeczników i dziesięć stołów (oraz ołtarz kadzielny).',['1Kl 7:48,49','2Kn 4:7,8']],
+ ['Umywanie','Jeden miedziany basen.',['Wj 30:18-21'],
+  'Wielki zbiornik zwany morzem oraz dziesięć wózków z misami.',['1Kl 7:23,27,38']],
+ ['Zawartość arki','Tablice Prawa, naczynie z manną i laska Aarona.',['Hbr 9:4'],
+  'Tylko dwie tablice kamienne.',['1Kl 8:9']],
+ ['Dodatkowe pomieszczenia','Brak.','',
+  'Pomieszczenia boczne, pokoje na dachu, dziedziniec wewnętrzny, jadalnie.',['1Kl 6:5,6','2Kn 3:9','1Kn 28:12']]
+];
+const el=document.getElementById('cmp');
+let h='<div class="row h"><div class="k"></div><div class="a">Przybytek</div><div class="b">Świątynia Salomona</div></div>';
+for(const [k,a,ar,b,br] of ROWS) h+='<div class="row"><div class="k">'+k+'</div><div class="a">'+cell(a,ar)+'</div><div class="b">'+cell(b,br)+'</div></div>';
+el.innerHTML=h;
+const SAME=[
+ ['Pochodzą od Jehowy, nie od ludzkiego pomysłu.',['Wj 25:9','1Kn 28:19']],
+ ['Ten sam podział: dziedziniec, Miejsce Święte i Miejsce Najświętsze z arką.',['Wj 26:33','1Kl 6:16,19']],
+ ['Ołtarz całopalny na dziedzińcu i ofiary składane przez kapłanów.',['Wj 27:1-8','2Kn 4:1']],
+ ['Jehowa pokazał, że przyjął oba miejsca: obłok i chwała wypełniły je po ukończeniu.',['Wj 40:34,35','1Kl 8:10,11']],
+ ['Oba były cieniem czegoś większego: wielkiego duchowego przybytku.',['Hbr 8:5','Hbr 9:23,24']]
+];
+document.getElementById('same').innerHTML=SAME.map(([t,r])=>'<li>'+cell(t,r)+'</li>').join('');
+})();
+</script>
+</body>
+</html>
