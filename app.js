@@ -573,7 +573,19 @@ $('pflag').onclick = () => { if (selected) window.dispatchEvent(new CustomEvent(
 $('pzoom').onclick = () => {
   const it = selected; if (!it) return;
   if (it.isBar) { const pad = (it.e - it.s) * 0.2 + MIN_SPAN; animateTo(it.s - pad, it.e + pad, 650); }
-  else { const w = FULL_SPAN / Math.pow(CONFIG.levelFactor, it.level - 1) / 2.5; animateTo(it.t - w / 2, it.t + w / 2, 650); }
+  else {
+    // punkt: nigdy nie oddalamy; przybliżamy co najmniej dwukrotnie, a przy punktach zwijanych w „N wydarzeń” tak,
+    // by jego karta nie nachodziła na sąsiednie i wyświetliła się osobno
+    let w = Math.min(FULL_SPAN / Math.pow(CONFIG.levelFactor, it.level - 1) / 2.5, (view.end - view.start) * 0.5);
+    if (it.catInfo.cluster) {
+      const same = clusterPts.filter(i => i.cat === it.cat && i !== it && !hiddenCats.has(i.cat));
+      const prev = same.filter(i => i.t < it.t).pop(), next = same.find(i => i.t > it.t);
+      const floor = 2 * 365 * DAY;
+      if (prev) w = Math.min(w, Math.max(floor, (it.t - prev.t) * W / (Math.max(prev.w, CLUSTER_W) + 10)));
+      if (next) w = Math.min(w, Math.max(floor, (next.t - it.t) * W / (it.w + 10)));
+    }
+    animateTo(it.t - w / 2, it.t + w / 2, 650);
+  }
 };
 
 
