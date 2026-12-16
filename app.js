@@ -567,7 +567,7 @@ function openPanel(it) {
   panel.hidden = false;
   tourSync(it); updateRel();
 }
-function closePanel() { if (selected) selected.selEl.classList.remove('sel'); selected = null; panel.hidden = true; clearRel(); }
+function closePanel() { if (!bk.hidden) bk.hidden = true; if (selected) selected.selEl.classList.remove('sel'); selected = null; panel.hidden = true; clearRel(); }
 $('pclose').onclick = closePanel;
 $('pflag').onclick = () => { if (selected) window.dispatchEvent(new CustomEvent('t4l-report-item', { detail: { cat: selected.cat, catLabel: selected.catInfo.label, color: selected.color, title: selected.title } })); };
 $('pzoom').onclick = () => {
@@ -575,6 +575,42 @@ $('pzoom').onclick = () => {
   if (it.isBar) { const pad = (it.e - it.s) * 0.2 + MIN_SPAN; animateTo(it.s - pad, it.e + pad, 650); }
   else { const w = FULL_SPAN / Math.pow(CONFIG.levelFactor, it.level - 1) / 2.5; animateTo(it.t - w / 2, it.t + w / 2, 650); }
 };
+
+
+// ---- księgi biblijne spisane przed / w trakcie / po wybranym punkcie ----
+const bk = $('bk');
+const bkUnit = n => I18N.lang === 'en' ? (n === 1 ? 'book' : 'books') : (n === 1 ? 'księga' : (n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'księgi' : 'ksiąg'));
+function renderBk() {
+  const it = selected; if (!it) return;
+  const T2 = (k, v) => I18N.t(k, v);
+  const books = items.filter(b => b.cat === 'ksiegi' && b !== it).map(b => ({ b, t: b.isBar ? b.e : b.t })).sort((x, y) => x.t - y.t);
+  const sub = bk.querySelector('.bk-sub'); sub.textContent = ''; const nm = document.createElement('b'); nm.textContent = it.title;
+  sub.append(nm, ' · ' + it.dateText);
+  const body = bk.querySelector('.bk-body'); body.textContent = '';
+  const s = it.isBar ? it.s : it.t, e = it.isBar ? it.e : it.t;
+  const before = books.filter(x => x.t < s), during = books.filter(x => x.t >= s && x.t <= e && (it.isBar || x.t === s)), after = books.filter(x => x.t > e);
+  const note = txt => { const d = document.createElement('div'); d.className = 'bk-note'; d.textContent = txt; body.appendChild(d); };
+  const isBook = it.cat === 'ksiegi';
+  if (!isBook && !before.length && !during.length) { note(T2('bk_none')); return; }
+  if (!isBook && !after.length && !during.length) { note(T2('bk_all')); return; }
+  const sec = (key, arr) => {
+    if (!arr.length) return;
+    const d = document.createElement('div'); d.className = 'bk-sec';
+    const h = document.createElement('h2'); h.append(T2(key) + ' '); const c = document.createElement('span'); c.textContent = '(' + arr.length + ' ' + bkUnit(arr.length) + ')'; h.appendChild(c);
+    const l = document.createElement('div'); l.className = 'bk-list';
+    for (const x of arr) { const sp = document.createElement('span'); sp.style.setProperty('--col', x.b.color); sp.textContent = x.b.title; l.appendChild(sp); }
+    d.append(h, l); body.appendChild(d);
+  };
+  sec('bk_before', before);
+  sec(it.isBar ? 'bk_during' : 'bk_same', during);
+  sec('bk_after', after);
+}
+function closeBk() { bk.hidden = true; $('pbook').focus(); }
+$('pbook').onclick = () => { if (!selected) return; renderBk(); bk.hidden = false; $('bk-close').focus(); };
+$('bk-x').onclick = closeBk; $('bk-close').onclick = closeBk;
+bk.addEventListener('click', e => { if (e.target === bk) closeBk(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bk.hidden) { e.stopPropagation(); closeBk(); } }, true);
+I18N.on(() => { if (!bk.hidden) renderBk(); });
 
 // ---- wyszukiwanie ----
 const norm = t => String(t || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
