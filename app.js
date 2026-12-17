@@ -1108,7 +1108,7 @@ I18N.on(() => {
   const mapSetup = () => {   // obraz i warstwa SVG dopasowane do wybranej mapy
     const img = $('map-img'); if (!img.onerror) img.onerror = () => { if (!img.dataset.retry) { img.dataset.retry = '1'; setTimeout(() => { img.src = cur.src + '&r=' + Date.now(); }, 800); } }; if (img.getAttribute('src') !== cur.src) { img.dataset.retry = ''; img.src = cur.src; }
     [img, msvg].forEach(el => { el.style.width = cur.w + 'px'; el.style.height = cur.h + 'px'; }); msvg.setAttribute('viewBox', '0 0 ' + cur.w + ' ' + cur.h);
-    $('map-h').textContent = cur.code + ' · ' + cur.title;
+    $('map-h').textContent = cur.code + ' · ' + cur.title; srcLink($('map-src'), cur.code);
   };
   const refresh = () => { resolve(); syncIn(); mapRes(); mapDraw(); mapFocus(); };
   function mapPick(i) {
@@ -1255,12 +1255,15 @@ I18N.on(() => {
   cn.addEventListener('input', () => {
     let v = cn.value.replace(/[^0-9.,]/g, ''); const m = v.match(/^(\d*)([.,]?)(\d?)/); v = m ? m[1] + m[2] + m[3] : ''; if (v !== cn.value) cn.value = v; calcRun();
   });
+  const SRC_B = 'https://www.jw.org/pl/biblioteka/biblia/biblia-wydanie-do-studium/dodatek-b/';
+  const SRC = { B2: 'mapa-rodzaju-patriarchowie', B3: 'mapa-wyjscie-izraelitow-z-egiptu', B4: 'mapa-podboj-ziemi-obiecanej', B6: 'mapa-podzial-ziemi-obiecanej', B7: 'mapa-krolestwo-dawida-i-salomona', B10: 'mapa-izrael-w-czasach-jezusa', B13: 'rozwoj-chrystianizmu-mapa', 'B14-A': 'miary-w-czasach-biblijnych', 'B14-B': 'pieniadze-i-wagi-w-biblii', B15: 'kalendarz-hebrajski-w-czasach-biblijnych' };
+  const srcLink = (el, code) => { el.hidden = !SRC[code]; if (SRC[code]) el.href = SRC_B + SRC[code] + '/'; };
   const PICS = [['B14-A', 'Handel', 'maps/b14a.jpg?v=1', 1800, 1300], ['B14-B', 'Pieniądze i wagi', 'maps/b14b.jpg?v=1', 1800, 1300], ['B15', 'Kalendarz hebrajski', 'maps/b15.jpg?v=1', 1200, 1733]];
   const pc = $('pic'), pv = $('pic-view'), pin = $('pic-inner'), pim = $('pic-img'); let PV = { s: 1, x: 0, y: 0 }, pmin = 0.2, pcur = null;
   const pApply = () => { pin.style.transform = 'translate(' + PV.x + 'px,' + PV.y + 'px) scale(' + PV.s + ')'; };
   const pFit = () => { if (!pcur) return; const W = pv.clientWidth, H = pv.clientHeight; PV.s = pmin = Math.min(W / pcur[3], H / pcur[4]); PV.x = (W - pcur[3] * PV.s) / 2; PV.y = (H - pcur[4] * PV.s) / 2; pApply(); };
   const pZoom = (s, cx, cy) => { s = Math.max(pmin, Math.min(5, s)); PV.x = cx - (cx - PV.x) * s / PV.s; PV.y = cy - (cy - PV.y) * s / PV.s; PV.s = s; pApply(); };
-  const openPic = p => { pcur = p; $('pic-calc').hidden = p[0] !== 'B14-A' && p[0] !== 'B14-B'; if (!$('pic-calc').hidden) { UNITS = p[0] === 'B14-A' ? UNITS_A : UNITS_B; mbox.hidden = p[0] !== 'B14-B'; if (!mbox.hidden) loadPrices(); calcInit(); cn.value = ''; calcRun(); } $('pic-h').textContent = p[0] + ' · ' + p[1]; pim.style.width = p[3] + 'px'; pim.style.height = p[4] + 'px'; pim.src = p[2]; ex.hidden = true; pc.hidden = false; requestAnimationFrame(pFit); };
+  const openPic = p => { pcur = p; $('pic-calc').hidden = p[0] !== 'B14-A' && p[0] !== 'B14-B'; if (!$('pic-calc').hidden) { UNITS = p[0] === 'B14-A' ? UNITS_A : UNITS_B; mbox.hidden = p[0] !== 'B14-B'; if (!mbox.hidden) loadPrices(); calcInit(); cn.value = ''; calcRun(); } $('pic-h').textContent = p[0] + ' · ' + p[1]; srcLink($('pic-src'), p[0]); pim.style.width = p[3] + 'px'; pim.style.height = p[4] + 'px'; pim.src = p[2]; ex.hidden = true; pc.hidden = false; requestAnimationFrame(pFit); };
   const closePic = () => { pc.hidden = true; xTab('misc'); ex.hidden = false; };
   $('pic-x').onclick = closePic; pc.addEventListener('click', e => { if (e.target === pc) closePic(); });
   $('pic-zi').onclick = () => pZoom(PV.s * 1.4, pv.clientWidth / 2, pv.clientHeight / 2);

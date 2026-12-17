@@ -171,6 +171,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 #extra .xitem small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 #gen .gbox,#map .gbox,#pic .gbox{width:100%;max-width:1100px;height:min(92vh,92dvh);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
 #gen .ghead,#map .ghead,#pic .ghead{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.gsrc{flex:none;font-size:12.5px;color:var(--accent,#2f5d8a);text-decoration:underline;white-space:nowrap}
 #gen .ghead h2,#map .ghead h2,#pic .ghead h2{flex:1;margin:0;font-size:16px}
 #gen .ghead button,#map .ghead button{font:600 13px var(--font);padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
 #gen iframe{flex:1 1 auto;min-height:0;width:100%;border:0;background:var(--bg)}
@@ -361,7 +362,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 .btnrow .send{background:var(--accent);border-color:var(--accent);color:#fff}
 .btnrow button:disabled{opacity:.6;cursor:default}
 </style>
-<script src="i18n.js?v=31"></script>
+<script src="i18n.js?v=32"></script>
 </head>
 <body>
 <div id="app" hidden>
@@ -455,7 +456,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 </div>
 <div id="map" hidden role="dialog" aria-modal="true" aria-labelledby="map-h">
   <div class="gbox">
-    <div class="ghead"><h2 id="map-h">Mapa</h2><button id="map-x" type="button" data-i18n-title="close" data-i18n-aria="close" title="Zamknij" aria-label="Zamknij">×</button></div>
+    <div class="ghead"><h2 id="map-h">Mapa</h2><a id="map-src" class="gsrc" data-i18n="src_jw" target="_blank" rel="noopener">Źródło na jw.org</a><button id="map-x" type="button" data-i18n-title="close" data-i18n-aria="close" title="Zamknij" aria-label="Zamknij">×</button></div>
     <div class="msel">
       <div class="mf" id="mf-a"><label for="map-a" data-i18n="map_a">Miejsce 1</label><div class="mcombo"><input id="map-a" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="map-a-l" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="map_ph" placeholder="Wpisz nazwę…"><div class="mlist" id="map-a-l" role="listbox" hidden></div></div></div>
       <div class="mf" id="mf-b"><label for="map-b" data-i18n="map_b">Miejsce 2</label><div class="mcombo"><input id="map-b" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="map-b-l" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="map_ph" placeholder="Wpisz nazwę…"><div class="mlist" id="map-b-l" role="listbox" hidden></div></div></div>
@@ -470,7 +471,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 </div>
 <div id="pic" hidden role="dialog" aria-modal="true" aria-labelledby="pic-h">
   <div class="gbox">
-    <div class="ghead"><h2 id="pic-h"></h2><button id="pic-x" type="button" data-i18n-title="close" data-i18n-aria="close" title="Zamknij" aria-label="Zamknij">×</button></div>
+    <div class="ghead"><h2 id="pic-h"></h2><a id="pic-src" class="gsrc" data-i18n="src_jw" target="_blank" rel="noopener">Źródło na jw.org</a><button id="pic-x" type="button" data-i18n-title="close" data-i18n-aria="close" title="Zamknij" aria-label="Zamknij">×</button></div>
     <div id="pic-calc" hidden>
       <div class="pcf"><label for="pic-n" data-i18n="calc_n">Liczba jednostek</label><input id="pic-n" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
       <div class="pcf"><label for="pic-u" data-i18n="calc_u">Jednostka miary</label><div class="pcsel"><button id="pic-u" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="pic-uv"></span></button><div id="pic-ul" role="listbox" hidden></div></div></div>
@@ -568,6 +569,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=52"></script>
+<script type="module" src="auth.js?v=53"></script>
 </body>
 </html>
