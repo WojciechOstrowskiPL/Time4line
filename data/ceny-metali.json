@@ -1,12 +1,12 @@
 {
   "zloto": {
-    "pln_g": 490.79,
-    "data": "2026-12-17",
+    "pln_g": 491.77,
+    "data": "2026-12-18",
     "zrodlo": "NBP"
   },
   "srebro": {
-    "pln_g": 5.5957,
-    "data": "2026-12-16",
+    "pln_g": 5.8459,
+    "data": "2026-12-17",
     "zrodlo": "API Ninjas / NBP"
   },
   "miedz": {
