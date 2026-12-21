@@ -133,7 +133,7 @@ const SEG=[
  ['Areszt w Cezarei','dwa lata, do wysłania do Rzymu ok. 58 n.e. (początek orientacyjny)',56,58,'var(--t5)','C'],
  ['Pierwsze uwięzienie w Rzymie','ok. 59–61 n.e.',59,62,'var(--t4)','R'],
 ];
-const MK=[['Sobór w Jerozolimie','ok. 49 n.e.',49],['Wyjazd do Rzymu','ok. 58 n.e.',58],['Drugie uwięzienie w Rzymie','ok. 65 n.e.',65]];
+const MK=[['Sprawa obrzezania w Jerozolimie (ciało kierownicze)','ok. 49 n.e.',49],['Wyjazd do Rzymu','ok. 58 n.e.',58],['Drugie uwięzienie w Rzymie','ok. 65 n.e.',65]];
 let b='';
 SEG.forEach(([n,w,a,z,c,l],i)=>{b+='<div class="seg" style="left:'+pct(a)+'%;width:'+(pct(z)-pct(a))+'%;background:'+c+';z-index:'+(i%2+1)+'" title="'+n+': '+w+'">'+l+'</div>';});
 MK.forEach(([n,w,y])=>{b+='<div class="mark" style="left:calc('+pct(y)+'% - 1px);z-index:3" title="'+n+': '+w+'"></div>';});
