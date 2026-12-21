@@ -149,12 +149,12 @@ h1{font-size:18px;margin:0;font-weight:700}
 }
 
 /* ---- dodatkowe hasła (◆) ---- */
-#extraBtn{flex:none;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--accent);cursor:pointer}
-#extraBtn:hover,#extraBtn:focus-visible{border-color:var(--accent)}
-#extraBtn svg,#extra .xitem svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;display:block}
-#extraBtn svg{width:22px;height:22px}
-#extra,#gen,#map,#pic{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:63}
-#extra[hidden],#gen[hidden],#map[hidden],#pic[hidden]{display:none}
+#extraBtn,#gamesBtn{flex:none;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--accent);cursor:pointer}
+#extraBtn:hover,#extraBtn:focus-visible,#gamesBtn:hover,#gamesBtn:focus-visible{border-color:var(--accent)}
+#extraBtn svg,#gamesBtn svg,#extra .xitem svg,#games .xitem svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;display:block}
+#extraBtn svg,#gamesBtn svg{width:22px;height:22px}
+#extra,#games,#gen,#map,#pic{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:63}
+#extra[hidden],#games[hidden],#gen[hidden],#map[hidden],#pic[hidden]{display:none}
 #extra{align-items:flex-start}
 #extra .acard{max-width:460px;width:100%;height:calc(100vh - 32px);height:calc(100dvh - 32px);max-height:760px;display:flex;flex-direction:column;overflow:hidden;position:relative}
 #extra .acard>h1,#extra .acard>.tabs,#extra .acard>.closebtn{flex:none}
@@ -169,6 +169,19 @@ h1{font-size:18px;margin:0;font-weight:700}
 #extra .xitem svg{flex:none;width:20px;height:20px;color:var(--accent)}
 #extra .xitem b{display:block;font-size:15px}
 #extra .xitem small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+#games{align-items:flex-start}
+#games .acard{max-width:460px;width:100%;height:calc(100vh - 32px);height:calc(100dvh - 32px);max-height:760px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#games .acard>.closebtn{margin-top:12px}
+#games h1{padding-right:40px}
+#games #games-x{position:absolute;top:12px;right:12px;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:#c62828;color:#fff;font:600 20px/1 var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#games #games-x:hover,#games #games-x:focus-visible{background:#a31f1f}
+#games .xlist[hidden]{display:none}
+#games .xlist{display:flex;flex-direction:column;gap:8px;margin-top:12px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:2px}
+#games .xitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;cursor:pointer}
+#games .xitem:hover,#games .xitem:focus-visible{border-color:var(--accent)}
+#games .xitem svg{flex:none;width:20px;height:20px;color:var(--accent)}
+#games .xitem b{display:block;font-size:15px}
+#games .xitem small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 #gen .gbox,#map .gbox,#pic .gbox{width:100%;max-width:1100px;height:min(92vh,92dvh);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
 #gen .ghead,#map .ghead,#pic .ghead{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
 .gsrc{flex:none;font-size:12.5px;color:var(--accent,#2f5d8a);text-decoration:underline;white-space:nowrap}
@@ -362,7 +375,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 .btnrow .send{background:var(--accent);border-color:var(--accent);color:#fff}
 .btnrow button:disabled{opacity:.6;cursor:default}
 </style>
-<script src="i18n.js?v=34"></script>
+<script src="i18n.js?v=35"></script>
 </head>
 <body>
 <div id="app" hidden>
@@ -398,7 +411,7 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="pbtns"><button id="pbook" type="button" class="icon" data-i18n-title="bk_t" data-i18n-aria="bk_t" title="Księgi biblijne w tym czasie" aria-label="Księgi biblijne w tym czasie" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C10.4 5 8.2 4.4 5.5 4.4c-1.1 0-2.1.1-3 .4a.8.8 0 0 0-.6.8v12.6c0 .5.5.9 1 .8.8-.2 1.7-.3 2.6-.3 2.5 0 4.6.6 6.1 1.8a.9.9 0 0 0 .8 0c1.5-1.2 3.6-1.8 6.1-1.8.9 0 1.8.1 2.6.3.5.1 1-.3 1-.8V5.6a.8.8 0 0 0-.6-.8c-.9-.3-1.9-.4-3-.4-2.7 0-4.9.6-6.5 1.8zm-.8 11.1c-1.3-.8-3-1.2-5-1.2-.7 0-1.4.1-2 .2V6.3c.5-.1 1-.1 1.5-.1 2.1 0 3.7.5 4.9 1.4v9.7zm1.6 0V7.6c1.2-.9 2.8-1.4 4.9-1.4.5 0 1 0 1.5.1v10c-.6-.1-1.3-.2-2-.2-2 0-3.7.4-5 1.2z"/></svg></button><button class="primary" id="pzoom" data-i18n="pzoom">Przybliż</button><button id="pclose" data-i18n="pclose">Zamknij</button><button id="pflag" type="button" class="icon" data-i18n-title="pflag_t" data-i18n-aria="pflag_t" title="Zgłoś błąd lub sugestię" aria-label="Zgłoś błąd lub sugestię"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h2l1.2 4.2a1 1 0 0 0 .96.72h1.7a1 1 0 0 0 .96-1.27L10.6 15H11l7 4V5l-7 4H4a1 1 0 0 0-1 1zm16.5 2a3 3 0 0 0-1.5-2.6v5.2A3 3 0 0 0 19.5 12zM21 12a4.5 4.5 0 0 1-2 3.7v-1.8a2.9 2.9 0 0 0 0-3.8V8.3A4.5 4.5 0 0 1 21 12z" transform="translate(0 0)"/></svg></button></div>
   </aside>
 </div>
-<div id="mmrow"><div id="minimap"><canvas></canvas><div class="win"></div></div><button id="extraBtn" type="button" data-i18n-title="extra_t" data-i18n-aria="extra_t" title="Dodatki" aria-label="Dodatki" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg></button></div>
+<div id="mmrow"><div id="minimap"><canvas></canvas><div class="win"></div></div><button id="gamesBtn" type="button" data-i18n-title="games_t" data-i18n-aria="games_t" title="Gry i zabawy" aria-label="Gry i zabawy" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg></button><button id="extraBtn" type="button" data-i18n-title="extra_t" data-i18n-aria="extra_t" title="Dodatki" aria-label="Dodatki" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg></button></div>
 <div id="hint" data-i18n="hint">Kółko myszy / szczypanie – przybliżanie i oddalanie · przeciąganie – przesuwanie · kliknięcie – szczegóły · dwuklik – przybliż w tym miejscu · klawisze: + − 0 ← →</div>
 </div>
 
@@ -482,6 +495,15 @@ h1{font-size:18px;margin:0;font-weight:700}
     </div>
     <div id="pic-view"><div id="pic-inner"><img id="pic-img" alt="" draggable="false"></div>
       <div class="picctl"><button id="pic-zi" type="button" aria-label="+">+</button><button id="pic-zo" type="button" aria-label="−">−</button><button id="pic-fit" type="button" aria-label="⟲">⟲</button></div></div>
+  </div>
+</div>
+<div id="games" hidden role="dialog" aria-modal="true" aria-labelledby="games-h">
+  <div class="acard">
+    <button id="games-x" type="button" data-i18n-title="close" data-i18n-aria="close" title="Zamknij" aria-label="Zamknij">×</button>
+    <h1 id="games-h" data-i18n="games_h">Gry i zabawy</h1>
+    <div class="xlist" id="g-list">
+      <button class="xitem" type="button" id="g-order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h12M8 12h12M8 19h12M3.500 4.500l1.500-1v3M3 11.500h2.500L3 14h2.500M3 18.500h2.500v.8H3.800h1.700v.8H3"/></svg><span><b data-i18n="g_order">Ułóż w kolejności</b><small data-i18n="g_order_s">Pięć wydarzeń lub postaci do ułożenia od najwcześniejszego do najpóźniejszego</small></span></button>
+    </div>
   </div>
 </div>
 <div id="gen" hidden role="dialog" aria-modal="true" aria-labelledby="gen-h">
@@ -571,6 +593,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=61"></script>
+<script type="module" src="auth.js?v=62"></script>
 </body>
 </html>

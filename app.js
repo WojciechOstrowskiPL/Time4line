@@ -930,20 +930,23 @@ I18N.on(() => {
   ex.querySelectorAll('[data-xtab]').forEach(b => b.addEventListener('click', () => xTab(b.dataset.xtab)));
   const openX = () => { ex.hidden = false; (ex.querySelector('.xlist:not([hidden]) button') || $('extra-close')).focus(); };
   const closeX = () => { ex.hidden = true; $('extraBtn').focus(); };
-  let genBtn = 'x-gen';
-  const openGen = (src, key, btn) => {   // to samo okno i ramka dla różnych stron z Zagadnień
-    genBtn = btn; ex.hidden = true; gen.hidden = false;
+  const gm = $('games');
+  const openG = () => { gm.hidden = false; $('g-order').focus(); };
+  const closeG = () => { gm.hidden = true; $('gamesBtn').focus(); };
+  let genBtn = 'x-gen', genFrom = 'extra';
+  const openGen = (src, key, btn, from = 'extra') => {   // to samo okno i ramka dla różnych stron z Zagadnień i gier
+    genBtn = btn; genFrom = from; ex.hidden = true; gm.hidden = true; gen.hidden = false;
     const h = $('gen-h'); h.dataset.i18n = key; h.textContent = T(key); fr.title = h.textContent;
     if (fr.getAttribute('src') !== src) fr.src = src; else syncGen();
     $('gen-close').focus();
   };
-  const closeGen = () => { gen.hidden = true; xTab('topics'); ex.hidden = false; $(genBtn).focus(); };
+  const closeGen = () => { gen.hidden = true; if (genFrom === 'games') gm.hidden = false; else { xTab('topics'); ex.hidden = false; } $(genBtn).focus(); };
   fr.addEventListener('load', syncGen);
   $('theme').addEventListener('click', () => setTimeout(syncGen, 0));
-  $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('extra-x').onclick = closeX; $('x-gen').onclick = () => openGen('rodowody.html', 'x_gen', 'x-gen'); $('x-fam').onclick = () => openGen('rodzina.html?v=2', 'x_fam', 'x-fam'); $('x-mz').onclick = () => openGen('rodzina-mojzesza.html?v=1', 'x_mz', 'x-mz'); $('x-dv').onclick = () => openGen('rodzina-dawida.html?v=1', 'x_dv', 'x-dv'); $('x-ap').onclick = () => openGen('apostolowie.html?v=1', 'x_ap', 'x-ap'); $('x-pt').onclick = () => openGen('przybytek-swiatynia.html?v=3', 'x_pt', 'x-pt'); $('x-pw').onclick = () => openGen('pawel-podroze.html?v=3', 'x_pw', 'x-pw'); $('x-pl').onclick = () => openGen('plagi-wyjscie.html?v=4', 'x_pl', 'x-pl'); $('gen-close').onclick = closeGen;
+  $('gamesBtn').onclick = openG; $('games-x').onclick = closeG; $('g-order').onclick = () => openGen('gra-kolejnosc.html?v=1', 'g_order', 'g-order', 'games'); gm.addEventListener('click', e => { if (e.target === gm) closeG(); }); $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('extra-x').onclick = closeX; $('x-gen').onclick = () => openGen('rodowody.html', 'x_gen', 'x-gen'); $('x-fam').onclick = () => openGen('rodzina.html?v=2', 'x_fam', 'x-fam'); $('x-mz').onclick = () => openGen('rodzina-mojzesza.html?v=1', 'x_mz', 'x-mz'); $('x-dv').onclick = () => openGen('rodzina-dawida.html?v=1', 'x_dv', 'x-dv'); $('x-ap').onclick = () => openGen('apostolowie.html?v=1', 'x_ap', 'x-ap'); $('x-pt').onclick = () => openGen('przybytek-swiatynia.html?v=3', 'x_pt', 'x-pt'); $('x-pw').onclick = () => openGen('pawel-podroze.html?v=3', 'x_pw', 'x-pw'); $('x-pl').onclick = () => openGen('plagi-wyjscie.html?v=4', 'x_pl', 'x-pl'); $('gen-close').onclick = closeGen;
   ex.addEventListener('click', e => { if (e.target === ex) closeX(); });
   gen.addEventListener('click', e => { if (e.target === gen) closeGen(); });
-  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!mp.hidden) { if (e.target && e.target.closest && e.target.closest('.mcombo') && !e.target.closest('.mcombo').querySelector('.mlist').hidden) return; closeMap(); } else if (!gen.hidden) closeGen(); else if (!ex.hidden) closeX(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!mp.hidden) { if (e.target && e.target.closest && e.target.closest('.mcombo') && !e.target.closest('.mcombo').querySelector('.mlist').hidden) return; closeMap(); } else if (!gen.hidden) closeGen(); else if (!gm.hidden) closeG(); else if (!ex.hidden) closeX(); });
   /* ---- mapy: wybór dwóch miejsc, linia prosta i odległość wg podziałki mapy ---- */
   const MAPS = [{ id: 'b6', code: 'B6', title: 'Podział Ziemi Obiecanej', src: 'https://cms-imgp.jw-cdn.org/img/p/1001070226/P/wpub/1001070226_P_sub.svg', w: 1800, h: 2492,
     kmPerPx: 0.1481,   // podziałka: 20 km ≈ 135 px na obrazie 1800×2492
