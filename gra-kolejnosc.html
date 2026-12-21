@@ -20,13 +20,13 @@ button:disabled{opacity:.45;cursor:default}
 .task{padding:14px 16px 6px;font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .task b{color:var(--text)}
 ol#list{list-style:none;margin:0;padding:6px 12px 12px;display:flex;flex-direction:column;gap:8px;position:relative}
-.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;touch-action:none;user-select:none;transition:transform .18s,background .2s,border-color .2s}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .18s,background .2s,border-color .2s}
 .row .n{width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--surface);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 .row .t{font-size:14.5px;font-weight:600}
 .row .y{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .row .mv{display:flex;flex-direction:column;gap:2px}
 .row .mv button{min-height:20px;padding:0 8px;font-size:11px;line-height:18px;border-radius:6px}
-.row .grip{cursor:grab;color:var(--muted);font-size:18px;line-height:1;padding:0 4px}
+.row .grip{cursor:grab;color:var(--muted);font-size:20px;line-height:1;padding:10px 8px;touch-action:none;margin:-10px -4px}
 .row.drag{z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.25);border-color:var(--hi);transition:none;background:var(--surface)}
 .row.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 11%,var(--surface))}
 .row.no{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
@@ -37,7 +37,7 @@ ol#list{list-style:none;margin:0;padding:6px 12px 12px;display:flex;flex-directi
 .axis{margin:0 16px 16px;display:none}.axis.on{display:block}
 .axis svg{width:100%;height:auto;display:block;overflow:visible}
 .axis text{fill:var(--text);font:11.5px var(--font)}.axis .l{stroke:var(--line)}.axis .d{fill:var(--navy)}
-@media (max-width:520px){.row{grid-template-columns:26px minmax(0,1fr) auto}.row .grip{display:none}}
+@media (max-width:520px){.row{gap:6px}.row .t{font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
 <section class="card bar">
@@ -46,7 +46,7 @@ ol#list{list-style:none;margin:0;padding:6px 12px 12px;display:flex;flex-directi
  <div class="stat"><span>Runda <b id="sR">1</b></span><span>Punkty <b id="sP">0</b></span><span>Seria <b id="sS">0</b></span></div>
 </section>
 <section class="card">
- <div class="task"><span id="task">Ułóż od <b>najwcześniejszego</b> (u góry) do <b>najpóźniejszego</b> (na dole).</span><span id="hint">Przeciągaj za ⋮⋮ lub używaj strzałek.</span></div>
+ <div class="task"><span id="task">Ułóż od <b>najwcześniejszego</b> (u góry) do <b>najpóźniejszego</b> (na dole).</span><span id="hint">Przytrzymaj pozycję i przeciągnij (albo użyj strzałek).</span></div>
  <ol id="list"></ol>
  <div class="res" id="res"></div>
  <div class="axis" id="axis"></div>
@@ -74,14 +74,20 @@ function render(){const L=$('list');L.innerHTML='';cur.forEach((e,i)=>{const li=
  li.querySelector('.mv').insertAdjacentHTML('beforebegin','');L.appendChild(li);
  const [up,dn]=li.querySelectorAll('.mv button');up.onclick=()=>move(i,-1);dn.onclick=()=>move(i,1);
  up.disabled=dn.disabled=done;if(i===0)up.disabled=true;if(i===cur.length-1)dn.disabled=true;
- if(!done){const g=document.createElement('span');g.className='grip';g.textContent='⋮⋮';g.title='Przeciągnij';li.querySelector('.mv').before(g);li.querySelector('.y').remove();li.style.gridTemplateColumns='30px minmax(0,1fr) auto auto';g.onpointerdown=ev=>dragStart(ev,li,i);}
+ if(!done){const g=document.createElement('span');g.className='grip';g.textContent='⋮⋮';g.title='Przeciągnij';li.querySelector('.mv').before(g);li.querySelector('.y').remove();li.style.gridTemplateColumns='30px minmax(0,1fr) auto auto';g.onpointerdown=ev=>dragStart(ev,li,i);li.onpointerdown=ev=>{if(ev.target.closest('.mv')||ev.target.closest('.grip'))return;if(ev.pointerType==='mouse'){dragStart(ev,li,i);return}holdStart(ev,li,i)};}
  else{const s=[...cur].sort((a,b)=>a.y-b.y);const good=s[i]===e;li.classList.add(good?'ok':'no');li.querySelector('.y').textContent=fmt(e.y);}
 });}
 function move(i,d){if(done)return;const j=i+d;if(j<0||j>=cur.length)return;[cur[i],cur[j]]=[cur[j],cur[i]];render();}
+function holdStart(ev,li,i){let x=ev.clientX,y=ev.clientY;const sx=x,sy=y;
+ const stop=()=>{clearTimeout(tm);document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',stop);document.removeEventListener('pointercancel',stop)};
+ const mv=e=>{x=e.clientX;y=e.clientY;if(Math.abs(x-sx)>8||Math.abs(y-sy)>8)stop()};
+ const tm=setTimeout(()=>{stop();if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}dragStart({clientY:y,pointerId:ev.pointerId,preventDefault(){}},li,i)},260);
+ document.addEventListener('pointermove',mv);document.addEventListener('pointerup',stop);document.addEventListener('pointercancel',stop)}
 function dragStart(ev,li,i){ev.preventDefault();const L=$('list');const rows=[...L.children];const h=li.offsetHeight+8;let y0=ev.clientY,idx=i;li.classList.add('drag');li.setPointerCapture?.(ev.pointerId);
  const mv=e=>{const dy=e.clientY-y0;li.style.transform='translateY('+dy+'px)';const ni=Math.max(0,Math.min(cur.length-1,i+Math.round(dy/h)));if(ni!==idx){rows.forEach((r,k)=>{if(r===li)return;let sh=0;if(i<ni&&k>i&&k<=ni)sh=-h;if(i>ni&&k<i&&k>=ni)sh=h;r.style.transform=sh?'translateY('+sh+'px)':''});idx=ni}};
- const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);const [e]=cur.splice(i,1);cur.splice(idx,0,e);render()};
- document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);}
+ const noscroll=e=>{if(e.cancelable)e.preventDefault()};document.addEventListener('touchmove',noscroll,{passive:false});
+ const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);document.removeEventListener('touchmove',noscroll);const [e]=cur.splice(i,1);cur.splice(idx,0,e);render()};
+ document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);}
 function check(){done=true;const s=[...cur].sort((a,b)=>a.y-b.y);const n=cur.filter((e,i)=>s[i]===e).length;
  let pts=n*10+(n===5?10:0);P+=pts;S=n===5?S+1:0;$('sP').textContent=P;$('sS').textContent=S;
  const r=$('res');r.className='res on';r.innerHTML=n===5?'<b>Doskonale!</b> Wszystkie 5 na swoim miejscu. +'+pts+' pkt.':'<b>'+n+' z 5</b> na właściwym miejscu. +'+pts+' pkt. Czerwone pozycje stoją nie tam, gdzie trzeba.';
@@ -91,7 +97,7 @@ function axis(s){const a=$('axis');a.className='axis on';const w=640,min=s[0].y,
  s.forEach((e,i)=>{const x=X(e.y),up=i%2===0;g+='<circle class="d" cx="'+x+'" cy="50" r="5"/><line class="l" x1="'+x+'" x2="'+x+'" y1="50" y2="'+(up?32:68)+'"/><text x="'+Math.min(w-4,Math.max(4,x))+'" y="'+(up?28:80)+'" text-anchor="'+(x<90?'start':x>w-90?'end':'middle')+'" font-weight="700">'+fmt(e.y)+'</text><text x="'+Math.min(w-4,Math.max(4,x))+'" y="'+(up?14:94)+'" text-anchor="'+(x<90?'start':x>w-90?'end':'middle')+'">'+(i+1)+'. '+(e.t.length>34?e.t.slice(0,33)+'…':e.t)+'</text>'});
  a.innerHTML=g+'</svg>';}
 function show(){cur.sort((a,b)=>a.y-b.y);render();$('show').disabled=true}
-function next(){R++;$('sR').textContent=R;done=false;cur=pick();$('res').className='res';$('axis').className='axis';$('chk').disabled=false;$('show').disabled=true;$('nx').disabled=true;$('hint').textContent='Przeciągaj za ⋮⋮ lub używaj strzałek.';render()}
+function next(){R++;$('sR').textContent=R;done=false;cur=pick();$('res').className='res';$('axis').className='axis';$('chk').disabled=false;$('show').disabled=true;$('nx').disabled=true;$('hint').textContent='Przytrzymaj pozycję i przeciągnij (albo użyj strzałek).';render()}
 $('chk').onclick=check;$('show').onclick=show;$('nx').onclick=next;
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));mode=b.dataset.m;R--;next()});
 document.querySelectorAll('#lvl button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#lvl button').forEach(x=>x.setAttribute('aria-pressed',x===b));gap=+b.dataset.l;R--;next()});
