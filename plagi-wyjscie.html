@@ -120,15 +120,15 @@ const wr=(t,r)=>t+(r?' ('+link(r)+')':'');
 
 /* Kalendarium */
 const CAL=[
- ['14 nisan','1513 p.n.e.','Mojżesz (80 lat) wyprowadza Izraelitów z Egiptu. Tego dnia kończy się okres ucisku, a także okres 430 lat.','Rdz 15:13; Wj 12:40, 41'],
- ['15 nisan','1513 p.n.e.','Izraelici opuszczają Rameses.','Lb 33:3'],
- ['nisan','1513 p.n.e.','Przekroczenie Morza Czerwonego, pieśń zwycięstwa, Miriam przewodzi kobietom w śpiewie.','Wj 14:1 do 15:21'],
- ['ijar','1513 p.n.e.','Dotarcie na pustkowie Sin; przepiórki i manna.','Wj 16:1-18'],
- ['siwan','1513 p.n.e.','Zawarcie przymierza Prawa przy górze Synaj.','Wj 19:1; 24:6-8'],
- ['1 nisan','1512 p.n.e.','Przybytek zostaje oddany do użytku.','Wj 40:1, 2, 17-34'],
- ['1–7 nisan','1512 p.n.e.','Ustanowienie kapłaństwa Aarona.','Wj 40:12-15']
+ ['14 nisan','1513 p.n.e.','Mojżesz (80 lat) wyprowadza Izraelitów z Egiptu. Tego dnia kończy się okres ucisku, a także okres 430 lat.','Rdz 15:13; Wj 12:40, 41','druga połowa marca – pierwsza połowa kwietnia'],
+ ['15 nisan','1513 p.n.e.','Izraelici opuszczają Rameses.','Lb 33:3','druga połowa marca – pierwsza połowa kwietnia'],
+ ['nisan','1513 p.n.e.','Przekroczenie Morza Czerwonego, pieśń zwycięstwa, Miriam przewodzi kobietom w śpiewie.','Wj 14:1 do 15:21','druga połowa marca – pierwsza połowa kwietnia'],
+ ['ijar','1513 p.n.e.','Dotarcie na pustkowie Sin; przepiórki i manna.','Wj 16:1-18','druga połowa kwietnia – pierwsza połowa maja'],
+ ['siwan','1513 p.n.e.','Zawarcie przymierza Prawa przy górze Synaj.','Wj 19:1; 24:6-8','druga połowa maja – pierwsza połowa czerwca'],
+ ['1 nisan','1512 p.n.e.','Przybytek zostaje oddany do użytku.','Wj 40:1, 2, 17-34','druga połowa marca – pierwsza połowa kwietnia'],
+ ['1–7 nisan','1512 p.n.e.','Ustanowienie kapłaństwa Aarona.','Wj 40:12-15','druga połowa marca – pierwsza połowa kwietnia']
 ];
-document.getElementById('cal').innerHTML=CAL.map(([d,y,t,r])=>'<li><div class="d">'+d+'<small>'+y+'</small></div><div>'+wr(t,r)+'</div></li>').join('');
+document.getElementById('cal').innerHTML=CAL.map(([d,y,t,r,g])=>'<li><div class="d">'+d+'<small>'+y+'</small><small>ok. '+g+'</small></div><div>'+wr(t,r)+'</div></li>').join('');
 
 /* Plagi: [nazwa, opis, bóstwa, werset] */
 const PL=[
