@@ -931,19 +931,20 @@ I18N.on(() => {
   const openX = () => { ex.hidden = false; (ex.querySelector('.xlist:not([hidden]) button') || $('extra-close')).focus(); };
   const closeX = () => { ex.hidden = true; $('extraBtn').focus(); };
   const gm = $('games');
-  const openG = () => { gm.hidden = false; $('g-order').focus(); };
+  const syncSave = () => { const c = $('g-save'); if (c && window.T4LG) c.checked = T4LG.enabled(); };
+  const openG = () => { syncSave(); gm.hidden = false; $('g-order').focus(); };
   const closeG = () => { gm.hidden = true; $('gamesBtn').focus(); };
   let genBtn = 'x-gen', genFrom = 'extra';
   const openGen = (src, key, btn, from = 'extra') => {   // to samo okno i ramka dla różnych stron z Zagadnień i gier
     genBtn = btn; genFrom = from; ex.hidden = true; gm.hidden = true; gen.hidden = false;
     const h = $('gen-h'); h.dataset.i18n = key; h.textContent = T(key); fr.title = h.textContent;
-    if (fr.getAttribute('src') !== src) fr.src = src; else syncGen();
+    if (fr.getAttribute('src') !== src || from === 'games') fr.src = src; else syncGen();   // gry zawsze startują od nowa
     $('gen-close').focus();
   };
-  const closeGen = () => { gen.hidden = true; if (genFrom === 'games') gm.hidden = false; else { xTab('topics'); ex.hidden = false; } $(genBtn).focus(); };
+  const closeGen = () => { gen.hidden = true; if (genFrom === 'games') { syncSave(); gm.hidden = false; } else { xTab('topics'); ex.hidden = false; } $(genBtn).focus(); };
   fr.addEventListener('load', syncGen);
   $('theme').addEventListener('click', () => setTimeout(syncGen, 0));
-  $('gamesBtn').onclick = openG; $('games-x').onclick = closeG; $('g-order').onclick = () => openGen('gra-kolejnosc.html?v=2', 'g_order', 'g-order', 'games'); $('g-when').onclick = () => openGen('gra-kiedy.html?v=1', 'g_when', 'g-when', 'games'); gm.addEventListener('click', e => { if (e.target === gm) closeG(); }); $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('extra-x').onclick = closeX; $('x-gen').onclick = () => openGen('rodowody.html', 'x_gen', 'x-gen'); $('x-fam').onclick = () => openGen('rodzina.html?v=2', 'x_fam', 'x-fam'); $('x-mz').onclick = () => openGen('rodzina-mojzesza.html?v=1', 'x_mz', 'x-mz'); $('x-dv').onclick = () => openGen('rodzina-dawida.html?v=1', 'x_dv', 'x-dv'); $('x-ap').onclick = () => openGen('apostolowie.html?v=1', 'x_ap', 'x-ap'); $('x-pt').onclick = () => openGen('przybytek-swiatynia.html?v=3', 'x_pt', 'x-pt'); $('x-pw').onclick = () => openGen('pawel-podroze.html?v=3', 'x_pw', 'x-pw'); $('x-pl').onclick = () => openGen('plagi-wyjscie.html?v=4', 'x_pl', 'x-pl'); $('gen-close').onclick = closeGen;
+  $('gamesBtn').onclick = openG; $('games-x').onclick = closeG; $('g-order').onclick = () => openGen('gra-kolejnosc.html?v=4', 'g_order', 'g-order', 'games'); $('g-save').onchange = () => { if (window.T4LG) T4LG.setEnabled($('g-save').checked); }; $('g-res').onclick = () => openGen('wyniki-gier.html?v=2', 'g_res', 'g-res', 'games'); $('g-when').onclick = () => openGen('gra-kiedy.html?v=2', 'g_when', 'g-when', 'games'); gm.addEventListener('click', e => { if (e.target === gm) closeG(); }); $('extraBtn').onclick = openX; $('extra-close').onclick = closeX; $('extra-x').onclick = closeX; $('x-gen').onclick = () => openGen('rodowody.html', 'x_gen', 'x-gen'); $('x-fam').onclick = () => openGen('rodzina.html?v=2', 'x_fam', 'x-fam'); $('x-mz').onclick = () => openGen('rodzina-mojzesza.html?v=1', 'x_mz', 'x-mz'); $('x-dv').onclick = () => openGen('rodzina-dawida.html?v=1', 'x_dv', 'x-dv'); $('x-ap').onclick = () => openGen('apostolowie.html?v=1', 'x_ap', 'x-ap'); $('x-pt').onclick = () => openGen('przybytek-swiatynia.html?v=3', 'x_pt', 'x-pt'); $('x-pw').onclick = () => openGen('pawel-podroze.html?v=3', 'x_pw', 'x-pw'); $('x-pl').onclick = () => openGen('plagi-wyjscie.html?v=4', 'x_pl', 'x-pl'); $('gen-close').onclick = closeGen;
   ex.addEventListener('click', e => { if (e.target === ex) closeX(); });
   gen.addEventListener('click', e => { if (e.target === gen) closeGen(); });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!mp.hidden) { if (e.target && e.target.closest && e.target.closest('.mcombo') && !e.target.closest('.mcombo').querySelector('.mlist').hidden) return; closeMap(); } else if (!gen.hidden) closeGen(); else if (!gm.hidden) closeG(); else if (!ex.hidden) closeX(); });

@@ -52,6 +52,7 @@ ol#list{list-style:none;margin:0;padding:6px 12px 12px;display:flex;flex-directi
  <div class="axis" id="axis"></div>
  <div class="act"><button class="pri" id="chk">Sprawdź</button><button id="show" disabled>Pokaż prawidłową kolejność</button><button id="nx" disabled>Następna runda →</button></div>
 </section></div>
+<script src="games-store.js?v=1"></script>
 <script>
 const T=(()=>{try{return (parent&&parent.__TIMELINE__)||window.__TIMELINE__}catch(e){return window.__TIMELINE__}})();
 const EVS=(T&&T.EVENTS)||[];
@@ -89,8 +90,8 @@ function dragStart(ev,li,i){ev.preventDefault();const L=$('list');const rows=[..
  const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);document.removeEventListener('touchmove',noscroll);const [e]=cur.splice(i,1);cur.splice(idx,0,e);render()};
  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);}
 function check(){done=true;const s=[...cur].sort((a,b)=>a.y-b.y);const n=cur.filter((e,i)=>s[i]===e).length;
- let pts=n*10+(n===5?10:0);P+=pts;S=n===5?S+1:0;$('sP').textContent=P;$('sS').textContent=S;
- const r=$('res');r.className='res on';r.innerHTML=n===5?'<b>Doskonale!</b> Wszystkie 5 na swoim miejscu. +'+pts+' pkt.':'<b>'+n+' z 5</b> na właściwym miejscu. +'+pts+' pkt. Czerwone pozycje stoją nie tam, gdzie trzeba.';
+ let pts=n*10+(n===5?10:0);P+=pts;const H=window.T4LG;const saved=!!(H&&H.enabled()&&H.add({g:'kolejnosc',m:mode,l:gap,s:pts,n:n}));S=n===5?S+1:0;$('sP').textContent=P;$('sS').textContent=S;
+ const r=$('res');r.className='res on';r.innerHTML=n===5?'<b>Doskonale!</b> Wszystkie 5 na swoim miejscu. +'+pts+' pkt.':'<b>'+n+' z 5</b> na właściwym miejscu. +'+pts+' pkt. Czerwone pozycje stoją nie tam, gdzie trzeba.';r.innerHTML+='<br><small>'+(saved?'Zapisano w historii wyników.':'Historia wyników jest wyłączona.')+'</small>';
  $('chk').disabled=true;$('show').disabled=n===5;$('nx').disabled=false;$('hint').textContent='';render();axis(s);}
 function axis(s){const a=$('axis');a.className='axis on';const w=640,min=s[0].y,max=s[s.length-1].y,span=Math.max(1,max-min);const X=y=>30+(y-min)/span*(w-60);
  let g='<svg viewBox="0 0 '+w+' 100" role="img" aria-label="Prawidłowa kolejność na osi czasu"><line class="l" x1="20" x2="'+(w-20)+'" y1="50" y2="50" stroke-width="2"/>';

@@ -66,6 +66,7 @@ button:disabled{opacity:.45;cursor:default}
 </section>
 <section class="card sum" id="sum"><h2>Koniec gry</h2><div class="big" id="sb">0</div><div id="st" style="color:var(--muted)"></div><ol class="rl" id="rl"></ol><div class="act"><button class="pri" id="again">Zagraj ponownie</button></div></section>
 </div>
+<script src="games-store.js?v=1"></script>
 <script>
 const T=(()=>{try{return (parent&&parent.__TIMELINE__)||window.__TIMELINE__}catch(e){return window.__TIMELINE__}})();
 const EVS=(T&&T.EVENTS)||[];
@@ -97,9 +98,9 @@ $('ok').onclick=()=>{if(locked)return;locked=true;const e=rnd[i],g=+$('sl').valu
  $('ok').hidden=true;$('nx').hidden=false;$('nx').textContent=i===N-1?'Zobacz wynik':'Dalej →';$('pg').style.width=((i+1)/N*100)+'%'};
 $('nx').onclick=()=>{if(i<N-1){i++;show()}else finish()};
 function finish(){$('game').style.display='none';$('sum').classList.add('on');$('sb').textContent=P;
- const avg=Math.round(res.reduce((s,r)=>s+r.d,0)/N);let best=0;try{best=+localStorage.getItem('kiedy-best')||0;if(P>best){localStorage.setItem('kiedy-best',P);best=P}}catch(e){best=Math.max(best,P)}
+ const avg=Math.round(res.reduce((s,r)=>s+r.d,0)/N);const S=window.T4LG;let saved=false,best=0;if(S&&S.enabled()){saved=S.add({g:'kiedy',m:mode,s:P,e:avg});best=S.best('kiedy')}
  const ocena=P>=8000?'Znawca chronologii!':P>=5500?'Bardzo dobrze.':P>=3000?'Nieźle, jest co ćwiczyć.':'Warto zerknąć na oś czasu.';
- $('st').innerHTML=ocena+'<br>Średnia pomyłka: <b>'+avg+' lat</b> · Rekord na tym urządzeniu: <b>'+best+'</b> (maks. 10 000)';
+ $('st').innerHTML=ocena+'<br>Średnia pomyłka: <b>'+avg+' lat</b>'+(saved?' · Rekord na tym urządzeniu: <b>'+best+'</b> (maks. 10 000)<br><small>Zapisano w historii wyników.</small>':'<br><small>Historia wyników jest wyłączona (włączysz ją w oknie gier).</small>');
  $('rl').innerHTML=res.map((r,k)=>'<li><span>'+(k+1)+'.</span><span>'+r.t+'<br><small>Ty: '+fmt(r.g)+' · prawidłowo: '+fmt(r.y)+'</small></span><span>'+(r.d?'±'+r.d:'0')+'</span><span>'+r.pts+'</span></li>').join('')}
 $('again').onclick=setup;
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));mode=b.dataset.m;setup()});

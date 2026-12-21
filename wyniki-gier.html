@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Moje wyniki</title><meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f6f5f1;--surface:#fff;--text:#1d1d1b;--muted:#6b6a65;--line:#c4c2ba;--grid:#e7e5de;--accent:#2f5d8a;--navy:#14306c;--hi:#2f7fd8;--shadow:0 1px 3px rgba(0,0,0,.12);--ok:#2e8b57;--bad:#b3382c;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--surface:#23252a;--text:#ecebe6;--muted:#9a9993;--line:#4a4c52;--grid:#2a2c31;--accent:#7fb0e6;--navy:#a9c6ff;--hi:#6fb1ff;--shadow:0 1px 3px rgba(0,0,0,.5);--ok:#5cc08a;--bad:#e8796d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16171a;--surface:#23252a;--text:#ecebe6;--muted:#9a9993;--line:#4a4c52;--grid:#2a2c31;--accent:#7fb0e6;--navy:#a9c6ff;--hi:#6fb1ff;--shadow:0 1px 3px rgba(0,0,0,.5);--ok:#5cc08a;--bad:#e8796d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.45 var(--font);padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0;padding:14px 16px}
+button{font:inherit;font-size:14px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;min-height:38px}
+button:hover{border-color:var(--hi)}button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--accent)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.st{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}.st b{display:block;font-size:20px;color:var(--navy);font-variant-numeric:tabular-nums}.st span{font-size:12px;color:var(--muted)}
+h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.spark svg{width:100%;height:auto;display:block}.spark .ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}.spark .dt{fill:var(--accent)}.spark .gl{stroke:var(--grid)}.spark text{fill:var(--muted);font:10px var(--font)}
+ol{list-style:none;margin:0;padding:0}
+li.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--grid);font-size:13.5px}
+li.r:first-child{border-top:0}li.r small{color:var(--muted)}li.r b{font-variant-numeric:tabular-nums;color:var(--navy);text-align:right}
+.empty{color:var(--muted);font-size:14px}
+.danger{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.danger .ask{display:none;border:1px solid var(--bad);border-radius:10px;padding:10px 12px;font-size:14px;flex:1 1 100%}
+.danger .ask.on{display:block}.danger .ask div{display:flex;gap:8px;margin-top:8px}
+button.del{border-color:var(--bad);color:var(--bad)}button.del.fill{background:var(--bad);color:#fff}
+</style></head><body><div class="wrap">
+<section class="card"><label class="chk"><input type="checkbox" id="on"><span>Zapisuj historię wyników</span></label></section>
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+ <div class="tabs" id="tabs"><button data-g="kiedy" aria-pressed="true">Kiedy to było?</button><button data-g="kolejnosc" aria-pressed="false">Ułóż w kolejności</button></div>
+ <div class="stats" id="stats"></div>
+ <div class="spark" id="spark"></div>
+ <div><h3 id="lh">Ostatnie gry</h3><ol id="list"></ol><div class="empty" id="empty"></div></div>
+</section>
+<section class="card danger" id="danger">
+ <button class="del" id="clr">Wyczyść historię wyników gier</button>
+ <span class="empty" id="cnt"></span>
+ <div class="ask" id="ask"><b>Na pewno usunąć wszystkie zapisane wyniki wszystkich gier?</b><br>Tej operacji nie można cofnąć.<div><button class="del fill" id="yes">Tak, wyczyść</button><button id="no">Anuluj</button></div></div>
+</section>
+</div>
+<script src="games-store.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id),S=window.T4LG;let g='kiedy';
+const MODE={ev:'wydarzenia',po:'postacie i władcy'},LV={300:'łatwy',60:'średni',12:'trudny'};
+const d2=t=>new Date(t).toLocaleString('pl-PL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+function spark(vals,max,lab){if(vals.length<2){$('spark').innerHTML='';return}
+ const W=640,H=80,P=14,X=i=>P+i/(vals.length-1)*(W-2*P),Y=v=>H-8-(v/max)*(H-22);
+ $('spark').innerHTML='<h3>'+lab+'</h3><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+lab+'"><line class="gl" x1="'+P+'" x2="'+(W-P)+'" y1="'+Y(max)+'" y2="'+Y(max)+'"/><line class="gl" x1="'+P+'" x2="'+(W-P)+'" y1="'+Y(0)+'" y2="'+Y(0)+'"/><polyline class="ln" points="'+vals.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>'+vals.map((v,i)=>'<circle class="dt" cx="'+X(i)+'" cy="'+Y(v)+'" r="3"/>').join('')+'<text x="'+P+'" y="10">'+max+'</text></svg>'}
+function render(){
+ $('on').checked=S.enabled();
+ const all=S.list(g),L=all.slice().reverse(),total=S.count();
+ let st='';
+ if(g==='kiedy'){const sc=all.map(x=>x.s),er=all.map(x=>x.e);
+  st=all.length?[['Rozegrane gry',all.length],['Rekord',Math.max(...sc)],['Średni wynik',Math.round(avg(sc))],['Średnia pomyłka',Math.round(avg(er))+' lat']]:[];
+  spark(sc.slice(-20),10000,'Wyniki ostatnich gier (maks. 10 000)');
+  $('lh').textContent='Ostatnie gry';
+  $('list').innerHTML=L.slice(0,20).map(x=>'<li class="r"><span>'+d2(x.t)+'<br><small>zestaw: '+(MODE[x.m]||'')+' · średnia pomyłka '+x.e+' lat</small></span><b>'+x.s+'</b></li>').join('')}
+ else{const n=all.map(x=>x.n),perf=n.filter(v=>v===5).length;
+  st=all.length?[['Rozegrane rundy',all.length],['Bezbłędne rundy',perf+' ('+Math.round(perf/all.length*100)+'%)'],['Średnio trafionych',avg(n).toFixed(1)+' z 5'],['Najlepsze punkty',Math.max(...all.map(x=>x.s))]]:[];
+  spark(n.slice(-30),5,'Trafione pozycje w ostatnich rundach (z 5)');
+  $('lh').textContent='Ostatnie rundy';
+  $('list').innerHTML=L.slice(0,20).map(x=>'<li class="r"><span>'+d2(x.t)+'<br><small>zestaw: '+(MODE[x.m]||'')+' · poziom '+(LV[x.l]||'')+' · '+x.s+' pkt</small></span><b>'+x.n+'/5</b></li>').join('')}
+ $('stats').innerHTML=st?st.map(a=>'<div class="st"><b>'+a[1]+'</b><span>'+a[0]+'</span></div>').join(''):'';
+ $('empty').textContent=all.length?'':(S.enabled()?'Brak zapisanych wyników tej gry. Zagraj, a pojawią się tutaj.':'Historia wyników jest wyłączona. Włącz zapisywanie powyżej, aby wyniki się gromadziły.');
+ $('cnt').textContent=total?'Zapisane wyniki: '+total:'Nic do wyczyszczenia.';$('clr').disabled=!total;$('ask').classList.remove('on')}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));g=b.dataset.g;render()});
+$('on').onchange=()=>{S.setEnabled($('on').checked);render()};
+$('clr').onclick=()=>{$('ask').classList.add('on');$('yes').focus()};$('no').onclick=()=>{$('ask').classList.remove('on');$('clr').focus()};
+$('yes').onclick=()=>{S.clear();render()};
+render();
+</script></body></html>

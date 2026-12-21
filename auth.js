@@ -87,6 +87,7 @@ const dropCache = () => { try { localStorage.removeItem(CK); } catch (e) {} };
 async function route(fresh) {
   const user = auth.currentUser;
   if (!user) return show('f-login');
+  window.__T4L_UID = user.uid;
   const tok = await user.getIdTokenResult(!!fresh);
   if (tok.claims.mustChangePassword) return show('f-setpw');
   let data = fresh ? null : readCache(user.uid);
@@ -105,7 +106,7 @@ async function route(fresh) {
   $('auth').hidden = true; $('app').hidden = false;
   whoEmail = user.email; showWho();
   document.querySelectorAll('[data-admin]').forEach(b => { b.hidden = !isAdmin; });
-  if (!appStarted) { appStarted = true; const s = document.createElement('script'); s.src = 'app.js?v=66'; document.body.appendChild(s); }
+  if (!appStarted) { appStarted = true; const s = document.createElement('script'); s.src = 'app.js?v=70'; document.body.appendChild(s); }
 }
 onAuthStateChanged(auth, () => {}); // utrzymanie sesji
 // ostatnia aktywność: raz na 3 min przy ruchu myszy/dotyku/klawiszy, gdy karta jest widoczna
