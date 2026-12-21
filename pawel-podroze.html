@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Podróże misjonarskie apostoła Pawła</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --text:#1d1d1b; --muted:#6b6a65; --line:#c4c2ba; --grid:#e7e5de;
+  --accent:#2f5d8a; --navy:#14306c; --hi:#2f7fd8; --shadow:0 1px 3px rgba(0,0,0,.12);
+  --t1:#2f6db5; --t2:#2e8b57; --t3:#8e44ad; --t4:#c77c0e; --t5:#5b6b7a; --t6:#c0392b;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+    --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+    --t1:#6ea8ea; --t2:#5cc08a; --t3:#b88ad8; --t4:#f0ac45; --t5:#9fb0c0; --t6:#e8796d;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+  --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+  --t1:#6ea8ea; --t2:#5cc08a; --t3:#b88ad8; --t4:#f0ac45; --t5:#9fb0c0; --t6:#e8796d;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font);
+  padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h2{font-size:19px;font-weight:700;color:var(--navy)}
+h3{font-size:16px;font-weight:700}
+.lead{color:var(--muted);margin:0;max-width:72ch}
+a{color:var(--accent)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.sechead{padding:14px 16px 0}
+.sechead p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.fig{padding:0;overflow:hidden;margin:0}
+.fig figcaption{padding:12px 16px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:baseline}
+.fig .sc{overflow-x:auto;background:#fff;border-bottom:1px solid var(--line)}
+.fig img{display:block;width:100%;min-width:720px;height:auto;aspect-ratio:1800/1300;background:#fff}
+/* oś czasu życia Pawła */
+.tl{padding:14px 16px 16px}
+.tlbar{position:relative;height:34px;background:var(--grid);border-radius:8px;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;min-width:2px}
+.mark{position:absolute;top:0;bottom:0;width:3px;background:var(--navy)}
+.ticks{position:relative;height:18px;margin-top:4px;font-size:11px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 14px;margin:12px 0 0;padding:0;list-style:none;font-size:13px}
+.legend li{display:flex;gap:8px;align-items:baseline}
+.legend i{flex:none;width:11px;height:11px;border-radius:3px;display:inline-block;transform:translateY(1px)}
+/* podróże */
+details.tour{border-top:1px solid var(--grid)}
+details.tour:first-of-type{border-top:0}
+details.tour>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+details.tour>summary::-webkit-details-marker{display:none}
+details.tour>summary::before{content:"";flex:none;width:12px;height:12px;border-radius:4px;background:var(--c);transform:translateY(1px)}
+details.tour>summary .yr{margin-left:auto;font-size:13px;color:var(--muted);font-weight:600}
+details.tour>summary::after{content:"▾";color:var(--muted);transition:transform .15s}
+details.tour[open]>summary::after{transform:rotate(180deg)}
+.tbody{padding:0 16px 16px}
+.route{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.route b{color:var(--text);font-weight:600}
+ol.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:0;border-left:3px solid var(--c);margin-left:10px}
+ol.steps li{position:relative;padding:7px 0 7px 26px;font-size:14px;counter-increment:s}
+ol.steps li::before{content:counter(s);position:absolute;left:-13px;top:6px;width:23px;height:23px;border-radius:50%;background:var(--c);color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface)}
+ol.steps{counter-reset:s}
+.r{font-size:12.5px;white-space:nowrap}
+.lt{margin-top:12px;font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--bg);font-size:12.5px;color:var(--text)}
+/* listy */
+.let{padding:8px 16px 16px}
+.lrow{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1fr);gap:4px 16px;padding:9px 0;border-top:1px solid var(--grid);font-size:14px}
+.lrow.h{border-top:0;font-weight:700;padding:8px 0;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.lrow .n{font-weight:700}
+@media (max-width:640px){
+  .lrow{grid-template-columns:1fr}
+  .lrow.h{display:none}
+  .lrow .w::before{content:"Skąd: ";color:var(--muted)}
+  .lrow .k::before{content:"Kiedy: ";color:var(--muted)}
+}
+.src{font-size:13px;color:var(--muted);padding:0 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="lead">Trzy podróże misjonarskie apostoła Pawła i jego podróż do Rzymu, krok po kroku, według Dziejów Apostolskich. Opracowanie opiera się wyłącznie na materiałach z jw.org: Biblii w przekładzie Nowego Świata (wydanie do studium), dodatku B13 oraz tabelach i hasłach z serwisu. Daty są przybliżone. Przy wersetach są linki do tekstu.</p>
+</header>
+
+<figure class="card fig">
+  <div class="sc"><img src="https://cms-imgp.jw-cdn.org/img/p/1001070234/P/wpub/1001070234_P_sub.svg" alt="Dodatek B13: Rozwój chrystianizmu. Mapa z trasami podróży misjonarskich Pawła i podróży do Rzymu." referrerpolicy="no-referrer" loading="lazy"></div>
+  <figcaption><span><b>B13. Rozwój chrystianizmu</b>. Na wąskim ekranie przesuń obraz w bok. Odległości możesz zmierzyć na tej mapie w oknie map w aplikacji.</span><a href="https://www.jw.org/pl/biblioteka/biblia/biblia-wydanie-do-studium/dodatek-b/rozwoj-chrystianizmu-mapa/" target="_blank" rel="noopener">Źródło na jw.org</a></figcaption>
+</figure>
+
+<section class="card" aria-label="Oś czasu">
+  <div class="sechead"><h2>Lata podróży i uwięzień</h2><p>Zakres lat n.e. według hasła „Paweł" w Wnikliwym poznawaniu Pism. Lata aresztowania i uwolnienia nie są tam podane.</p></div>
+  <div class="tl">
+    <div class="tlbar" id="tlbar" role="img" aria-label="Oś czasu lat 46–66 n.e. z zaznaczonymi podróżami misjonarskimi i uwięzieniami"></div>
+    <div class="ticks" id="ticks"></div>
+    <ul class="legend" id="legend"></ul>
+  </div>
+</section>
+
+<section class="card" aria-label="Podróże">
+  <div class="sechead"><h2>Podróże krok po kroku</h2><p>Wydarzenia w kolejności chronologicznej, jak w tabelach przy Dziejach Apostolskich w Biblii wydanie do studium. Kliknij podróż, by ją rozwinąć.</p></div>
+  <div id="tours" style="margin-top:8px"></div>
+</section>
+
+<section class="card" aria-label="Listy">
+  <div class="sechead"><h2>Listy Pawła: skąd i kiedy zostały napisane</h2><p>Według hasła „Paweł". Przy części listów hasło mówi „najprawdopodobniej" lub „zapewne".</p></div>
+  <div class="let" id="let"></div>
+</section>
+
+<p class="src" id="srcs"></p>
+
+</div>
+<script>
+(function(){
+const BK={'Dz':44,'Rz':45,'1Kor':46,'2Kor':47,'Gal':48,'Ef':49,'Flp':50,'Kol':51,'1Tes':52,'2Tes':53,'1Tm':54,'2Tm':55,'Tyt':56,'Flm':57,'Hbr':58};
+const link=r=>{const m=r.match(/^(\S+) (\d+)/);const ch=m[1]==='Flm'?1:m[2];return '<a class="r" target="_blank" rel="noopener" href="https://wol.jw.org/pl/wol/b/r12/lp-p/nwtsty/'+BK[m[1]]+'/'+ch+'">'+r+'</a>';};
+const withRef=(t,r)=>t+(r?' ('+link(r)+')':'');
+
+/* ===== Oś czasu ===== */
+const Y0=46,Y1=66,pct=y=>((y-Y0)/(Y1-Y0)*100);
+const SEG=[
+ ['Pierwsza podróż','ok. 47–48 n.e.',47,49,'var(--t1)','1'],
+ ['Druga podróż','ok. 49–52 n.e.',49,53,'var(--t2)','2'],
+ ['Trzecia podróż','ok. 52–56 n.e.',52,57,'var(--t3)','3'],
+ ['Areszt w Cezarei','dwa lata, do wysłania do Rzymu ok. 58 n.e. (początek orientacyjny)',56,58,'var(--t5)','C'],
+ ['Pierwsze uwięzienie w Rzymie','ok. 59–61 n.e.',59,62,'var(--t4)','R'],
+];
+const MK=[['Sobór w Jerozolimie','ok. 49 n.e.',49],['Wyjazd do Rzymu','ok. 58 n.e.',58],['Drugie uwięzienie w Rzymie','ok. 65 n.e.',65]];
+let b='';
+SEG.forEach(([n,w,a,z,c,l],i)=>{b+='<div class="seg" style="left:'+pct(a)+'%;width:'+(pct(z)-pct(a))+'%;background:'+c+';z-index:'+(i%2+1)+'" title="'+n+': '+w+'">'+l+'</div>';});
+MK.forEach(([n,w,y])=>{b+='<div class="mark" style="left:calc('+pct(y)+'% - 1px);z-index:3" title="'+n+': '+w+'"></div>';});
+document.getElementById('tlbar').innerHTML=b;
+let t='';for(let y=Y0;y<=Y1;y+=2)t+='<span style="left:'+pct(y)+'%">'+y+'</span>';
+document.getElementById('ticks').innerHTML=t;
+document.getElementById('legend').innerHTML=
+  SEG.map(([n,w,a,z,c,l])=>'<li><i style="background:'+c+'"></i><span><b>'+n+'</b> — '+w+'</span></li>').join('')+
+  MK.map(([n,w])=>'<li><i style="background:var(--navy);width:4px"></i><span><b>'+n+'</b> — '+w+'</span></li>').join('');
+
+/* ===== Podróże ===== */
+const TOURS=[
+{c:'var(--t1)',t:'Pierwsza podróż misjonarska',yr:'ok. 47–48 n.e.',ref:'Dz 13:1 do 14:28',
+ route:'<b>Trasa:</b> Antiochia Syryjska → Cypr → Perge → Antiochia Pizydyjska → Ikonium → Listra → Derbe → z powrotem tą samą drogą → Antiochia Syryjska.',
+ steps:[
+  ['Z Antiochii Syryjskiej wysłano Barnabasa i Saula jako misjonarzy.','Dz 13:1-3'],
+  ['Z Seleucji płyną do Salaminy na Cyprze i głoszą w synagogach.','Dz 13:4-6'],
+  ['W Pafos Saul zostaje nazwany Pawłem.','Dz 13:6, 9'],
+  ['Sergiusz Paweł, prokonsul Cypru, zostaje chrześcijaninem.','Dz 13:7, 12'],
+  ['W Perge w Pamfilii Jan Marek wraca do Jerozolimy.','Dz 13:13'],
+  ['W Antiochii Pizydyjskiej Paweł głosi w synagodze.','Dz 13:14-16'],
+  ['Wielu ludzi zbiera się, by słuchać, ale Żydzi wszczynają prześladowanie.','Dz 13:44, 45, 50'],
+  ['W Ikonium przemawiają w synagodze i wielu zaczyna wierzyć.','Dz 14:1'],
+  ['Mieszkańcy Ikonium są podzieleni, a część chce ukamienować misjonarzy.','Dz 14:2-5'],
+  ['W Listrze mieszkańcy błędnie biorą ich za bogów.','Dz 14:6-11'],
+  ['Żydzi z Antiochii i Ikonium występują przeciw Pawłowi; próba ukamienowania.','Dz 14:19, 20'],
+  ['W Derbe wielu zostaje uczniami.','Dz 14:20, 21'],
+  ['Wracają do Listry, Ikonium i Antiochii i ustanawiają starszych w zborach.','Dz 14:21-23'],
+  ['W Perge głoszą ponownie i docierają do Attalii.','Dz 14:24, 25'],
+  ['Z Attalii płyną do Antiochii Syryjskiej.','Dz 14:26, 27']
+ ],
+ letters:['Galatów (być może)']},
+{c:'var(--t2)',t:'Druga podróż misjonarska',yr:'ok. 49–52 n.e.',ref:'Dz 15:36 do 18:22',
+ route:'<b>Trasa:</b> Antiochia Syryjska → Derbe i Listra → Frygia i Galacja → Troada → Filippi → Tesalonika → Berea → Ateny → Korynt → Efez → Cezarea → Jerozolima → Antiochia Syryjska.',
+ steps:[
+  ['Paweł i Barnabas się rozstają: Paweł wyrusza z Sylasem, a Barnabas z Markiem.','Dz 15:36-41'],
+  ['W Derbe i Listrze Paweł wybiera Tymoteusza na współpracownika.','Dz 16:1-4'],
+  ['Duch święty zabrania głoszenia w prowincji Azja; Paweł idzie przez Frygię i Galację do Mizji.','Dz 16:6, 7'],
+  ['W Troadzie Paweł widzi wizję Macedończyka, który prosi o pomoc.','Dz 16:8-10'],
+  ['Płyną z Troady do Neapolis, a stamtąd idą do Filippi.','Dz 16:11, 12'],
+  ['Nad rzeką w Filippi Paweł rozmawia z kobietami; Lidia i jej domownicy przyjmują chrzest.','Dz 16:13-15'],
+  ['Paweł i Sylas trafiają do więzienia; dozorca z domownikami zostaje ochrzczony.','Dz 16:22-24, 31-33'],
+  ['Paweł domaga się oficjalnych przeprosin; urzędnicy ich wypuszczają.','Dz 16:37-40'],
+  ['Przez Amfipolis i Apolonię docierają do Tesaloniki.','Dz 17:1'],
+  ['W Tesalonice część Żydów i wielu Greków zostaje uczniami; niewierzący Żydzi wywołują zamieszki.','Dz 17:2-5'],
+  ['W Berei głoszą w synagodze; Żydzi z Tesaloniki podburzają tłum.','Dz 17:10-13'],
+  ['Paweł płynie do Aten, a Sylas i Tymoteusz zostają w Berei.','Dz 17:14, 15'],
+  ['Na Areopagu w Atenach Paweł wygłasza przemówienie.','Dz 17:22, 32-34'],
+  ['W Koryncie Paweł spędza półtora roku; wielu wierzy i przyjmuje chrzest.','Dz 18:1, 6, 8, 11'],
+  ['Z portu Kenchrea płynie z Pryscyllą i Akwilasem do Efezu i głosi w synagodze.','Dz 18:18, 19'],
+  ['Odpływa do Cezarei, potem udaje się do Jerozolimy i do Antiochii Syryjskiej.','Dz 18:20-22']
+ ],
+ letters:['1 Tesaloniczan','2 Tesaloniczan']},
+{c:'var(--t3)',t:'Trzecia podróż misjonarska',yr:'ok. 52–56 n.e.',ref:'Dz 18:23 do 21:17',
+ route:'<b>Trasa:</b> Antiochia Syryjska → Galacja i Frygia → Efez → Macedonia → Grecja → Macedonia → Filippi → Troada → Assos → Milet → Kos, Rodos, Patara → Tyr → Cezarea → Jerozolima.',
+ steps:[
+  ['Paweł opuszcza Antiochię i umacnia uczniów w Galacji i Frygii.','Dz 18:23'],
+  ['W Efezie niektórzy zostają ponownie ochrzczeni i otrzymują ducha świętego.','Dz 19:1, 5-7'],
+  ['Naucza w synagodze, a gdy narasta sprzeciw, codziennie przemawia w szkole Tyrannosa.','Dz 19:8, 9'],
+  ['Jego działalność w Efezie przynosi dobre skutki.','Dz 19:18-20'],
+  ['W teatrze w Efezie wybucha zamieszanie.','Dz 19:29-34'],
+  ['Z Efezu idzie do Macedonii, a potem do Grecji.','Dz 20:1, 2'],
+  ['Po trzech miesiącach w Grecji wraca przez Macedonię.','Dz 20:3'],
+  ['Z Filippi płynie do Troady, gdzie wskrzesza Eutychusa.','Dz 20:5-11'],
+  ['Współpracownicy płyną do Assos, a Paweł dociera tam pieszo.','Dz 20:13, 14'],
+  ['W Milecie spotyka się ze starszymi z Efezu i zachęca ich.','Dz 20:14-35'],
+  ['Modli się ze starszymi, którzy smucą się, że już go nie zobaczą, i odprowadzają go na statek.','Dz 20:36-38'],
+  ['Płynie przez Kos, Rodos i Patarę, mija Cypr i dociera do Tyru.','Dz 21:1-3'],
+  ['W Tyrze uczniowie ostrzegają go przed podróżą do Jerozolimy.','Dz 21:4, 5'],
+  ['W Cezarei prorok Agabus zapowiada prześladowania w Jerozolimie.','Dz 21:8-11'],
+  ['Mimo zagrożenia Paweł udaje się do Jerozolimy.','Dz 21:12-15, 17']
+ ],
+ letters:['1 Koryntian','2 Koryntian','Rzymian']},
+{c:'var(--t4)',t:'Podróż do Rzymu i pierwsze uwięzienie',yr:'ok. 58–61 n.e.',ref:'Dz 27:1 do 28:31',
+ route:'<b>Trasa:</b> Cezarea → Sydon → Mira → Knidos → Kreta (Piękne Przystanie) → Malta → Syrakuzy → Regium → Puteoli → Rynek Appiusza i Trzy Gospody → Rzym.',
+ steps:[
+  ['Po dwóch latach aresztu w Cezarei Paweł wyrusza jako więzień statkiem do Rzymu.','Dz 27:1, 2'],
+  ['W Sydonie może odwiedzić tamtejszych braci.','Dz 27:3'],
+  ['Statek płynie pod osłoną Cypru, wzdłuż Cylicji i Pamfilii, i zawija do Miry w Licji.','Dz 27:4, 5'],
+  ['W Mirze Paweł przesiada się na statek z aleksandryjskim zbożem; trudna żegluga do Knidos, a potem pod osłoną Krety.','Dz 27:6, 7'],
+  ['Statek z trudem płynie wzdłuż Krety i dociera do Pięknych Przystani.','Dz 27:8'],
+  ['Po długim postoju setnik postanawia płynąć do Feniksu, innego portu na Krecie.','Dz 27:9-13'],
+  ['Gwałtowny wiatr porywa statek i zmusza go do dryfowania.','Dz 27:14, 15'],
+  ['Statek płynie pod osłoną wyspy Kauda, a żeglarze boją się mielizny Syrty.','Dz 27:16, 17'],
+  ['Anioł zapowiada Pawłowi, że stanie przed Cezarem; Paweł zapewnia wszystkich, że przeżyją.','Dz 27:22-25'],
+  ['Statek rozbija się u wybrzeży Malty.','Dz 27:39-44'],
+  ['Mieszkańcy Malty okazują rozbitkom wyjątkową życzliwość; Paweł uzdrawia ojca Publiusza.','Dz 28:2, 7, 8'],
+  ['Płyną statkiem z Aleksandrii, który zimował na Malcie, przez Syrakuzy do Regium.','Dz 28:11-13'],
+  ['W Puteoli bracia serdecznie ich przyjmują.','Dz 28:13, 14'],
+  ['Bracia z Rzymu wychodzą Pawłowi naprzeciw do Rynku Appiusza i Trzech Gospód.','Dz 28:15'],
+  ['W Rzymie Paweł może zamieszkać w wynajętym domu pod strażą żołnierza.','Dz 28:16'],
+  ['Przemawia do Żydów i przez dwa lata odważnie głosi wszystkim, którzy do niego przychodzą.','Dz 28:17, 18, 21-31']
+ ],
+ letters:['Efezjan','Filipian','Kolosan','Filemona','Hebrajczyków (najprawdopodobniej)']}
+];
+document.getElementById('tours').innerHTML=TOURS.map((o,i)=>
+ '<details class="tour" style="--c:'+o.c+'"'+(i===0?' open':'')+'><summary><h3>'+o.t+'</h3><span class="r" style="white-space:normal">'+link(o.ref)+'</span><span class="yr">'+o.yr+'</span></summary><div class="tbody">'
+ +'<p class="route">'+o.route+'</p>'
+ +'<ol class="steps">'+o.steps.map(([x,r])=>'<li>'+withRef(x,r)+'</li>').join('')+'</ol>'
+ +'<div class="lt">Listy z tego okresu:<div class="chips">'+o.letters.map(l=>'<span class="chip">'+l+'</span>').join('')+'</div></div>'
+ +'</div></details>').join('');
+
+/* ===== Listy ===== */
+const LET=[
+ ['Galatów','z Koryntu lub z Antiochii (być może)','wokół drugiej podróży',''],
+ ['1 Tesaloniczan','z Koryntu (najprawdopodobniej)','druga podróż',''],
+ ['2 Tesaloniczan','z Koryntu','druga podróż',''],
+ ['1 Koryntian','z Efezu','trzecia podróż',''],
+ ['2 Koryntian','z Macedonii, po opuszczeniu Efezu','trzecia podróż','2Kor 2:12, 13'],
+ ['Rzymian','z Koryntu, przed wyjazdem z Europy','trzecia podróż','Rz 15:25, 26'],
+ ['Efezjan','z Rzymu','pierwsze uwięzienie, ok. 59–61','Ef 4:1'],
+ ['Filipian','z Rzymu','pierwsze uwięzienie, ok. 59–61','Flp 1:12-14'],
+ ['Kolosan','z Rzymu','pierwsze uwięzienie, ok. 59–61','Kol 4:18'],
+ ['Filemona','z Rzymu','pierwsze uwięzienie, ok. 59–61','Flm 9'],
+ ['Hebrajczyków','z Rzymu (najprawdopodobniej)','pierwsze uwięzienie','' ],
+ ['1 Tymoteusza','zapewne z Macedonii','po uwolnieniu','1Tm 1:3'],
+ ['Tytusa','zapewne z Macedonii','po uwolnieniu','Tyt 1:5'],
+ ['2 Tymoteusza','z Rzymu','drugie uwięzienie, ok. 65','2Tm 4:6-8']
+];
+document.getElementById('let').innerHTML='<div class="lrow h"><div>List</div><div>Skąd</div><div>Kiedy</div></div>'+
+ LET.map(([n,w,k,r])=>'<div class="lrow"><div class="n">'+n+'</div><div class="w">'+withRef(w,r)+'</div><div class="k">'+k+'</div></div>').join('');
+
+/* ===== Źródła ===== */
+const S=[
+ ['Dodatek B13','https://www.jw.org/pl/biblioteka/biblia/biblia-wydanie-do-studium/dodatek-b/rozwoj-chrystianizmu-mapa/'],
+ ['Pierwsza podróż','https://wol.jw.org/pl/wol/gallery/r12/lp-p/nwtsty/44/1001072162'],
+ ['Druga podróż','https://wol.jw.org/pl/wol/d/r12/lp-p/1001072163'],
+ ['Trzecia podróż','https://wol.jw.org/pl/wol/d/r12/lp-p/1001072164'],
+ ['Podróż do Rzymu','https://wol.jw.org/pl/wol/d/r12/lp-p/1001072165'],
+ ['Hasło „Paweł"','https://wol.jw.org/pl/wol/d/r12/lp-p/1200003406']
+];
+document.getElementById('srcs').innerHTML='Źródła na jw.org: '+S.map(([n,u])=>'<a target="_blank" rel="noopener" href="'+u+'">'+n+'</a>').join(' · ');
+})();
+</script>
+</body>
+</html>
