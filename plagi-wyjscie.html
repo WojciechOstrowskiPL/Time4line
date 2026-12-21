@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plagi egipskie i wyjście z Egiptu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --text:#1d1d1b; --muted:#6b6a65; --line:#c4c2ba; --grid:#e7e5de;
+  --accent:#2f5d8a; --navy:#14306c; --hi:#2f7fd8; --shadow:0 1px 3px rgba(0,0,0,.12);
+  --red:#b3382c; --gold:#c77c0e; --green:#2e8b57; --blue:#2f6db5;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+    --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+    --red:#e8796d; --gold:#f0ac45; --green:#5cc08a; --blue:#6ea8ea;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16171a; --surface:#23252a; --text:#ecebe6; --muted:#9a9993; --line:#4a4c52; --grid:#2a2c31;
+  --accent:#7fb0e6; --navy:#a9c6ff; --hi:#6fb1ff; --shadow:0 1px 3px rgba(0,0,0,.5);
+  --red:#e8796d; --gold:#f0ac45; --green:#5cc08a; --blue:#6ea8ea;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font);
+  padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h2{font-size:19px;font-weight:700;color:var(--navy)}
+h3{font-size:15px;font-weight:700}
+.lead{color:var(--muted);margin:0;max-width:72ch}
+a{color:var(--accent)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.sechead{padding:14px 16px 0}
+.sechead p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.fig{padding:0;overflow:hidden;margin:0}
+.fig figcaption{padding:12px 16px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:baseline}
+.fig .sc{overflow:auto;max-height:78vh;background:#fff;border-bottom:1px solid var(--line)}
+.fig img{display:block;width:100%;max-width:640px;margin:0 auto;min-width:420px;height:auto;aspect-ratio:324/468;background:#fff}
+.r{font-size:12.5px;white-space:nowrap}
+/* kalendarium */
+.cal{list-style:none;margin:0;padding:12px 16px 16px;display:flex;flex-direction:column;border-left:0}
+.cal li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;padding:9px 0;border-top:1px solid var(--grid);font-size:14px}
+.cal li:first-child{border-top:0}
+.cal .d{font-weight:700;color:var(--gold)}
+.cal .d small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+@media (max-width:640px){.cal li{grid-template-columns:1fr}}
+/* plagi */
+.plagues{list-style:none;margin:0;padding:12px 16px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pl{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pl .top{display:flex;align-items:center;gap:10px}
+.pl .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.pl p{margin:0;font-size:13.5px}
+.pl .god{color:var(--muted);font-size:13px;border-top:1px dashed var(--line);padding-top:6px}
+.pl .god b{color:var(--text);font-weight:600}
+/* trasa */
+ol.route{margin:0;padding:12px 16px 16px 30px;list-style:none;border-left:3px solid var(--blue);margin-left:26px;display:flex;flex-direction:column}
+ol.route li{position:relative;padding:8px 0 8px 22px;font-size:14px;counter-increment:s}
+ol.route{counter-reset:s}
+ol.route li::before{content:counter(s);position:absolute;left:-14px;top:7px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface)}
+ol.route li.sea::before{background:var(--green)}
+ol.route li.mt::before{background:var(--gold)}
+ol.route b{font-weight:700}
+ol.route .dt{color:var(--muted);font-size:12.5px;margin-left:4px}
+/* liczby */
+.nums{list-style:none;margin:0;padding:12px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.nums li{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);font-size:13.5px}
+.nums b{display:block;font-size:18px;color:var(--navy)}
+.src{font-size:13px;color:var(--muted);padding:0 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="lead">Dziesięć plag, które Jehowa zesłał na Egipt, noc Paschy i wyjście Izraelitów w 1513 roku p.n.e., aż do góry Synaj. Opracowanie opiera się wyłącznie na materiałach z jw.org: Wnikliwym poznawaniu Pism, Biblii wydanie do studium, dodatku B3 i publikacjach na wol.jw.org. Przy wersetach są linki do tekstu.</p>
+</header>
+
+<figure class="card fig">
+  <div class="sc"><img src="https://cms-imgp.jw-cdn.org/img/p/1001070223/P/wpub/1001070223_P_sub.svg" alt="Dodatek B3: Wyjście Izraelitów z Egiptu. Mapa z prawdopodobną trasą od Rameses przez Morze Czerwone do Synaju." referrerpolicy="no-referrer" loading="lazy"></div>
+  <figcaption><span><b>B3. Wyjście Izraelitów z Egiptu</b> (przymierze Prawa w 1513 p.n.e.). Obraz możesz przewijać. Odległości zmierzysz na tej mapie w oknie map w aplikacji.</span><a href="https://www.jw.org/pl/biblioteka/biblia/biblia-wydanie-do-studium/dodatek-b/mapa-wyjscie-izraelitow-z-egiptu/" target="_blank" rel="noopener">Źródło na jw.org</a></figcaption>
+</figure>
+
+<section class="card" aria-label="Kalendarium">
+  <div class="sechead"><h2>Kalendarium: od Paschy do przybytku</h2><p>Daty według zestawienia dat w publikacjach Świadków Jehowy. W starożytnym Izraelu pierwszym miesiącem był nisan (marzec/kwiecień).</p></div>
+  <ul class="cal" id="cal"></ul>
+</section>
+
+<section class="card" aria-label="Dziesięć plag">
+  <div class="sechead"><h2>Dziesięć plag</h2><p>Plagi zostały zesłane, by Jehowa wykazał swą wyższość nad bóstwami Egiptu i uwolnił swój lud. Przy każdej pladze podano, jakie bóstwa upokorzyła (Wj 12:12).</p></div>
+  <ol class="plagues" id="plagues"></ol>
+</section>
+
+<section class="card" aria-label="Noc Paschy">
+  <div class="sechead"><h2>Noc Paschy</h2><p>Co Izraelici mieli zrobić przed dziesiątą plagą i co się wydarzyło o północy.</p></div>
+  <ol class="route" id="pasch"></ol>
+</section>
+
+<section class="card" aria-label="Trasa">
+  <div class="sechead"><h2>Trasa od Rameses do Synaju</h2><p>Dokładna trasa nie jest znana: dodatek B3 ukazuje „prawdopodobną trasę wędrówki", a część miejscowości jest oznaczona znakiem zapytania.</p></div>
+  <ol class="route" id="route"></ol>
+</section>
+
+<section class="card" aria-label="Liczby">
+  <div class="sechead"><h2>Liczby i lata</h2></div>
+  <ul class="nums" id="nums"></ul>
+</section>
+
+<p class="src" id="srcs"></p>
+
+</div>
+<script>
+(function(){
+const BK={'Rdz':1,'Wj':2,'Kpł':3,'Lb':4,'Pwt':5,'Joz':6,'Gal':48};
+const link=r=>{const m=r.match(/^(\S+) (\d+)/);return '<a class="r" target="_blank" rel="noopener" href="https://wol.jw.org/pl/wol/b/r12/lp-p/nwtsty/'+BK[m[1]]+'/'+m[2]+'">'+r+'</a>';};
+const wr=(t,r)=>t+(r?' ('+link(r)+')':'');
+
+/* Kalendarium */
+const CAL=[
+ ['14 nisan','1513 p.n.e.','Mojżesz (80 lat) wyprowadza Izraelitów z Egiptu. Tego dnia kończy się okres ucisku, a także okres 430 lat.','Rdz 15:13; Wj 12:40, 41'],
+ ['15 nisan','1513 p.n.e.','Izraelici opuszczają Rameses.','Lb 33:3'],
+ ['nisan','1513 p.n.e.','Przekroczenie Morza Czerwonego, pieśń zwycięstwa, Miriam przewodzi kobietom w śpiewie.','Wj 14:1 do 15:21'],
+ ['ijar','1513 p.n.e.','Dotarcie na pustkowie Sin; przepiórki i manna.','Wj 16:1-18'],
+ ['siwan','1513 p.n.e.','Zawarcie przymierza Prawa przy górze Synaj.','Wj 19:1; 24:6-8'],
+ ['1 nisan','1512 p.n.e.','Przybytek zostaje oddany do użytku.','Wj 40:1, 2, 17-34'],
+ ['1–7 nisan','1512 p.n.e.','Ustanowienie kapłaństwa Aarona.','Wj 40:12-15']
+];
+document.getElementById('cal').innerHTML=CAL.map(([d,y,t,r])=>'<li><div class="d">'+d+'<small>'+y+'</small></div><div>'+wr(t,r)+'</div></li>').join('');
+
+/* Plagi: [nazwa, opis, bóstwa, werset] */
+const PL=[
+ ['Krew w wodach','Wody Nilu zamieniają się w krew, wyginęły ryby, a Egipcjanie musieli kopać doły, by znaleźć wodę do picia.','Hapi, bóg Nilu. Część ryb była czczona, więc ich śmierć też uderzyła w religię.','Wj 7:19-21'],
+ ['Żaby','Żaby wychodzą z Nilu i zalewają kraj.','Heket, bogini związana z żabą, symbolem płodności.','Wj 8:5-14'],
+ ['Komary','Proch ziemi zamienia się w komary.','Tot, władca magii. Kapłani-magowie nie potrafili tego powtórzyć i uznali swą bezsilność.','Wj 8:16-19'],
+ ['Muchy','Muchy w całym kraju, ale nie w Goszen, gdzie mieszkali Izraelici.','Ptah i Tot nie zdołali temu przeszkodzić.','Wj 8:20-24'],
+ ['Zaraza zwierząt','Pomór dotyka bydła Egipcjan.','Hathor, bogini-krowa, byk Apis i bogini nieba Nut.','Wj 9:1-6'],
+ ['Wrzody','Wrzody na ludziach i zwierzętach.','Tot, Izyda i Ptah, bóstwa uchodzące za uzdrowicieli.','Wj 9:8-11'],
+ ['Grad','Grzmoty i grad niszczą uprawy.','Reszef, pan błyskawic, i inni bogowie panujący nad zjawiskami przyrody.','Wj 9:22-26'],
+ ['Szarańcza','Szarańcza pożera to, co zostało po gradzie.','Min, bóg płodności i urodzaju, opiekun plonów.','Wj 10:12-15'],
+ ['Ciemność','Trzy dni gęstej ciemności w całym Egipcie.','Ra, bóg słońca, oraz Horus, a także Tot jako patron księżyca.','Wj 10:21-23'],
+ ['Śmierć pierworodnych','O północy umierają pierworodni ludzi i zwierząt, dom Izraelitów ze znakiem krwi zostaje ominięty.','Ra, a pierworodnego syna faraona uważano za wcielenie boga. Cios dla całej religii Egiptu.','Wj 12:12, 29']
+];
+document.getElementById('plagues').innerHTML=PL.map(([n,o,g,r],i)=>
+ '<li class="pl"><div class="top"><span class="n">'+(i+1)+'</span><h3>'+n+'</h3></div><p>'+o+'</p><div class="god"><b>Bóstwa:</b> '+g+' ('+link(r)+')</div></li>').join('');
+
+/* Noc Paschy */
+const PA=[
+ ['Ten miesiąc ma być dla Izraela pierwszym miesiącem roku.','Wj 12:2'],
+ ['Dziesiątego dnia każda rodzina wybiera zdrowego, rocznego baranka (lub koziołka).','Wj 12:3-5'],
+ ['Baranka trzymają do 14. dnia miesiąca i zarzynają o zmierzchu.','Wj 12:6'],
+ ['Krwią smarują oba węgary i nadproże domu.','Wj 12:7'],
+ ['Mięso pieką w ogniu i jedzą w pośpiechu, z przaśnym chlebem i gorzkimi ziołami. Nic nie może zostać do rana.','Wj 12:8-11'],
+ ['Jehowa przechodzi przez kraj i uśmierca pierworodnych. Krew na domach jest znakiem, dzięki któremu ich omija.','Wj 12:12, 13'],
+ ['O północy umierają pierworodni w całym Egipcie, od syna faraona po syna jeńca.','Wj 12:29, 30'],
+ ['Faraon wzywa nocą Mojżesza i Aarona i każe Izraelitom odejść razem z trzodami.','Wj 12:31, 32']
+];
+document.getElementById('pasch').innerHTML=PA.map(([t,r])=>'<li>'+wr(t,r)+'</li>').join('');
+
+/* Trasa */
+const RT=[
+ ['','Rameses','15 nisan 1513 p.n.e.','Stąd Izraelici wyruszają „liczną grupą". Po drodze zapewne dołączali do nich mieszkańcy Goszen. Lokalizacja Rameses jest niepewna.','Wj 12:37; Lb 33:3'],
+ ['','Sukkot','pierwszy etap','Pierwszy postój po wyjściu z Rameses.','Wj 12:37; 13:20'],
+ ['','Etam','na skraju pustkowia','Jehowa każe im zawrócić i rozłożyć obóz nad morzem.','Wj 13:20; Lb 33:6'],
+ ['','Pi-Hachirot','nad morzem','Obóz między Migdol a morzem, naprzeciw Baal-Cefon. Faraon rusza w pościg.','Wj 14:1, 2, 9'],
+ ['sea','Przejście przez Morze Czerwone','nisan','Jehowa rozdziela wody. Izraelici idą po suchym dnie, a faraon i jego wojsko giną.','Wj 14:21-31'],
+ ['','Pustkowie Szur i Mara','po trzech dniach marszu','Woda w Marze jest gorzka. Jehowa wskazuje drzewo, które czyni ją słodką.','Wj 15:22-25'],
+ ['','Elim','','Obóz nad wodą: 12 źródeł i 70 palm.','Wj 15:27'],
+ ['','Pustkowie Sin','ijar 1513 p.n.e.','Przepiórki i manna.','Wj 16:1-18'],
+ ['','Refidim','Massa i Meriba','Woda ze skały przy Horebie. Walka z Amalekitami: Jozue prowadzi wojsko, a Aaron i Chur podtrzymują ręce Mojżesza.','Wj 17:1-13'],
+ ['mt','Pustkowie Synaj','siwan 1513 p.n.e.','Przyjście na pustkowie w trzecim miesiącu. Jehowa proponuje przymierze, a lud zgadza się czynić wszystko, co powie Jehowa.','Wj 19:1-8']
+];
+document.getElementById('route').innerHTML=RT.map(([c,n,d,t,r])=>'<li'+(c?' class="'+c+'"':'')+'><b>'+n+'</b>'+(d?'<span class="dt">'+d+'</span>':'')+(t||r?'<br>'+wr(t,r):'')+'</li>').join('');
+
+/* Liczby */
+const NM=[
+ ['ok. 600 000','krzepkich mężczyzn pieszych, nie licząc dzieci','Wj 12:37'],
+ ['603 550','mężczyzn powyżej 20 lat w spisie rok później, bez Lewitów','Lb 2:32, 33'],
+ ['ponad 3 mln','łączna liczba wychodzących według szacunku autorów hasła, z kobietami i dziećmi','Wj 12:38'],
+ ['215 lat','pobyt Izraelitów w Egipcie (1728–1513 p.n.e.)',''],
+ ['400 lat','okres ucisku, który zakończył się w 1513 p.n.e.','Rdz 15:13'],
+ ['40 lat','wędrówka po pustkowiu, po której Izraelici weszli do Kanaanu w 1473 p.n.e.','Pwt 2:7'],
+ ['ogromna mieszana społeczność','nie-Izraelici wyruszyli razem z nimi','Wj 12:38'],
+ ['srebro, złoto, odzież','otrzymane od Egipcjan; hasło podkreśla, że była to zapłata, a nie grabież','Wj 12:34-38']
+];
+document.getElementById('nums').innerHTML=NM.map(([n,t,r])=>'<li><b>'+n+'</b>'+wr(t,r)+'</li>').join('');
+
+const S=[
+ ['Dodatek B3','https://www.jw.org/pl/biblioteka/biblia/biblia-wydanie-do-studium/dodatek-b/mapa-wyjscie-izraelitow-z-egiptu/'],
+ ['Wyjście Izraelitów z Egiptu (exodus)','https://wol.jw.org/pl/wol/d/r12/lp-p/1200001458'],
+ ['Wyjście z Egiptu','https://wol.jw.org/pl/wol/d/r12/lp-p/1200001065'],
+ ['Bogowie i boginie','https://wol.jw.org/pl/wol/d/r12/lp-p/1200001732'],
+ ['Bogowie egipscy a dziesięć plag','https://wol.jw.org/pl/wol/d/r12/lp-p/1101990035'],
+ ['Daty','https://wol.jw.org/pl/wol/d/r12/lp-p/1200271562']
+];
+document.getElementById('srcs').innerHTML='Źródła na jw.org: '+S.map(([n,u])=>'<a target="_blank" rel="noopener" href="'+u+'">'+n+'</a>').join(' · ');
+})();
+</script>
+</body>
+</html>
