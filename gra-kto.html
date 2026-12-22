@@ -91,7 +91,7 @@ function build(e){const raw=(e.desc||'').replace(/\[\[.*?\]\]/g,'').trim();
  const verses=(raw.match(/\(([^()]*\d+:\d+[^()]*)\)/)||[])[1];
  const body=raw.replace(/\([^()]*\)/g,'').replace(/\s+/g,' ').replace(/\s+([.,;])/g,'$1').trim();
  const prot=body.replace(/p\.n\.e\./g,'p§n§e§').replace(/\bn\.e\./g,'n§e§').replace(/\bok\./g,'ok§');
- const sents=(prot.match(/[^.!?]+[.!?]+/g)||[]).map(x=>x.replace(/§/g,'.').trim()).filter(x=>!/^Daty orientacyjne/i.test(x)&&x.length>12);
+ const sents=(prot.match(/[^.!?]+[.!?]+/g)||[]).map(x=>x.replace(/§/g,'.').trim()).filter(x=>!/^Daty\b/i.test(x)&&x.length>12);
  if(!sents.length)return null;
  const s=yr(e.start),en=yr(e.end);const lo=Math.floor(Math.min(s,en)/100)*100,hi=Math.ceil(Math.max(s,en)/100)*100;
  const per=lo===hi?'ok. '+fmt(lo):'w okresie ok. '+fmt(lo).replace(' p.n.e.','')+(lo<0&&hi<=0?'':'')+'–'+fmt(hi);
@@ -99,7 +99,7 @@ function build(e){const raw=(e.desc||'').replace(/\[\[.*?\]\]/g,'').trim();
  sents.slice(0,2).forEach(x=>H.push(['Opis',mask(x,e.title)]));
  if(verses&&H.length<5)H.push(['Wersety',verses]);
  return {t:e.title,c:e.cat,H:H}}
-const POOL=EVS.filter(e=>KIND[e.cat]&&e.start!=null&&e.title&&!/[,\d]| i /.test(e.title)).map(build).filter(Boolean);
+const POOL=EVS.filter(e=>e.cat in KIND&&e.start!=null&&e.title&&!/[,\d]| i /.test(e.title)).map(build).filter(Boolean);
 let lvl='e',R=[],i=0,P=0,res=[],rev=1,cost=1,wrong=0,locked=false,cur=null;
 const shuf=a=>[...a].sort(()=>Math.random()-.5);
 function setup(){R=shuf(POOL).slice(0,N);i=0;P=0;res=[];$('sP').textContent=0;$('sum').classList.remove('on');$('game').style.display='';show()}
