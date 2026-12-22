@@ -91,7 +91,7 @@ function build(e){const raw=(e.desc||'').replace(/\[\[.*?\]\]/g,'').trim();
  const verses=(raw.match(/\(([^()]*\d+:\d+[^()]*)\)/)||[])[1];
  const body=raw.replace(/\([^()]*\)/g,'').replace(/\s+/g,' ').replace(/\s+([.,;])/g,'$1').trim();
  const prot=body.replace(/p\.n\.e\./g,'p§n§e§').replace(/\bn\.e\./g,'n§e§').replace(/\bok\./g,'ok§');
- const sents=(prot.match(/[^.!?]+[.!?]+/g)||[]).map(x=>x.replace(/§/g,'.').trim()).filter(x=>!/^Daty\b/i.test(x)&&x.length>12);
+ const sents=(prot.match(/[^.!?]+[.!?]+/g)||[]).map(x=>x.replace(/§/g,'.').trim()).filter(x=>!/^(Daty|Lata|Są to orientacyjne)\b/i.test(x)&&!/zestawieni/i.test(x)&&x.length>12);
  if(!sents.length)return null;
  const s=yr(e.start),en=yr(e.end);const lo=Math.floor(Math.min(s,en)/100)*100,hi=Math.ceil(Math.max(s,en)/100)*100;
  const per=lo===hi?'ok. '+fmt(lo):'w okresie ok. '+fmt(lo).replace(' p.n.e.','')+(lo<0&&hi<=0?'':'')+'–'+fmt(hi);
