@@ -109,6 +109,8 @@ h1{font-size:18px;margin:0;font-weight:700}
 .bar.approx.sel{box-shadow:none}
 .bar .svc{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;transform:rotate(45deg);background:var(--col);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--col);z-index:2;cursor:help}
 .bar.sel .svc{background:var(--surface);box-shadow:0 0 0 2px var(--col)}
+.bar .svc.last{background:var(--surface);box-shadow:0 0 0 1.5px var(--col)}
+.bar.sel .svc.last{background:var(--col);box-shadow:0 0 0 2px var(--col)}
 .bar .fill{position:absolute;inset:-1px;border-radius:4px;background:color-mix(in srgb,var(--col) 24%,var(--surface));border:1px solid var(--col);pointer-events:none}
 .bar.approx.sel .fill{background:color-mix(in srgb,var(--col) 45%,var(--surface))}
 
@@ -379,7 +381,7 @@ h1{font-size:18px;margin:0;font-weight:700}
 .btnrow .send{background:var(--accent);border-color:var(--accent);color:#fff}
 .btnrow button:disabled{opacity:.6;cursor:default}
 </style>
-<script src="i18n.js?v=40"></script>
+<script src="i18n.js?v=41"></script>
 <script src="games-store.js?v=1"></script>
 </head>
 <body>
@@ -604,6 +606,6 @@ h1{font-size:18px;margin:0;font-weight:700}
     <div class="msg" role="status"></div>
   </form>
 </div>
-<script type="module" src="auth.js?v=77"></script>
+<script type="module" src="auth.js?v=78"></script>
 </body>
 </html>
