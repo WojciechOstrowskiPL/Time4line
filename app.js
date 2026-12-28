@@ -64,6 +64,7 @@ const items = EVENTS.map((ev, i) => {
     it.fadeS = rs.length > 1 ? Math.max(parseDate(rs[1]).t - it.d0.t, 0) : CONFIG.fadeYears * YEAR;
     it.fadeE = re.length > 1 ? Math.max(it.d1.t - parseDate(re[0]).t, 0) : CONFIG.fadeYears * YEAR;
     it.dateTextPl = ev.dateLabel || ((it.apS ? 'ok. ' : '') + fmtDate(it.d0) + ' – ' + (it.apE ? 'ok. ' : '') + fmtDate(it.d1));
+    if (ev.svc) { const sd = parseDate(String(ev.svc)); it.svcT = sd.t; it.svcPl = (ev.svcApprox ? 'ok. ' : '') + fmtDate(sd); }   // znacznik początku służby prorockiej
   }
   it.dateText = I18N.date(it.dateTextPl);
   return it;
@@ -121,6 +122,7 @@ for (const it of bars) {
   it.bar = mk('ev bar' + (it.apS || it.apE ? ' approx' : ''), itemsEl);
   if (it.apS || it.apE) it.fill = mk('fill', it.bar);
   it.lab = mk('lab', it.bar, 'span'); it.lab.textContent = it.title; it.bar.title = it.title + (it.dateText ? ' (' + it.dateText + ')' : '');
+  if (it.svcT != null) { it.mk = mk('svc', it.bar); it.mk.title = I18N.t('svc_t', { d: I18N.date(it.svcPl) }); }
   it.out = mk('ev blab', itemsEl); it.out.textContent = it.title;
   for (const e of [it.bar, it.out]) { e.style.setProperty('--col', it.color); e.dataset.i = it.i; }
   it.lw = textW(it.title, `600 12px ${FONT}`) + 2;
@@ -293,6 +295,7 @@ function render() {
         it.bar.style.left = left + 'px'; it.bar.style.width = (right - left) + 'px'; it.bar.style.top = top + 'px';
         it.bar.style.setProperty('--lh', (bp < LH ? bp - 2 : LH - 2) + 'px');
         it.bar.dataset.stub = stub;
+        if (it.mk) { const mx = X(it.svcT) - left; it.mk.style.display = (!stub && mx >= 3 && mx <= right - left - 3) ? '' : 'none'; it.mk.style.left = mx + 'px'; }
         if (it.fill && stub) it.fill.style.webkitMaskImage = it.fill.style.maskImage = 'none';
         else if (it.fill) {
           let fs = it.apS ? it.fadeS * k : 0, fe = it.apE ? it.fadeE * k : 0;
@@ -911,6 +914,7 @@ I18N.on(() => {
     it.dateText = I18N.date(it.dateTextPl); it.hay = hayOf(it);
     if (it.dateEl) { it.dateEl.textContent = it.dateText; it.w = Math.min(240, Math.max(textW(it.title, `600 13px ${FONT}`), textW(it.dateText, `11px ${FONT}`)) + 22); }
     if (it.bar) it.bar.title = it.title + (it.dateText ? ' (' + it.dateText + ')' : '');
+    if (it.mk) it.mk.title = I18N.t('svc_t', { d: I18N.date(it.svcPl) });
   }
   chips.forEach(c => { c.el.lastChild.textContent = I18N.t('expand') + ' ▾'; });
   for (const b of Object.values(legendBtns)) b.title = I18N.t('legend_t');
