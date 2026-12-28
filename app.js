@@ -45,6 +45,8 @@ const fmtDate = o => o.p === 'd' ? `${o.d} ${MON_GEN[o.m]} ${fmtYear(o.y, 'pl')}
 const $ = id => document.getElementById(id);
 const stage = $('stage'), gridEl = $('grid'), itemsEl = $('items'), axisEl = $('axis');
 const mk = (cls, parent, tag = 'div') => { const e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; };
+const svcText = it => I18N.t('svc_t', { d: I18N.date(it.svcPl) });
+const lastText = it => I18N.t('last_t', { d: I18N.date(it.lastPl), t: it.lastNote });
 const measureCtx = document.createElement('canvas').getContext('2d');
 const textW = (txt, font) => { measureCtx.font = font; return measureCtx.measureText(txt).width; };
 const FONT = getComputedStyle(document.body).fontFamily;
@@ -123,8 +125,8 @@ for (const it of bars) {
   it.bar = mk('ev bar' + (it.apS || it.apE ? ' approx' : ''), itemsEl);
   if (it.apS || it.apE) it.fill = mk('fill', it.bar);
   it.lab = mk('lab', it.bar, 'span'); it.lab.textContent = it.title; it.bar.title = it.title + (it.dateText ? ' (' + it.dateText + ')' : '');
-  if (it.svcT != null) { it.mk = mk('svc', it.bar); it.mk.title = I18N.t('svc_t', { d: I18N.date(it.svcPl) }); }
-  if (it.lastT != null) { it.mk2 = mk('svc last', it.bar); it.mk2.title = I18N.t('last_t', { d: I18N.date(it.lastPl), t: it.lastNote }); }
+  if (it.svcT != null) { it.mk = mk('svc', it.bar); it.mk.title = svcText(it); }
+  if (it.lastT != null) { it.mk2 = mk('svc last', it.bar); it.mk2.title = lastText(it); }
   it.out = mk('ev blab', itemsEl); it.out.textContent = it.title;
   for (const e of [it.bar, it.out]) { e.style.setProperty('--col', it.color); e.dataset.i = it.i; }
   it.lw = textW(it.title, `600 12px ${FONT}`) + 2;
@@ -473,7 +475,9 @@ mm.addEventListener('wheel', e => { e.preventDefault(); stopAnim(); zoomAt(Math.
 // ---- obsługa myszy, dotyku i klawiatury ----
 const ptrs = new Map(); let dragMoved = false, justDragged = false, lastPinch = null;
 const stageX = cx => cx - stage.getBoundingClientRect().left;
+let lastPT = 'mouse';
 stage.addEventListener('pointerdown', e => {
+  lastPT = e.pointerType;
   if (e.target.closest('#panel')) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
@@ -521,8 +525,22 @@ stage.addEventListener('click', e => {
   if (!el && e.target.closest('.cpop')) return;
   if (rulerOn && el) { if (!e.target.closest('.cpop')) closePop(); rulerPick(items[+el.dataset.i]); return; }
   closePop();
+  const mkEl = e.target.closest('.svc');
+  if (mkEl && lastPT !== 'mouse') { mkTipShow(mkEl); return; }   // dotyk: sam podgląd, bez otwierania panelu
+  mkTipHide();
   if (el) openPanel(items[+el.dataset.i]); else closePanel();
 });
+// dymek znacznika na ekranach dotykowych (zamiast najechania kursorem)
+const mkTip = mk('mktip', stage); mkTip.hidden = true; let mkTipT = 0;
+function mkTipHide() { mkTip.hidden = true; clearTimeout(mkTipT); }
+function mkTipShow(el) {
+  mkTip.textContent = el.title; mkTip.hidden = false;
+  const sr = stage.getBoundingClientRect(), r = el.getBoundingClientRect(), w = mkTip.offsetWidth;
+  mkTip.style.left = Math.max(8, Math.min(sr.width - w - 8, r.left - sr.left + r.width / 2 - w / 2)) + 'px';
+  mkTip.style.top = Math.max(8, r.top - sr.top - mkTip.offsetHeight - 10) + 'px';
+  clearTimeout(mkTipT); mkTipT = setTimeout(mkTipHide, 6000);
+}
+stage.addEventListener('pointerdown', e => { if (!e.target.closest('.mktip')) mkTipHide(); }, true);
 
 $('zin').onclick = () => zoomAnimAt(0.5, W / 2);
 $('zout').onclick = () => zoomAnimAt(2, W / 2);
@@ -564,6 +582,10 @@ function openPanel(it) {
   panel.querySelector('.pcat span').textContent = it.catInfo.label;
   panel.querySelector('h2').textContent = it.title;
   panel.querySelector('.pdate').textContent = it.dateText;
+  const pm = panel.querySelector('.pmk'); pm.textContent = '';
+  if (it.svcT != null) { const d = document.createElement('div'); d.textContent = '◆ ' + svcText(it); pm.append(d); }
+  if (it.lastT != null) { const d = document.createElement('div'); d.textContent = '◇ ' + lastText(it); pm.append(d); }
+  pm.hidden = !pm.childNodes.length;
   linkifyVerses(it.desc || '', panel.querySelector('p'));
   const meta = panel.querySelector('.pmeta'); meta.textContent = '';
   for (const [key, label] of (it.catInfo.fields || [])) {
@@ -917,8 +939,8 @@ I18N.on(() => {
     it.dateText = I18N.date(it.dateTextPl); it.hay = hayOf(it);
     if (it.dateEl) { it.dateEl.textContent = it.dateText; it.w = Math.min(240, Math.max(textW(it.title, `600 13px ${FONT}`), textW(it.dateText, `11px ${FONT}`)) + 22); }
     if (it.bar) it.bar.title = it.title + (it.dateText ? ' (' + it.dateText + ')' : '');
-    if (it.mk) it.mk.title = I18N.t('svc_t', { d: I18N.date(it.svcPl) });
-    if (it.mk2) it.mk2.title = I18N.t('last_t', { d: I18N.date(it.lastPl), t: it.lastNote });
+    if (it.mk) it.mk.title = svcText(it);
+    if (it.mk2) it.mk2.title = lastText(it);
   }
   chips.forEach(c => { c.el.lastChild.textContent = I18N.t('expand') + ' ▾'; });
   for (const b of Object.values(legendBtns)) b.title = I18N.t('legend_t');
