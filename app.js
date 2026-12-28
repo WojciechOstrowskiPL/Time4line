@@ -582,10 +582,6 @@ function openPanel(it) {
   panel.querySelector('.pcat span').textContent = it.catInfo.label;
   panel.querySelector('h2').textContent = it.title;
   panel.querySelector('.pdate').textContent = it.dateText;
-  const pm = panel.querySelector('.pmk'); pm.textContent = '';
-  if (it.svcT != null) { const d = document.createElement('div'); d.textContent = '◆ ' + svcText(it); pm.append(d); }
-  if (it.lastT != null) { const d = document.createElement('div'); d.textContent = '◇ ' + lastText(it); pm.append(d); }
-  pm.hidden = !pm.childNodes.length;
   linkifyVerses(it.desc || '', panel.querySelector('p'));
   const meta = panel.querySelector('.pmeta'); meta.textContent = '';
   for (const [key, label] of (it.catInfo.fields || [])) {
